@@ -14,7 +14,7 @@ Edit only your own line. Keep the blank lines between entries.
 
 **Phase:** P1 Walking skeleton, deployed (due Mon Nov 16)
 
-**A (engine and cards):** P2-A1 to P2-A8, P2-A10, P2-A11 done, pending review (full runs now play and verify through `simulate`). Blocked by: P2-B6 (P2-A9 needs its replay fixtures)
+**A (engine and cards):** P2-A1 to P2-A11 done, pending review (full runs play and verify through `simulate`; golden replays guard the engine). Blocked by: nothing
 
 **B (API, database, auth, verification):** not started. Blocked by: nothing
 
@@ -351,7 +351,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Grow `cards.ts` to 20 cards and `enemies.ts` to 6 normal enemies, 1 placeholder elite, and 1 placeholder boss, so full runs are possible.
   - Done when: The content test passes and `generateDungeon` works for 100 seeds using only existing IDs.
 
-- [ ] **P2-A9 · Golden replay test** — Owner: ____ — Needs: P2-A7, P2-B6
+- [x] **P2-A9 · Golden replay test** — Owner: Justin Morneau — Needs: P2-A7, P2-B6
   - Do: Write `packages/shared/test/golden.test.ts`: load every file in `fixtures/replays/`, run `simulate`, and compare the result and `hashState` with the stored values.
   - Done when: The test passes with at least 20 fixtures, and the pull request shows it failing when one card number is changed.
 
