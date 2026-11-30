@@ -6,5 +6,8 @@ coverage/
 .env.*.local
 .claude/
 *.log
+# Playwright output (task P2-D1)
+playwright-report/
+test-results/
 prototypes/dungeon-puzzle/src/data/parts/
 apps/server/data/

@@ -20,7 +20,7 @@ Edit only your own line. Keep the blank lines between entries.
 
 **C (map, combat, reward screens):** P2-C1 to P2-C9 done, pending review. Blocked by: nothing
 
-**D (leaderboard, profile, deploy, tests, docs):** P2-D2, P2-D4, P2-D5 done, pending review; P2-D1 (Playwright) not started. Blocked by: P2-D1 (P2-D3, P2-D6)
+**D (leaderboard, profile, deploy, tests, docs):** P2-D2, P2-D4, P2-D5 done, pending review. P2-D1 passes in all three browsers locally; its box waits for the CI job on a pull request. Blocked by: P2-D1 (P2-D3, P2-D6)
 
 Progress is counted, not typed. Do not keep totals in this file. Run:
 
@@ -437,7 +437,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
 
 ### P2 Stream D
 
-- [ ] **P2-D1 · End-to-end test setup** — Owner: ____ — Needs: P1-D5, P1-D3
+- [ ] **P2-D1 · End-to-end test setup** — Owner: Justin Morneau — Needs: P1-D5, P1-D3
   - Do: Add Playwright in `e2e/` at the repo root, starting the built app on a temporary SQLite file, with Chromium, Firefox, and WebKit projects and a CI job. First test: register and land on the Today screen.
   - Done when: The test passes in all three browsers in CI.
 

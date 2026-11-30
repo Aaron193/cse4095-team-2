@@ -10,9 +10,15 @@ import { ApiError } from '../errors.ts';
  * Helmet's default headers, including its Content-Security-Policy. The defaults fit: in
  * production the client is served from this same origin, with its own scripts, styles,
  * fonts, and images.
+ *
+ * One exception: the policy's `upgrade-insecure-requests` is sent only in production, which is
+ * served over HTTPS. Over plain HTTP on localhost (development, the end-to-end tests of task
+ * P2-D1) Safari and WebKit obey it and ask for every script and style over HTTPS, which fails,
+ * so the page never loads. Chromium and Firefox exempt localhost.
  */
-export function securityHeaders(): RequestHandler {
-  return helmet();
+export function securityHeaders(production = false): RequestHandler {
+  if (production) return helmet();
+  return helmet({ contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } } });
 }
 
 /** R5, "Body at most 100 KB". A bigger body gets the error middleware's 413 answer. */

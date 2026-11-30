@@ -123,3 +123,17 @@ describe('security headers', () => {
     expect(res.get('X-Content-Type-Options')).toBe('nosniff');
   });
 });
+
+describe('the Content-Security-Policy', () => {
+  it('asks browsers to upgrade insecure requests only in production, which is HTTPS', async () => {
+    const dev = await request(app).get('/api/health');
+    const devPolicy = dev.headers['content-security-policy'] as string;
+    expect(devPolicy).toContain("script-src 'self'");
+    // Over plain HTTP on localhost WebKit would upgrade every asset to HTTPS and fail.
+    expect(devPolicy).not.toContain('upgrade-insecure-requests');
+
+    const production = createTestApp(db, { config: { production: true } });
+    const prod = await request(production).get('/api/health');
+    expect(prod.headers['content-security-policy']).toContain('upgrade-insecure-requests');
+  });
+});
