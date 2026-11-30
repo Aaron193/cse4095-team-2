@@ -157,3 +157,27 @@ export async function officialRank({ db }: AppContext, run: StoredRun): Promise<
     .count<{ count: number | string }[]>({ count: '*' });
   return Number(ahead[0]?.count ?? 0) + 1;
 }
+
+/**
+ * One page of a user's runs, newest first (ties by id, so the order is stable), and how many
+ * runs the user has in all (task P2-B5).
+ */
+export async function listUserRuns(
+  { db }: AppContext,
+  userId: string,
+  limit: number,
+  offset: number,
+): Promise<{ runs: StoredRun[]; total: number }> {
+  const rows = await db<RunRow>('runs')
+    .where({ user_id: userId })
+    .orderBy([
+      { column: 'submitted_at', order: 'desc' },
+      { column: 'id', order: 'desc' },
+    ])
+    .limit(limit)
+    .offset(offset);
+  const counted = await db('runs')
+    .where({ user_id: userId })
+    .count<{ count: number | string }[]>({ count: '*' });
+  return { runs: rows.map(mapRun), total: Number(counted[0]?.count ?? 0) };
+}

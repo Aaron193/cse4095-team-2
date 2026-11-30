@@ -16,7 +16,7 @@ Edit only your own line. Keep the blank lines between entries.
 
 **A (engine and cards):** P2-A1 to P2-A8, P2-A10, P2-A11 done, pending review (full runs now play and verify through `simulate`). Blocked by: P2-B6 (P2-A9 needs its replay fixtures)
 
-**B (API, database, auth, verification):** P2-B1, P2-B2, P2-B3, P2-B4, P2-B6 done, pending review. Blocked by: nothing
+**B (API, database, auth, verification):** P2-B1 to P2-B6 done, pending review. Blocked by: nothing
 
 **C (map, combat, reward screens):** P2-C1, P2-C3, P2-C5, P2-C8 done, pending review (built on a hand-written dungeon fixture). Blocked by: P2-A3 (P2-C2), P2-A4 (P2-C4), P2-A5 (P2-C6), P2-A7 (P2-C7, then P2-C9)
 
@@ -381,7 +381,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: On a verified official run set `official_slot` to `<userId>:<date>` (unique column). A second official submission returns 409 `OFFICIAL_ALREADY_SUBMITTED` and stores nothing. Rejected runs leave the slot empty. `GET /api/dungeons/today` now returns `officialRun`.
   - Done when: Tests cover the second attempt, a rejected run not using up the attempt, and two simultaneous official submissions giving exactly one 201.
 
-- [ ] **P2-B5 · Run history endpoint** — Owner: ____ — Needs: P2-B3
+- [x] **P2-B5 · Run history endpoint** — Owner: Justin Morneau — Needs: P2-B3
   - Do: Implement `GET /api/me/runs` per R5, newest first, with `limit` and `offset`.
   - Done when: Tests cover ordering, paging, `total`, and that another user's runs never appear.
 
