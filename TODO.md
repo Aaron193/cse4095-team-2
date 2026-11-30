@@ -505,7 +505,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Implement `GET /api/leaderboard` per R5: official and verified runs for the date (default today), in the R5 order, with `limit` up to 100, `offset`, `total`, and `me`. `POST /api/runs` now returns `rank` for official runs.
   - Done when: Tests cover the default date, paging, `me` for logged-in and logged-out callers, and an invalid date (400).
 
-- [ ] **P3-B2 · Ranking order tests** — Owner: ____ — Needs: P3-B1
+- [ ] **P3-B2 · Ranking order tests** — Owner: Justin Morneau — Needs: P3-B1
   - Do: Insert runs that differ at exactly one level each: nodes cleared, score, turns, submission time.
   - Done when: Tests prove each of the four levels decides the order, ranks run from 1 without gaps, and practice or unverified runs never appear, on SQLite and on Postgres.
 
