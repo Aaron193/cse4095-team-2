@@ -16,9 +16,19 @@ export function RunScreen({ game }: { game: Game }) {
     case 'combat':
       return <CombatScreen game={game} />;
     case 'reward':
-      return <RewardScreen state={state} />;
+      return (
+        <RewardScreen
+          state={state}
+          onPick={(choice) => game.dispatch({ type: 'pickReward', choice })}
+        />
+      );
     case 'shrine':
-      return <ShrineScreen state={state} />;
+      return (
+        <ShrineScreen
+          state={state}
+          onChoose={(choice) => game.dispatch({ type: 'shrine', ...choice })}
+        />
+      );
     case 'ended':
       return <RunSummaryScreen state={state} />;
   }

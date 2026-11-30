@@ -411,7 +411,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Make `/play` render by `state.phase`: `map`, `combat`, `reward`, `shrine`, `ended`. No manual navigation between them.
   - Done when: A test feeds a state in each phase and finds the matching screen.
 
-- [ ] **P2-C4 · Reward screen** — Owner: ____ — Needs: P2-C3, P2-A4
+- [x] **P2-C4 · Reward screen** — Owner: Justin Morneau — Needs: P2-C3, P2-A4
   - Do: Show the three offered cards and a Skip button; dispatch `pickReward`.
   - Done when: Tests cover a pick and a skip.
 
@@ -419,7 +419,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Add a modal listing the current deck, grouped by card with counts, opened from the map, combat, and reward screens.
   - Done when: A test opens it on a fixture deck and finds each card and count.
 
-- [ ] **P2-C6 · Shrine screen** — Owner: ____ — Needs: P2-C3, P2-A5
+- [x] **P2-C6 · Shrine screen** — Owner: Justin Morneau — Needs: P2-C3, P2-A5
   - Do: Offer Heal (showing the amount) or Remove a card (choose from the deck); dispatch `shrine`. Disable Remove at the minimum deck size.
   - Done when: Tests cover both choices and the disabled case.
 

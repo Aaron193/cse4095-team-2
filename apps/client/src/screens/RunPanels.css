@@ -1,0 +1,130 @@
+/* The run's between-fight screens: reward (P2-C4), shrine (P2-C6), and summary (P2-C9). */
+.run-panel {
+  display: grid;
+  gap: var(--space-5);
+  justify-items: center;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: var(--space-6) clamp(var(--space-4), 3vw, var(--space-7));
+  color: var(--color-text);
+  text-align: center;
+}
+
+.run-panel__head {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+}
+
+.run-panel__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl, 2rem);
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-gold-bright);
+}
+
+.run-panel__sub {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.run-panel__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: center;
+}
+
+/* Reward: three cards, each with its Take button. */
+.reward__offers {
+  --card-width: clamp(9rem, 22vw, 13rem);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reward__offer {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+}
+
+/* Shrine: two choices side by side, then the card list for a removal. */
+.shrine__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  justify-content: center;
+}
+
+.shrine__choice {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  min-width: 14rem;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.shrine__choice h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  color: var(--color-gold);
+}
+
+.shrine__choice p {
+  margin: 0;
+}
+
+.shrine__deck {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Summary: the result table and the submit state. */
+.summary__stats {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  text-align: left;
+}
+
+.summary__stats dt {
+  color: var(--color-text-muted);
+}
+
+.summary__stats dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.summary__status {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  min-height: 3rem;
+}
+
+.summary__status p {
+  margin: 0;
+}
+
+.summary__status--verified {
+  color: var(--color-gold-bright);
+}
