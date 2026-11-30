@@ -18,9 +18,9 @@ Edit only your own line. Keep the blank lines between entries.
 
 **B (API, database, auth, verification):** P2-B1 to P2-B8 done, pending review. Blocked by: nothing
 
-**C (map, combat, reward screens):** P2-C1, P2-C3, P2-C5, P2-C8 done, pending review (built on a hand-written dungeon fixture). Blocked by: P2-A3 (P2-C2), P2-A4 (P2-C4), P2-A5 (P2-C6), P2-A7 (P2-C7, then P2-C9)
+**C (map, combat, reward screens):** P2-C1 to P2-C9 done, pending review. Blocked by: nothing
 
-**D (leaderboard, profile, deploy, tests, docs):** not started. Blocked by: nothing
+**D (leaderboard, profile, deploy, tests, docs):** P2-D2, P2-D4, P2-D5 done, pending review; P2-D1 (Playwright) not started. Blocked by: P2-D1 (P2-D3, P2-D6)
 
 Progress is counted, not typed. Do not keep totals in this file. Run:
 
