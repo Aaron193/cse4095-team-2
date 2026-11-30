@@ -9,6 +9,7 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { fixtureMapRun } from '../game/fixtures/index.ts';
 import { readSave, writeSave } from '../game/save.ts';
+import type { RunSave } from '../game/save.ts';
 import { logInAs, DEMO_USERNAME } from '../mocks/data.ts';
 import { server } from '../mocks/server.ts';
 import { RunSummaryScreen } from './RunSummaryScreen.tsx';
@@ -52,7 +53,7 @@ beforeEach(() => {
     date: today,
     mode: 'official',
     engineVersion: ENGINE_VERSION,
-    seed: 's',
+    seed: ended.seed,
     actions: ACTIONS,
   });
 });
@@ -89,6 +90,7 @@ describe('RunSummaryScreen', () => {
   });
 
   it('Rejected: shows the reason and clears the save', async () => {
+    writeSave({ ...readSave()!, actions: [] });
     renderSummary('official', []); // the mock rejects a run with no actions
     expect(await screen.findByRole('alert')).toHaveTextContent('Rejected: RUN_INCOMPLETE');
     expect(readSave()).toBeNull();
@@ -114,6 +116,17 @@ describe('RunSummaryScreen', () => {
     expect(await screen.findByText('Could not submit.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
     expect(readSave()).not.toBeNull();
+  });
+
+  it('keeps a different run saved while the submission is pending', async () => {
+    const counter = countRequests();
+    renderSummary();
+    const newer: RunSave = { ...readSave()!, actions: [{ type: 'move', dir: 'E' }] };
+    writeSave(newer);
+
+    await screen.findByText('Verified.');
+    expect(counter.calls).toBe(1);
+    expect(readSave()).toEqual(newer);
   });
 
   it('sends exactly one request when the summary opens', async () => {

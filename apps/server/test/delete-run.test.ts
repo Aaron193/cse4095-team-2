@@ -84,6 +84,13 @@ describe('DELETE /api/runs/:id', () => {
     expect((await del(id)).status).toBe(404);
   });
 
+  it('deletes a run only once under concurrent requests', async () => {
+    const id = await run({});
+    const responses = await Promise.all([del(id), del(id)]);
+    expect(responses.map((response) => response.status).sort()).toEqual([204, 404]);
+    expect(await exists(id)).toBe(false);
+  });
+
   it('needs a login', async () => {
     const id = await run({});
     const res = await request(app).delete(`/api/runs/${id}`);

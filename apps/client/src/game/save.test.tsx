@@ -140,6 +140,20 @@ describe('save and resume', () => {
     expect(localStorage.getItem(SAVE_KEY)).toBeNull();
   });
 
+  it('discards a stale save when a reload keeps the old Today navigation state', () => {
+    const date = '2026-11-28';
+    writeSave({ ...midFightSave(), date });
+    render(
+      <MemoryRouter
+        initialEntries={[{ pathname: '/play', state: { seed: SEED, date, mode: 'practice' } }]}
+      >
+        <PlayScreen now={now} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('heading', { name: 'No run in progress' })).toBeInTheDocument();
+    expect(readSave()).toBeNull();
+  });
+
   it('discards a save whose actions no longer replay, and ignores one it cannot read', () => {
     writeSave({ ...midFightSave(), actions: [{ type: 'endTurn' }] });
     expect(resumeSave(DATE)).toBeNull();

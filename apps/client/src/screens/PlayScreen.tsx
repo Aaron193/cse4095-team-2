@@ -58,9 +58,9 @@ export function chooseRun(
   today: string,
   saving: boolean,
 ): PlayRun | null {
-  if (given) {
+  if (given && (given.date === null || given.date === today)) {
     if (!saving || given.date === null) return { ...given, resumed: null };
-    const saved = resumeSave(given.date);
+    const saved = resumeSave(today);
     const same = saved && saved.save.seed === given.seed && saved.save.mode === given.mode;
     return { ...given, resumed: same ? saved.game : null };
   }

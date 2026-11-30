@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 import type { RunRow } from '../src/db/rows.ts';
 import { dailySeed } from '../src/services/dungeons.ts';
-import { createTestApp, createTestDb, registerUser, testConfig } from './helpers.ts';
+import { createTestApp, createTestDb, fixedNow, registerUser, testConfig } from './helpers.ts';
 import { playRun } from './playRun.ts';
 
 const TODAY = '2026-11-12'; // FIXED_NOW in helpers.ts
@@ -88,7 +88,7 @@ describe('rejected-run logging', () => {
         atIndex: 4,
         engineVersion: ENGINE_VERSION,
         actionCount: actions.length,
-        time: expect.any(String),
+        time: fixedNow().toISOString(),
       }),
     ]);
 

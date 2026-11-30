@@ -10,14 +10,7 @@ import { endSession, requireAuth, sessionUserId, unauthenticated } from '../midd
 import { validateBody, validatedQuery, validateQuery } from '../middleware/validate.ts';
 import { listUserRuns, toRunSummary } from '../services/runs.ts';
 import { ApiError } from '../errors.ts';
-import {
-  deleteUser,
-  endOtherSessions,
-  findUserById,
-  passwordMatches,
-  setPassword,
-  updateDisplayName,
-} from '../services/users.ts';
+import { changePassword, deleteUser, findUserById, updateDisplayName } from '../services/users.ts';
 import { displayNameField, passwordField } from './auth.ts';
 
 /** DELETE /me (R5 DeleteMeRequest): the password, to confirm. */
@@ -99,27 +92,24 @@ export function meRouter(ctx: AppContext): Router {
     asyncHandler(async (req, res) => {
       const body = req.body as z.infer<typeof updateMeBody>;
       const userId = sessionUserId(req);
-      let user = await findUserById(ctx, userId);
+      let user: UserResponse['user'] | null = null;
+      if (body.newPassword !== undefined) {
+        user = await changePassword(ctx, userId, req.sessionID, {
+          currentPassword: body.currentPassword ?? '',
+          newPassword: body.newPassword,
+          displayName: body.displayName,
+        });
+        if (!user && (await findUserById(ctx, userId))) {
+          throw new ApiError(401, 'INVALID_CREDENTIALS', 'Your current password is wrong');
+        }
+      } else if (body.displayName !== undefined) {
+        user = await updateDisplayName(ctx, userId, body.displayName);
+      }
       if (!user) {
         await endSession(req, res, ctx.config);
         throw unauthenticated();
       }
-      // The password is checked before anything changes, so a wrong one changes nothing.
-      if (body.newPassword !== undefined) {
-        if (!(await passwordMatches(ctx, userId, body.currentPassword ?? ''))) {
-          throw new ApiError(401, 'INVALID_CREDENTIALS', 'Your current password is wrong');
-        }
-      }
-      if (body.displayName !== undefined) {
-        user = (await updateDisplayName(ctx, userId, body.displayName)) ?? user;
-      }
-      if (body.newPassword !== undefined) {
-        await setPassword(ctx, userId, body.newPassword);
-        // Every other login of this account ends; this one stays.
-        await endOtherSessions(ctx, userId, req.sessionID);
-      }
-      const response: UserResponse = { user };
-      res.json(response);
+      res.json({ user } satisfies UserResponse);
     }),
   );
 
@@ -130,11 +120,9 @@ export function meRouter(ctx: AppContext): Router {
     asyncHandler(async (req, res) => {
       const { password } = req.body as z.infer<typeof deleteMeBody>;
       const userId = sessionUserId(req);
-      if (!(await passwordMatches(ctx, userId, password))) {
+      if (!(await deleteUser(ctx, userId, password))) {
         throw new ApiError(401, 'INVALID_CREDENTIALS', 'Wrong password');
       }
-      // The runs, every session (this one included), and the user row, in one transaction.
-      await deleteUser(ctx, userId);
       await endSession(req, res, ctx.config);
       res.status(204).end();
     }),

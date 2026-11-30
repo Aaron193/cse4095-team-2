@@ -25,14 +25,18 @@ function usernameTaken(): ApiError {
  * Creates an account (task P1-B2). Throws 409 USERNAME_TAKEN when the username is already
  * in use in any letter case. The input must already meet the R5 limits.
  */
-export async function createUser({ db, now, config }: AppContext, input: NewUser): Promise<User> {
+export async function createUser(
+  { db, now, config }: AppContext,
+  input: NewUser,
+  id = randomUUID(),
+): Promise<User> {
   const username = input.username.toLowerCase();
   // Checked first so a taken name costs no hashing. The insert below still catches a
   // registration that takes the name in between.
   if (await db('users').where({ username }).first('id')) throw usernameTaken();
 
   const row: UserRow = {
-    id: randomUUID(),
+    id,
     username,
     password_hash: await bcrypt.hash(input.password, config.bcryptCost),
     display_name: input.displayName ?? input.username,
@@ -90,48 +94,61 @@ export async function updateDisplayName(
   id: string,
   displayName: string,
 ): Promise<User | null> {
-  await db('users').where({ id }).update({ display_name: displayName });
-  const row = await db<UserRow>('users').where({ id }).first();
+  const [row] = await db<UserRow>('users')
+    .where({ id })
+    .update({ display_name: displayName })
+    .returning('*');
   return row ? mapUser(row) : null;
 }
 
-/** Whether `password` is the user's password (task P3-B4). False for an unknown user. */
-export async function passwordMatches(
+/** Returns the matched hash so a later write can check that the credential is still current. */
+async function matchedPasswordHash(
   { db }: AppContext,
   id: string,
   password: string,
-): Promise<boolean> {
+): Promise<string | null> {
   const row = await db<UserRow>('users').where({ id }).first('password_hash');
-  return row ? bcrypt.compare(password, row.password_hash) : false;
+  return row && (await bcrypt.compare(password, row.password_hash)) ? row.password_hash : null;
 }
 
-/** Replaces the user's password hash (task P3-B4). */
-export async function setPassword(
-  { db, config }: AppContext,
+/** Updates the credentials and revokes the other sessions in the same transaction. */
+export async function changePassword(
+  ctx: AppContext,
   id: string,
-  password: string,
-): Promise<void> {
-  const hash = await bcrypt.hash(password, config.bcryptCost);
-  await db('users').where({ id }).update({ password_hash: hash });
-}
-
-/** Ends every session of the user except `keepSid`, the one making the request (task P3-B4). */
-export async function endOtherSessions(
-  { db }: AppContext,
-  userId: string,
   keepSid: string,
-): Promise<number> {
-  return db('sessions').where({ user_id: userId }).whereNot({ sid: keepSid }).delete();
+  changes: { currentPassword: string; newPassword: string; displayName?: string | undefined },
+): Promise<User | null> {
+  const matchedHash = await matchedPasswordHash(ctx, id, changes.currentPassword);
+  if (matchedHash === null) return null;
+
+  const updates: Partial<UserRow> = {
+    password_hash: await bcrypt.hash(changes.newPassword, ctx.config.bcryptCost),
+  };
+  if (changes.displayName !== undefined) updates.display_name = changes.displayName;
+
+  return ctx.db.transaction(async (db) => {
+    const [row] = await db<UserRow>('users')
+      .where({ id, password_hash: matchedHash })
+      .update(updates)
+      .returning('*');
+    if (!row) return null;
+    await db('sessions').where({ user_id: id }).whereNot({ sid: keepSid }).delete();
+    return mapUser(row);
+  });
 }
 
 /**
- * Deletes an account (task P3-B6): its runs, its sessions, and its user row, in one
- * transaction, so a failure leaves the account whole.
+ * Deletes an account only while the supplied password is current. The runs cascade
+ * with the account, and the sessions are removed in the same transaction.
  */
-export async function deleteUser({ db }: AppContext, id: string): Promise<void> {
-  await db.transaction(async (trx) => {
-    await trx('runs').where({ user_id: id }).delete();
-    await trx('sessions').where({ user_id: id }).delete();
-    await trx('users').where({ id }).delete();
+export async function deleteUser(ctx: AppContext, id: string, password: string): Promise<boolean> {
+  const matchedHash = await matchedPasswordHash(ctx, id, password);
+  if (matchedHash === null) return false;
+
+  return ctx.db.transaction(async (db) => {
+    const deleted = await db('users').where({ id, password_hash: matchedHash }).delete();
+    if (!deleted) return false;
+    await db('sessions').where({ user_id: id }).delete();
+    return true;
   });
 }

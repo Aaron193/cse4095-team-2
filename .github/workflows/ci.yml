@@ -1,4 +1,4 @@
-# Runs on every pull request and on pushes to main (task P0-D2).
+# Runs on every pull request and on pushes to main and staging.
 # A pull request may merge only when "Lint, typecheck, test" is green (task P0-D3 makes it a
 # required check, by that exact name). The Postgres job (task P1-D7) runs the server tests
 # again on the database production uses. The end-to-end job (task P2-D1) runs the Playwright
@@ -8,7 +8,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, staging]
 
 concurrency:
   group: ci-${{ github.ref }}

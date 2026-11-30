@@ -66,6 +66,21 @@ export function clearSave(): void {
   }
 }
 
+/** Clears the submitted run if it is still the one in storage. */
+export function clearSubmittedSave(submitted: RunSave): void {
+  const saved = readSave();
+  if (
+    saved &&
+    saved.date === submitted.date &&
+    saved.mode === submitted.mode &&
+    saved.engineVersion === submitted.engineVersion &&
+    saved.seed === submitted.seed &&
+    JSON.stringify(saved.actions) === JSON.stringify(submitted.actions)
+  ) {
+    clearSave();
+  }
+}
+
 /**
  * The saved run for `date`, rebuilt with `simulate`. A save from another engine version or
  * another date, or one whose actions no longer replay, is discarded and null is returned.

@@ -4,11 +4,12 @@
 // by whatever `play` the caller passes in (the bot, in scripts/seed-demo.ts).
 //
 // R5 allows only a-z, 0-9, and _ in usernames, so the demo users are `demo_01`, `demo_02`, ...
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { ENGINE_VERSION } from '@daily-delve/shared';
 import type { Action, RunResult } from '@daily-delve/shared';
 import type { AppConfig } from '../config.ts';
 import type { AppContext } from '../context.ts';
+import type { UserRow } from '../db/rows.ts';
 import { ApiError } from '../errors.ts';
 import { getOrCreateDungeon, utcDate } from './dungeons.ts';
 import { submitRun } from './submit.ts';
@@ -26,13 +27,20 @@ export interface DemoReport {
   date: string;
   created: number;
   submitted: number;
-  /** Demo players who already had today's official run (the script ran before today). */
+  /** Demo players who already had today's official run. */
   skipped: number;
+  nameConflicts: string[];
 }
 
 /** "demo_01": the username of demo player `index`. */
 export function demoUsername(index: number): string {
   return `demo_${String(index).padStart(2, '0')}`;
+}
+
+/** A stable UUIDv8 identifies accounts created by the seeder across invocations. */
+function demoUserId(username: string): `${string}-${string}-${string}-${string}-${string}` {
+  const hex = createHash('sha256').update(`daily-delve:demo-user:${username}`).digest('hex');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-8${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
 }
 
 /**
@@ -49,24 +57,39 @@ export function guardProduction(config: AppConfig, force: boolean): void {
 export async function seedDemo(ctx: AppContext, options: DemoOptions): Promise<DemoReport> {
   const date = utcDate(ctx.now());
   const { seed } = await getOrCreateDungeon(ctx, date);
-  const report: DemoReport = { date, created: 0, submitted: 0, skipped: 0 };
+  const report: DemoReport = { date, created: 0, submitted: 0, skipped: 0, nameConflicts: [] };
 
   for (let index = 1; index <= options.users; index++) {
     const username = demoUsername(index);
-    let user = await ctx.db('users').where({ username }).first<{ id: string } | undefined>('id');
-    if (!user) {
-      user = await createUser(ctx, {
-        username,
-        // Nobody logs in as a demo player.
-        password: randomBytes(18).toString('base64url'),
-        displayName: `Demo ${String(index).padStart(2, '0')}`,
-      });
-      report.created++;
+    const id = demoUserId(username);
+    const findUser = () => ctx.db<UserRow>('users').where({ username }).first('id');
+    let existing = await findUser();
+    if (!existing) {
+      try {
+        existing = await createUser(
+          ctx,
+          {
+            username,
+            password: randomBytes(18).toString('base64url'),
+            displayName: `Demo ${String(index).padStart(2, '0')}`,
+          },
+          id,
+        );
+        report.created++;
+      } catch (err) {
+        if (!(err instanceof ApiError && err.code === 'USERNAME_TAKEN')) throw err;
+        existing = await findUser();
+        if (!existing) throw err;
+      }
+    }
+    if (existing.id !== id) {
+      report.nameConflicts.push(username);
+      continue;
     }
 
     const { actions, result } = options.play(seed, index);
     try {
-      await submitRun(ctx, user.id, {
+      await submitRun(ctx, id, {
         date,
         official: true,
         engineVersion: ENGINE_VERSION,

@@ -18,8 +18,9 @@ test('a bot run written to the save is submitted from the summary and verified',
   browserName,
 }) => {
   // Log in through the app, so the browser holds the session cookie.
+  const username = freshUsername(browserName);
   await page.goto('/register');
-  await page.getByLabel('Username').fill(freshUsername(browserName));
+  await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password', { exact: true }).fill('correct horse battery');
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByRole('heading', { name: "Today's Dungeon" })).toBeVisible();
@@ -60,4 +61,12 @@ test('a bot run written to the save is submitted from the summary and verified',
 
   // A verified run clears the save.
   expect(await page.evaluate(() => localStorage.getItem('dd.run.v1'))).toBeNull();
+
+  await page.getByRole('main').getByRole('link', { name: 'Leaderboard' }).click();
+  const player = page.getByRole('table', { name: 'Leaderboard' }).getByRole('row', {
+    name: new RegExp(`${username} \\(you\\)`),
+  });
+  await expect(player).toBeVisible();
+  await expect(player.getByRole('cell').nth(3)).toHaveText(String(run.result.score));
+  await expect(player.getByRole('cell').nth(4)).toHaveText(String(run.result.turns));
 });

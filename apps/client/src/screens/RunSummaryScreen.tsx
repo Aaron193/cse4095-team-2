@@ -15,8 +15,8 @@ import type {
 import { ApiClientError, submitRun } from '../api/client.ts';
 import { Button } from '../components/ui/Button.tsx';
 import { ButtonLink } from '../components/ui/ButtonLink.tsx';
-import { clearSave } from '../game/save.ts';
-import type { RunMode } from '../game/save.ts';
+import { clearSubmittedSave } from '../game/save.ts';
+import type { RunMode, RunSave } from '../game/save.ts';
 import { ROUTES } from '../routes.ts';
 import './RunPanels.css';
 
@@ -93,22 +93,29 @@ export function RunSummaryScreen({
   const sendRun = useCallback(() => {
     const request = bodyRef.current;
     if (!request || inFlight.current) return;
+    const submitted: RunSave = {
+      date: request.date,
+      mode: request.official ? 'official' : 'practice',
+      engineVersion: request.engineVersion,
+      seed: state.seed,
+      actions: request.actions,
+    };
     inFlight.current = true;
     setSend({ status: 'sending' });
     submit(request).then(
       (response) => {
         inFlight.current = false;
-        clearSave();
+        clearSubmittedSave(submitted);
         setSend({ status: 'verified', rank: response.rank });
       },
       (error: unknown) => {
         inFlight.current = false;
         const next = outcomeOf(error);
-        if (next.status !== 'failed') clearSave(); // the server answered: the save is spent
+        if (next.status !== 'failed') clearSubmittedSave(submitted);
         setSend(next);
       },
     );
-  }, [submit]);
+  }, [state.seed, submit]);
 
   // Exactly once per summary, even if React runs the effect twice.
   useEffect(() => {

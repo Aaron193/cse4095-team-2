@@ -16,6 +16,6 @@ export interface RunRejectedLog {
 export type LogEntry = RunRejectedLog;
 
 /** Writes one entry as a JSON line to standard error. */
-export function logEvent(entry: LogEntry): void {
-  console.warn(JSON.stringify({ time: new Date().toISOString(), ...entry }));
+export function logEvent(entry: LogEntry, time: Date): void {
+  console.warn(JSON.stringify({ time: time.toISOString(), ...entry }));
 }

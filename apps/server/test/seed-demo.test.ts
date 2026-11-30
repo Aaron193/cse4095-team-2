@@ -10,7 +10,7 @@ import { resolveConfig } from '../src/config.ts';
 import type { AppContext } from '../src/context.ts';
 import { demoUsername, guardProduction, seedDemo } from '../src/services/demo.ts';
 import type { DemoPlayer } from '../src/services/demo.ts';
-import { createTestApp, createTestDb, fixedNow, testConfig } from './helpers.ts';
+import { createTestApp, createTestDb, fixedNow, registerUser, testConfig } from './helpers.ts';
 
 const TODAY = '2026-11-12'; // FIXED_NOW in helpers.ts
 
@@ -48,7 +48,13 @@ function inOrder(a: LeaderboardEntry, b: LeaderboardEntry): boolean {
 describe('seedDemo', () => {
   it('fills the leaderboard with 15 verified entries in a valid order', async () => {
     const report = await seedDemo(ctx, { users: 15, play });
-    expect(report).toEqual({ date: TODAY, created: 15, submitted: 15, skipped: 0 });
+    expect(report).toEqual({
+      date: TODAY,
+      created: 15,
+      submitted: 15,
+      skipped: 0,
+      nameConflicts: [],
+    });
 
     const res = await request(app).get('/api/leaderboard');
     const entries = res.body.entries as LeaderboardEntry[];
@@ -79,8 +85,16 @@ describe('seedDemo', () => {
   it('reuses the demo users on a second run and skips their existing official runs', async () => {
     await seedDemo(ctx, { users: 4, play });
     const again = await seedDemo(ctx, { users: 6, play });
-    expect(again).toEqual({ date: TODAY, created: 2, submitted: 2, skipped: 4 });
+    expect(again).toEqual({ date: TODAY, created: 2, submitted: 2, skipped: 4, nameConflicts: [] });
     expect((await request(app).get('/api/leaderboard')).body.total).toBe(6);
+  });
+
+  it('leaves an existing player with a demo username and their official slot alone', async () => {
+    const { user } = await registerUser(app, { username: 'demo_01', password: 'player password' });
+    const report = await seedDemo(ctx, { users: 2, play });
+    expect(report.nameConflicts).toEqual(['demo_01']);
+    expect(report.submitted).toBe(1);
+    expect(await db('runs').where({ user_id: user.id })).toEqual([]);
   });
 
   it('gives a spread of results, not fifteen copies of one run', async () => {

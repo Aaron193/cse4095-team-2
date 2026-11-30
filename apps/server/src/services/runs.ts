@@ -98,8 +98,17 @@ export async function findOfficialRun(
   return row ? mapRun(row) : null;
 }
 
-export async function deleteRunRow({ db }: AppContext, id: string): Promise<void> {
-  await db('runs').where({ id }).delete();
+/** Deletes an owned run only if it is still eligible for deletion. */
+export async function deleteOwnedRun(
+  { db }: AppContext,
+  id: string,
+  userId: string,
+): Promise<boolean> {
+  const deleted = await db('runs')
+    .where({ id, user_id: userId })
+    .andWhere((query) => query.where({ official: false }).orWhere({ verified: false }))
+    .delete();
+  return deleted > 0;
 }
 
 /** Stores why a run was rejected. It stays unverified with no result. */

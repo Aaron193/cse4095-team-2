@@ -9,7 +9,7 @@ import { ApiError } from '../errors.ts';
 import { asyncHandler } from '../middleware/asyncHandler.ts';
 import { requireAuth, sessionUserId } from '../middleware/session.ts';
 import { validateBody } from '../middleware/validate.ts';
-import { deleteRunRow, findRun } from '../services/runs.ts';
+import { deleteOwnedRun, findRun } from '../services/runs.ts';
 import { submitRun } from '../services/submit.ts';
 
 /**
@@ -115,19 +115,20 @@ export function runsRouter(ctx: AppContext): Router {
     requireAuth,
     asyncHandler(async (req, res) => {
       const id = String(req.params.id);
-      const run = await findRun(ctx, id);
-      if (!run || run.userId !== sessionUserId(req)) {
-        throw new ApiError(404, 'NOT_FOUND', 'No such run');
+      const userId = sessionUserId(req);
+      if (await deleteOwnedRun(ctx, id, userId)) {
+        res.status(204).end();
+        return;
       }
-      if (run.official && run.verified) {
+      const run = await findRun(ctx, id);
+      if (run?.userId === userId && run.official && run.verified) {
         throw new ApiError(
           409,
           'CANNOT_DELETE_OFFICIAL',
           'A verified official run is on the leaderboard and cannot be deleted',
         );
       }
-      await deleteRunRow(ctx, id);
-      res.status(204).end();
+      throw new ApiError(404, 'NOT_FOUND', 'No such run');
     }),
   );
 

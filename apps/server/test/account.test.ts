@@ -137,6 +137,20 @@ describe('PATCH /api/me: password', () => {
     expect((await login(NEW)).status).toBe(200);
   });
 
+  it('accepts only one concurrent change using the same current password', async () => {
+    const changes = [
+      { displayName: 'First', currentPassword: OLD, newPassword: NEW },
+      { displayName: 'Second', currentPassword: OLD, newPassword: 'another new password' },
+    ];
+    const responses = await Promise.all(changes.map((change) => patchMe(change)));
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 401]);
+
+    const winner = changes[responses.findIndex((response) => response.status === 200)]!;
+    const me = await request(app).get('/api/me').set('Cookie', cookie);
+    expect(me.body.user.displayName).toBe(winner.displayName);
+    expect((await login(winner.newPassword)).status).toBe(200);
+  });
+
   it.each([
     ['a new password without the current one', { newPassword: NEW }],
     ['the current password without a new one', { currentPassword: OLD }],

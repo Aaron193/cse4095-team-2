@@ -54,6 +54,9 @@ async function main(): Promise<void> {
       `Demo data for ${report.date}: ${report.created} users created, ` +
         `${report.submitted} official runs submitted, ${report.skipped} already had one.`,
     );
+    if (report.nameConflicts.length > 0) {
+      console.warn(`Skipped existing accounts: ${report.nameConflicts.join(', ')}`);
+    }
     const board = await getLeaderboard(ctx, report.date, 100, 0, null);
     console.log(`Leaderboard for ${board.date}: ${board.total} verified official runs.`);
     for (const entry of board.entries) {
