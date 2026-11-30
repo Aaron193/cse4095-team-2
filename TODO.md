@@ -453,7 +453,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Write `/leaderboard`: rank, name, progress ("5 sites" or "Cleared"), score, turns, and time; my row highlighted; my row pinned when off the page; an empty state; paging.
   - Done when: Component tests cover a full page, the empty state, and the pinned row.
 
-- [ ] **P2-D5 · Profile screen on mocks** — Owner: ____ — Needs: P1-D2
+- [x] **P2-D5 · Profile screen on mocks** — Owner: Justin Morneau — Needs: P1-D2
   - Do: Write `/profile`: username, display name, join date, and a run history table (date, official or practice, result, score, verified).
   - Done when: Component tests cover a history with runs and an empty history.
 
