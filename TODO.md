@@ -385,7 +385,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Implement `GET /api/me/runs` per R5, newest first, with `limit` and `offset`.
   - Done when: Tests cover ordering, paging, `total`, and that another user's runs never appear.
 
-- [ ] **P2-B6 · Bot and fixture generator** — Owner: ____ — Needs: P2-A7
+- [x] **P2-B6 · Bot and fixture generator** — Owner: Justin Morneau — Needs: P2-A7
   - Do: Write `packages/shared/scripts/bot.ts` with `playRun(seed, policy)` for policies `random` and `greedy`, using its own `createRng(seed, 'bot')`. On the map both policies walk the shortest gate-free path to the nearest uncleared site (`greedy` prefers shrines when below half HP), so runs finish well inside `MAX_ACTIONS`. Add `npm run fixtures:generate -w packages/shared` (writes replay fixtures as `{ engineVersion, seed, actions, expected: { hash, result } }`) and `npm run bot:stats` (win rate and average nodes cleared over 200 seeds).
   - Done when: Generating twice gives byte-identical files, at least 20 fixtures are committed, and `bot:stats` prints both numbers for both policies.
 
