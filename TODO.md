@@ -16,7 +16,7 @@ Edit only your own line. Keep the blank lines between entries.
 
 **A (engine and cards):** P2-A1 to P2-A11 done, pending review (full runs play and verify through `simulate`; golden replays guard the engine). Blocked by: nothing
 
-**B (API, database, auth, verification):** P2-B1 to P2-B8 done, pending review. Blocked by: nothing
+**B (API, database, auth, verification):** P2-B1 to P2-B8 and P3-B1 to P3-B8 done, pending review. Blocked by: nothing
 
 **C (map, combat, reward screens):** P2-C1 to P2-C9 done, pending review. Blocked by: nothing
 
@@ -501,35 +501,35 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
 
 ### P3 Stream B
 
-- [ ] **P3-B1 · Leaderboard endpoint** — Owner: ____ — Needs: P2-B4
+- [x] **P3-B1 · Leaderboard endpoint** — Owner: Justin Morneau — Needs: P2-B4
   - Do: Implement `GET /api/leaderboard` per R5: official and verified runs for the date (default today), in the R5 order, with `limit` up to 100, `offset`, `total`, and `me`. `POST /api/runs` now returns `rank` for official runs.
   - Done when: Tests cover the default date, paging, `me` for logged-in and logged-out callers, and an invalid date (400).
 
-- [ ] **P3-B2 · Ranking order tests** — Owner: ____ — Needs: P3-B1
+- [x] **P3-B2 · Ranking order tests** — Owner: Justin Morneau — Needs: P3-B1
   - Do: Insert runs that differ at exactly one level each: nodes cleared, score, turns, submission time.
   - Done when: Tests prove each of the four levels decides the order, ranks run from 1 without gaps, and practice or unverified runs never appear, on SQLite and on Postgres.
 
-- [ ] **P3-B3 · Edit display name** — Owner: ____ — Needs: P1-B4
+- [x] **P3-B3 · Edit display name** — Owner: Justin Morneau — Needs: P1-B4
   - Do: Implement `PATCH /api/me` for `displayName` per R5.
   - Done when: Tests cover the change, the R5 limits, and the new name appearing on the leaderboard.
 
-- [ ] **P3-B4 · Change password** — Owner: ____ — Needs: P3-B3
+- [x] **P3-B4 · Change password** — Owner: Justin Morneau — Needs: P3-B3
   - Do: Extend `PATCH /api/me` for `currentPassword` and `newPassword`. Destroy the user's other sessions.
   - Done when: Tests cover a wrong current password (401), login with the new password, and the old password failing.
 
-- [ ] **P3-B5 · Delete a run** — Owner: ____ — Needs: P2-B5
+- [x] **P3-B5 · Delete a run** — Owner: Justin Morneau — Needs: P2-B5
   - Do: Implement `DELETE /api/runs/:id` per R5: owner only (404 for anyone else); a verified official run returns 409 `CANNOT_DELETE_OFFICIAL`.
   - Done when: Tests cover a deleted practice run, the 409, and the 404.
 
-- [ ] **P3-B6 · Delete an account** — Owner: ____ — Needs: P3-B4
+- [x] **P3-B6 · Delete an account** — Owner: Justin Morneau — Needs: P3-B4
   - Do: Implement `DELETE /api/me` per R5: check the password, then delete the user's runs, sessions, and user row in one transaction.
   - Done when: Tests show the user's leaderboard row is gone, login fails, and the username can be registered again, on SQLite and on Postgres.
 
-- [ ] **P3-B7 · Demo data script** — Owner: ____ — Needs: P3-B1, P2-B6
+- [x] **P3-B7 · Demo data script** — Owner: Justin Morneau — Needs: P3-B1, P2-B6
   - Do: Add `npm run seed:demo -w apps/server -- --users 15`, which creates users named `demo-…` and submits bot-played official runs for today through the same service code as the API. It refuses to run in production without `--force`.
   - Done when: After running it locally the leaderboard shows 15 verified entries in a valid order.
 
-- [ ] **P3-B8 · Rejected-run logging** — Owner: ____ — Needs: P2-B3
+- [x] **P3-B8 · Rejected-run logging** — Owner: Justin Morneau — Needs: P2-B3
   - Do: Log every rejected run with its run ID, user ID, reason, and `atIndex`, and keep its actions in the row, so a determinism bug can be replayed.
   - Done when: A test sees the log entry and can re-run `simulate` from the stored row.
 

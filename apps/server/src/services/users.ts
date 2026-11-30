@@ -83,3 +83,55 @@ export async function findUserById({ db }: AppContext, id: string): Promise<User
   const row = await db<UserRow>('users').where({ id }).first();
   return row ? mapUser(row) : null;
 }
+
+/** Sets a user's display name (task P3-B3). The name must already meet the R5 limits. */
+export async function updateDisplayName(
+  { db }: AppContext,
+  id: string,
+  displayName: string,
+): Promise<User | null> {
+  await db('users').where({ id }).update({ display_name: displayName });
+  const row = await db<UserRow>('users').where({ id }).first();
+  return row ? mapUser(row) : null;
+}
+
+/** Whether `password` is the user's password (task P3-B4). False for an unknown user. */
+export async function passwordMatches(
+  { db }: AppContext,
+  id: string,
+  password: string,
+): Promise<boolean> {
+  const row = await db<UserRow>('users').where({ id }).first('password_hash');
+  return row ? bcrypt.compare(password, row.password_hash) : false;
+}
+
+/** Replaces the user's password hash (task P3-B4). */
+export async function setPassword(
+  { db, config }: AppContext,
+  id: string,
+  password: string,
+): Promise<void> {
+  const hash = await bcrypt.hash(password, config.bcryptCost);
+  await db('users').where({ id }).update({ password_hash: hash });
+}
+
+/** Ends every session of the user except `keepSid`, the one making the request (task P3-B4). */
+export async function endOtherSessions(
+  { db }: AppContext,
+  userId: string,
+  keepSid: string,
+): Promise<number> {
+  return db('sessions').where({ user_id: userId }).whereNot({ sid: keepSid }).delete();
+}
+
+/**
+ * Deletes an account (task P3-B6): its runs, its sessions, and its user row, in one
+ * transaction, so a failure leaves the account whole.
+ */
+export async function deleteUser({ db }: AppContext, id: string): Promise<void> {
+  await db.transaction(async (trx) => {
+    await trx('runs').where({ user_id: id }).delete();
+    await trx('sessions').where({ user_id: id }).delete();
+    await trx('users').where({ id }).delete();
+  });
+}

@@ -14,6 +14,7 @@ import { sessionMiddleware } from './middleware/session.ts';
 import { authRouter } from './routes/auth.ts';
 import { dungeonsRouter } from './routes/dungeons.ts';
 import { healthRouter } from './routes/health.ts';
+import { leaderboardRouter } from './routes/leaderboard.ts';
 import { meRouter } from './routes/me.ts';
 import { runsRouter } from './routes/runs.ts';
 
@@ -51,6 +52,7 @@ export function createApp(deps: AppDeps): Express {
   app.use('/api', meRouter(ctx));
   app.use('/api', dungeonsRouter(ctx));
   app.use('/api', runsRouter(ctx));
+  app.use('/api', leaderboardRouter(ctx));
 
   // Anything else under /api is unknown. Every other path belongs to the client.
   app.use('/api', notFoundHandler);
