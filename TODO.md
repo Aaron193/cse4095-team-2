@@ -359,7 +359,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Random-walk complete runs for 200 seeds with deep-frozen states.
   - Done when: Every run ends within `MAX_ACTIONS`, nothing throws, no input is mutated, and replaying each run's actions gives the same hash.
 
-- [ ] **P2-A11 · Gates** — Owner: ____ — Needs: P2-A3
+- [x] **P2-A11 · Gates** — Owner: Justin Morneau — Needs: P2-A3
   - Do: Implement the R3 gate rule in `move` and `legalActions`: moving into a gate is legal only when the deck holds at least `GATE_TAG_CARDS` cards with the gate's tag; the gate then becomes floor for the rest of the run and the player steps onto it.
   - Done when: Tests cover a refused gate, an opened gate for each of the three tags, a gate staying open, and a deck that drops below the count after a shrine removal.
 
