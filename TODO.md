@@ -14,9 +14,9 @@ Edit only your own line. Keep the blank lines between entries.
 
 **Phase:** P1 Walking skeleton, deployed (due Mon Nov 16)
 
-**A (engine and cards):** P0-A1 to P0-A5 done, pending review. Blocked by: nothing
+**A (engine and cards):** P2-A1 to P2-A11 done, pending review (full runs play and verify through `simulate`; golden replays guard the engine). Blocked by: nothing
 
-**B (API, database, auth, verification):** P2-B1 done, pending review. Blocked by: P2-A7 (P2-B2 and P2-B6, then P2-B3, B4, B5, B7, B8)
+**B (API, database, auth, verification):** P2-B1 to P2-B8 done, pending review. Blocked by: nothing
 
 **C (map, combat, reward screens):** P2-C1, P2-C3, P2-C5, P2-C8 done, pending review (built on a hand-written dungeon fixture). Blocked by: P2-A3 (P2-C2), P2-A4 (P2-C4), P2-A5 (P2-C6), P2-A7 (P2-C7, then P2-C9)
 
@@ -319,47 +319,47 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
 
 ### P2 Stream A
 
-- [ ] **P2-A1 · Dungeon grid generation** — Owner: ____ — Needs: P0-A2, P0-A5
+- [x] **P2-A1 · Dungeon grid generation** — Owner: Justin Morneau — Needs: P0-A2, P0-A5
   - Do: Write `generateMap(seed)` in `src/engine/map.ts` using stream `map` and the R3 dungeon rules. Port the room-grid layout from `prototypes/dungeon-puzzle/src/engine/generator.ts` (`generateCandidate`: rooms, two routes, side rooms, doorways), rewritten to R2 (integer random numbers, no solver, no enemies or hazards). Place sites and gates per R3, with node IDs `n<index>` in reading order (top row first, left to right).
   - Done when: Tests over 500 seeds assert every R3 dungeon rule, including a flood fill that reaches the boss with every gate closed, and the same seed gives a deep-equal map.
 
-- [ ] **P2-A2 · Dungeon generation** — Owner: ____ — Needs: P2-A1, P1-A7
+- [x] **P2-A2 · Dungeon generation** — Owner: Justin Morneau — Needs: P2-A1, P1-A7
   - Do: Write `generateDungeon(seed)`: the map, an encounter for every fight, elite, and boss node from stream `encounters:<nodeId>`, and three distinct reward cards for every fight and elite node from stream `rewards:<nodeId>` (elite offers include at least one rare).
   - Done when: Tests show the same seed gives a deep-equal dungeon, every referenced ID exists in content, elite offers include a rare, and two seeds differ.
 
-- [ ] **P2-A3 · Start a run and choose a node** — Owner: ____ — Needs: P2-A2
+- [x] **P2-A3 · Start a run and choose a node** — Owner: Justin Morneau — Needs: P2-A2
   - Do: Implement `createRun(seed)` (phase `map`, starter deck, full HP, dungeon inside the state, `pos` on the start tile) and the `move` action per R3: one tile north, east, south, or west; illegal into a wall, off the grid, or into a gate. Moving onto an uncleared fight, elite, or boss site starts combat; onto an uncleared shrine sets phase `shrine`. Each legal move adds 1 to `stats.steps`.
   - Done when: Tests cover legal and illegal moves, each phase change, and that a cleared site is plain floor.
 
-- [ ] **P2-A4 · Fight rewards** — Owner: ____ — Needs: P2-A3
+- [x] **P2-A4 · Fight rewards** — Owner: Justin Morneau — Needs: P2-A3
   - Do: On a fight win add 1 to `nodesCleared` and enter phase `reward` with that node's offers; a boss win ends the run as won. Implement `pickReward` (an offer index adds the card, `null` skips), then return to phase `map`. HP carries over; Shield and statuses do not.
   - Done when: Tests cover pick, skip, an out-of-range index, HP carry-over, and the boss ending the run.
 
-- [ ] **P2-A5 · Shrine** — Owner: ____ — Needs: P2-A3
+- [x] **P2-A5 · Shrine** — Owner: Justin Morneau — Needs: P2-A3
   - Do: Implement the `shrine` action per R3: `heal`, or `remove` with a deck index (refused at `MIN_DECK_SIZE`). Then add 1 to `nodesCleared` and return to phase `map`.
   - Done when: Tests cover the heal amount and its cap at max HP, a removal, and the refused removal.
 
-- [ ] **P2-A6 · Run result and score** — Owner: ____ — Needs: P2-A4
+- [x] **P2-A6 · Run result and score** — Owner: Justin Morneau — Needs: P2-A4
   - Do: Implement `summarize(state)` returning `RunResult`, with the R3 score formula read from `balance.ts`. `stats.turns` counts player turns started across all fights.
   - Done when: Tests check the score for a hand-built won state and a lost state against values worked out by hand in the test.
 
-- [ ] **P2-A7 · Simulate and full legal actions** — Owner: ____ — Needs: P2-A5, P2-A6
+- [x] **P2-A7 · Simulate and full legal actions** — Owner: Justin Morneau — Needs: P2-A5, P2-A6
   - Do: Implement `simulate(seed, actions)`: create the run and apply each action, returning the final state and result, or `ok: false` with `atIndex` on the first illegal action or when over `MAX_ACTIONS`. Extend `legalActions` to the map, reward, and shrine phases.
   - Done when: Tests cover a full scripted run, an illegal action at a known index, the action limit, and `legalActions` in every phase.
 
-- [ ] **P2-A8 · Content to twenty cards and six enemies** — Owner: ____ — Needs: P1-A7
+- [x] **P2-A8 · Content to twenty cards and six enemies** — Owner: Justin Morneau — Needs: P1-A7
   - Do: Grow `cards.ts` to 20 cards and `enemies.ts` to 6 normal enemies, 1 placeholder elite, and 1 placeholder boss, so full runs are possible.
   - Done when: The content test passes and `generateDungeon` works for 100 seeds using only existing IDs.
 
-- [ ] **P2-A9 · Golden replay test** — Owner: ____ — Needs: P2-A7, P2-B6
+- [x] **P2-A9 · Golden replay test** — Owner: Justin Morneau — Needs: P2-A7, P2-B6
   - Do: Write `packages/shared/test/golden.test.ts`: load every file in `fixtures/replays/`, run `simulate`, and compare the result and `hashState` with the stored values.
   - Done when: The test passes with at least 20 fixtures, and the pull request shows it failing when one card number is changed.
 
-- [ ] **P2-A10 · Full-run property test** — Owner: ____ — Needs: P2-A7
+- [x] **P2-A10 · Full-run property test** — Owner: Justin Morneau — Needs: P2-A7
   - Do: Random-walk complete runs for 200 seeds with deep-frozen states.
   - Done when: Every run ends within `MAX_ACTIONS`, nothing throws, no input is mutated, and replaying each run's actions gives the same hash.
 
-- [ ] **P2-A11 · Gates** — Owner: ____ — Needs: P2-A3
+- [x] **P2-A11 · Gates** — Owner: Justin Morneau — Needs: P2-A3
   - Do: Implement the R3 gate rule in `move` and `legalActions`: moving into a gate is legal only when the deck holds at least `GATE_TAG_CARDS` cards with the gate's tag; the gate then becomes floor for the rest of the run and the player steps onto it.
   - Done when: Tests cover a refused gate, an opened gate for each of the three tags, a gate staying open, and a deck that drops below the count after a shrine removal.
 
@@ -369,31 +369,31 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Write the zod schema for the `POST /api/runs` body per R5: at most `MAX_ACTIONS` actions, each one of the R4 action shapes with integer fields, unknown keys refused.
   - Done when: Tests show a valid payload passes and six malformed variants each return 400 `VALIDATION`.
 
-- [ ] **P2-B2 · Verification service** — Owner: ____ — Needs: P2-A7
+- [x] **P2-B2 · Verification service** — Owner: Justin Morneau — Needs: P2-A7
   - Do: Write `src/services/verify.ts`: `verifyRun({ seed, actions, claimed })` runs `simulate` and returns verified with the server's result, or a reason of `ILLEGAL_ACTION` (with `atIndex`), `RUN_INCOMPLETE`, or `RESULT_MISMATCH`. No database access.
   - Done when: Unit tests cover each of the four outcomes.
 
-- [ ] **P2-B3 · Submit a run** — Owner: ____ — Needs: P2-B1, P2-B2, P1-B6, P1-B4
+- [x] **P2-B3 · Submit a run** — Owner: Justin Morneau — Needs: P2-B1, P2-B2, P1-B6, P1-B4
   - Do: Implement `POST /api/runs` per R5: require login, check the engine version, apply the R5 date rule, load the seed by date from the database (never from the client), insert the run unverified, verify it, then update the row with the server's result and `verified = true`, or with `reject_reason`.
   - Done when: Tests cover 201 for a valid run with server-computed values stored, 422 `RUN_REJECTED` with the row kept unverified, 409 for a wrong engine version, and 409 `DATE_CLOSED`.
 
-- [ ] **P2-B4 · One official attempt a day** — Owner: ____ — Needs: P2-B3
+- [x] **P2-B4 · One official attempt a day** — Owner: Justin Morneau — Needs: P2-B3
   - Do: On a verified official run set `official_slot` to `<userId>:<date>` (unique column). A second official submission returns 409 `OFFICIAL_ALREADY_SUBMITTED` and stores nothing. Rejected runs leave the slot empty. `GET /api/dungeons/today` now returns `officialRun`.
   - Done when: Tests cover the second attempt, a rejected run not using up the attempt, and two simultaneous official submissions giving exactly one 201.
 
-- [ ] **P2-B5 · Run history endpoint** — Owner: ____ — Needs: P2-B3
+- [x] **P2-B5 · Run history endpoint** — Owner: Justin Morneau — Needs: P2-B3
   - Do: Implement `GET /api/me/runs` per R5, newest first, with `limit` and `offset`.
   - Done when: Tests cover ordering, paging, `total`, and that another user's runs never appear.
 
-- [ ] **P2-B6 · Bot and fixture generator** — Owner: ____ — Needs: P2-A7
+- [x] **P2-B6 · Bot and fixture generator** — Owner: Justin Morneau — Needs: P2-A7
   - Do: Write `packages/shared/scripts/bot.ts` with `playRun(seed, policy)` for policies `random` and `greedy`, using its own `createRng(seed, 'bot')`. On the map both policies walk the shortest gate-free path to the nearest uncleared site (`greedy` prefers shrines when below half HP), so runs finish well inside `MAX_ACTIONS`. Add `npm run fixtures:generate -w packages/shared` (writes replay fixtures as `{ engineVersion, seed, actions, expected: { hash, result } }`) and `npm run bot:stats` (win rate and average nodes cleared over 200 seeds).
   - Done when: Generating twice gives byte-identical files, at least 20 fixtures are committed, and `bot:stats` prints both numbers for both policies.
 
-- [ ] **P2-B7 · Tamper tests** — Owner: ____ — Needs: P2-B3, P2-B6
+- [x] **P2-B7 · Tamper tests** — Owner: Justin Morneau — Needs: P2-B3, P2-B6
   - Do: From a valid bot run, test these changes through the API: alter one action, drop the last action, append an action, raise the claimed score, claim more nodes, submit against another date.
   - Done when: Each case returns the R5 error it should, and none leaves a row with `verified = true`.
 
-- [ ] **P2-B8 · Golden fixtures through the API** — Owner: ____ — Needs: P2-B3, P2-B6
+- [x] **P2-B8 · Golden fixtures through the API** — Owner: Justin Morneau — Needs: P2-B3, P2-B6
   - Do: Add an integration test that posts every golden fixture to `POST /api/runs`, with the dungeon row seeded from the fixture.
   - Done when: Every fixture is verified and the stored result equals the fixture's expected result, on SQLite and on Postgres.
 

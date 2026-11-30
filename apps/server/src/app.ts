@@ -15,6 +15,7 @@ import { authRouter } from './routes/auth.ts';
 import { dungeonsRouter } from './routes/dungeons.ts';
 import { healthRouter } from './routes/health.ts';
 import { meRouter } from './routes/me.ts';
+import { runsRouter } from './routes/runs.ts';
 
 export interface AppDeps {
   /** A migrated database: see src/db/knex.ts. */
@@ -49,6 +50,7 @@ export function createApp(deps: AppDeps): Express {
   app.use('/api', authRouter(ctx));
   app.use('/api', meRouter(ctx));
   app.use('/api', dungeonsRouter(ctx));
+  app.use('/api', runsRouter(ctx));
 
   // Anything else under /api is unknown. Every other path belongs to the client.
   app.use('/api', notFoundHandler);

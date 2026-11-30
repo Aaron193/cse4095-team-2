@@ -1,9 +1,14 @@
-// The card and enemy tables (task P1-A7; TODO.md, Reference R3 "Cards" and "Content targets").
+// The card and enemy tables (tasks P1-A7 and P2-A8; TODO.md, Reference R3 "Cards" and "Content targets").
 import { CARDS, ENEMIES } from '@daily-delve/shared';
 import type { CardDef, Effect, Intent, StatusId, Tag } from '@daily-delve/shared';
 import { describe, expect, it } from 'vitest';
 import { STARTER_DECK } from '../src/engine/content/cards.ts';
-import { TEST_FIGHT_ENEMIES } from '../src/engine/content/enemies.ts';
+import {
+  BOSS_ENCOUNTERS,
+  ELITE_ENCOUNTERS,
+  FIGHT_ENCOUNTERS,
+  TEST_FIGHT_ENEMIES,
+} from '../src/engine/content/enemies.ts';
 
 const TAGS: readonly Tag[] = ['Fire', 'Frost', 'Poison'];
 const STATUSES: readonly StatusId[] = ['Burn', 'Chill', 'Poison'];
@@ -64,8 +69,13 @@ const cards = Object.entries(CARDS);
 const has = (card: CardDef, kind: Effect['kind']) => card.effects.some((e) => e.kind === kind);
 
 describe('CARDS', () => {
-  it('has the ten cards of the P1 content target', () => {
-    expect(cards).toHaveLength(10);
+  it('has the twenty cards of the P2 content target, some of them rare', () => {
+    expect(cards).toHaveLength(20);
+    expect(cards.filter(([, card]) => card.rarity === 'rare').length).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(TAGS)('has at least six %s cards', (tag) => {
+    expect(cards.filter(([, card]) => card.tags.includes(tag)).length).toBeGreaterThanOrEqual(6);
   });
 
   describe.each(cards)('%s', (key, card) => {
@@ -132,10 +142,10 @@ describe('CARDS', () => {
 });
 
 describe('STARTER_DECK', () => {
-  it('holds ten known cards: one of each card', () => {
+  it('holds ten known cards: one each of the first ten', () => {
     expect(STARTER_DECK).toHaveLength(10);
     for (const id of STARTER_DECK) expect(CARDS).toHaveProperty([id]);
-    expect([...STARTER_DECK].sort()).toEqual(Object.keys(CARDS).sort());
+    expect([...STARTER_DECK]).toEqual(Object.keys(CARDS).slice(0, 10));
   });
 });
 
@@ -158,8 +168,23 @@ function intentProblem(intent: Intent): string | null {
 describe('ENEMIES', () => {
   const enemies = Object.entries(ENEMIES);
 
-  it('has the two normal enemies of the P1 content target, and no elite or boss yet', () => {
-    expect(enemies.map(([, enemy]) => enemy.tier)).toEqual(['normal', 'normal']);
+  it('has the six normal enemies, one elite, and one boss of the P2 content target', () => {
+    const tiers = enemies.map(([, enemy]) => enemy.tier);
+    expect(tiers.filter((tier) => tier === 'normal')).toHaveLength(6);
+    expect(tiers.filter((tier) => tier === 'elite')).toHaveLength(1);
+    expect(tiers.filter((tier) => tier === 'boss')).toHaveLength(1);
+  });
+
+  it.each([
+    ['fight', FIGHT_ENCOUNTERS, 'normal'],
+    ['elite', ELITE_ENCOUNTERS, 'elite'],
+    ['boss', BOSS_ENCOUNTERS, 'boss'],
+  ] as const)('%s encounters name only existing %s enemies', (_site, pool, tier) => {
+    expect(pool.length).toBeGreaterThan(0);
+    for (const encounter of pool) {
+      expect(encounter.length).toBeGreaterThan(0);
+      for (const id of encounter) expect(ENEMIES[id]?.tier).toBe(tier);
+    }
   });
 
   describe.each(enemies)('%s', (key, enemy) => {

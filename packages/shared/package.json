@@ -8,6 +8,8 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "fixtures:generate": "tsx scripts/generate-fixtures.ts",
+    "bot:stats": "tsx scripts/bot-stats.ts"
   }
 }

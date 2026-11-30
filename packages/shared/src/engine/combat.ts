@@ -346,9 +346,10 @@ function shatterTarget(state: RunState, effect: ShatterEffect, aim: number | nul
 
 /**
  * The fight is won. Its site is cleared. Winning the boss fight wins the run, and
- * `nodesCleared` becomes the number of sites (R3, Dungeon). Any other fight returns to the map
- * (task P2-A4 puts the reward screen in between). The final board stays in `combat` for a
- * won run, so the end of the fight can still be drawn.
+ * `nodesCleared` becomes the number of sites (R3, Dungeon); the final board stays in `combat`
+ * so the end of the fight can still be drawn. Any other fight adds 1 to `nodesCleared` and
+ * offers that site's reward cards (phase `reward`, task P2-A4), or returns straight to the map
+ * when the site has none. HP carries over; Shield and statuses end with the fight.
  */
 export function winFight(state: RunState): void {
   const combat = activeCombat(state);
@@ -361,8 +362,14 @@ export function winFight(state: RunState): void {
     return;
   }
   state.nodesCleared += 1;
-  state.phase = 'map';
   state.combat = null;
+  const offers = state.dungeon.rewards[combat.nodeId] ?? [];
+  if (offers.length > 0) {
+    state.phase = 'reward';
+    state.rewardOffers = offers.slice();
+  } else {
+    state.phase = 'map';
+  }
 }
 
 /** The run is lost. The final board stays in `combat` so the defeat can still be drawn. */

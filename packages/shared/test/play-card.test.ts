@@ -115,10 +115,10 @@ describe('playCard: winning the fight', () => {
     expect(next.nodesCleared).toBe(next.dungeon.nodes.length);
   });
 
-  it('a won fight elsewhere clears its site and returns to the map', () => {
+  it('a won fight elsewhere clears its site and offers its reward', () => {
     const start = fight({ nodeId: 'n0', encounter: ['weakling'], combat: { hand: ['strike'] } });
     const next = played(start, 0, 0);
-    expect(next.phase).toBe('map');
+    expect(next.phase).toBe('reward');
     expect(next.outcome).toBeNull();
     expect(next.combat).toBeNull();
     expect(next.cleared).toEqual(['n0']);
@@ -134,8 +134,8 @@ describe('playCard: winning the fight', () => {
 
   it('is won when an all-enemies attack drops the last two together', () => {
     const start = fight({ encounter: ['weakling', 'weakling'], combat: { hand: ['sweep'] } });
-    expect(played(start, 0).outcome).toBeNull(); // n0 is a fight, so back to the map
-    expect(played(start, 0).phase).toBe('map');
+    expect(played(start, 0).outcome).toBeNull(); // n0 is a fight, so on to its reward
+    expect(played(start, 0).phase).toBe('reward');
   });
 });
 

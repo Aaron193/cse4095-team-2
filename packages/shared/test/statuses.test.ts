@@ -265,7 +265,7 @@ describe('status ticks: order and outcomes', () => {
     const site = fight({ nodeId: 'n0', encounter: ['pacifist'], combat: { hand: [] } });
     enemy(site).hp = 2;
     enemy(site).statuses.Poison = 2;
-    expect(endTurn(site)).toMatchObject({ phase: 'map', combat: null, cleared: ['n0'] });
+    expect(endTurn(site)).toMatchObject({ phase: 'reward', combat: null, cleared: ['n0'] });
   });
 
   it('a defeated enemy does not tick, and the others still do', () => {

@@ -2,14 +2,8 @@
 export { ENGINE_VERSION } from './version.ts';
 
 export { generateDungeon } from './dungeon.ts';
-export {
-  applyAction,
-  createRun,
-  createTestFight,
-  legalActions,
-  simulate,
-  summarize,
-} from './run.ts';
+export { applyAction, createRun, createTestFight, legalActions, simulate } from './run.ts';
+export { summarize } from './score.ts';
 export { hashState } from './hash.ts';
 
 export { CARDS } from './content/cards.ts';
