@@ -335,7 +335,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: On a fight win add 1 to `nodesCleared` and enter phase `reward` with that node's offers; a boss win ends the run as won. Implement `pickReward` (an offer index adds the card, `null` skips), then return to phase `map`. HP carries over; Shield and statuses do not.
   - Done when: Tests cover pick, skip, an out-of-range index, HP carry-over, and the boss ending the run.
 
-- [ ] **P2-A5 · Shrine** — Owner: ____ — Needs: P2-A3
+- [x] **P2-A5 · Shrine** — Owner: Justin Morneau — Needs: P2-A3
   - Do: Implement the `shrine` action per R3: `heal`, or `remove` with a deck index (refused at `MIN_DECK_SIZE`). Then add 1 to `nodesCleared` and return to phase `map`.
   - Done when: Tests cover the heal amount and its cap at max HP, a removal, and the refused removal.
 

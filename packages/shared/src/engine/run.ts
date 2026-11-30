@@ -5,7 +5,7 @@ import { TEST_FIGHT_ENEMIES } from './content/enemies.ts';
 import { DEFS } from './defs.ts';
 import { generateDungeon } from './dungeon.ts';
 import { mapActions, move } from './explore.ts';
-import { pickReward, rewardActions } from './sites.ts';
+import { pickReward, rewardActions, shrineActions, useShrine } from './sites.ts';
 import type { Defs } from './defs.ts';
 import { notImplemented } from './notImplemented.ts';
 import { createRng, pick } from './rng.ts';
@@ -59,7 +59,7 @@ export function legalActionsWith(state: RunState, defs: Defs): Action[] {
     case 'reward':
       return rewardActions(state);
     case 'shrine':
-      return notImplemented('legalActions in the shrine phase', 'P2-A5');
+      return shrineActions(state);
   }
 }
 
@@ -99,7 +99,7 @@ function dispatch(state: RunState, action: Action, defs: Defs): EngineError | nu
       return pickReward(state, action.choice);
     case 'shrine':
       if (state.phase !== 'shrine') return wrongPhase(action.type, state);
-      return notImplemented('shrine', 'P2-A5');
+      return useShrine(state, action);
     default:
       return refuse(`Unknown action type "${String((action as { type?: unknown }).type)}"`);
   }
