@@ -16,7 +16,7 @@ Edit only your own line. Keep the blank lines between entries.
 
 **A (engine and cards):** P2-A1 to P2-A8, P2-A10, P2-A11 done, pending review (full runs now play and verify through `simulate`). Blocked by: P2-B6 (P2-A9 needs its replay fixtures)
 
-**B (API, database, auth, verification):** P2-B1 to P2-B6 done, pending review. Blocked by: nothing
+**B (API, database, auth, verification):** P2-B1 to P2-B7 done, pending review. Blocked by: nothing
 
 **C (map, combat, reward screens):** P2-C1, P2-C3, P2-C5, P2-C8 done, pending review (built on a hand-written dungeon fixture). Blocked by: P2-A3 (P2-C2), P2-A4 (P2-C4), P2-A5 (P2-C6), P2-A7 (P2-C7, then P2-C9)
 
@@ -389,7 +389,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Write `packages/shared/scripts/bot.ts` with `playRun(seed, policy)` for policies `random` and `greedy`, using its own `createRng(seed, 'bot')`. On the map both policies walk the shortest gate-free path to the nearest uncleared site (`greedy` prefers shrines when below half HP), so runs finish well inside `MAX_ACTIONS`. Add `npm run fixtures:generate -w packages/shared` (writes replay fixtures as `{ engineVersion, seed, actions, expected: { hash, result } }`) and `npm run bot:stats` (win rate and average nodes cleared over 200 seeds).
   - Done when: Generating twice gives byte-identical files, at least 20 fixtures are committed, and `bot:stats` prints both numbers for both policies.
 
-- [ ] **P2-B7 · Tamper tests** — Owner: ____ — Needs: P2-B3, P2-B6
+- [x] **P2-B7 · Tamper tests** — Owner: Justin Morneau — Needs: P2-B3, P2-B6
   - Do: From a valid bot run, test these changes through the API: alter one action, drop the last action, append an action, raise the claimed score, claim more nodes, submit against another date.
   - Done when: Each case returns the R5 error it should, and none leaves a row with `verified = true`.
 
