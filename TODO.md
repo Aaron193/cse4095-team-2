@@ -441,7 +441,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Add Playwright in `e2e/` at the repo root, starting the built app on a temporary SQLite file, with Chromium, Firefox, and WebKit projects and a CI job. First test: register and land on the Today screen.
   - Done when: The test passes in all three browsers in CI.
 
-- [ ] **P2-D2 · Self-check page** — Owner: ____ — Needs: P2-A9
+- [x] **P2-D2 · Self-check page** — Owner: Justin Morneau — Needs: P2-A9
   - Do: Add `/selfcheck` to the client. It runs the generator's known-answer table and every golden fixture in the browser, lists pass or fail with hashes, and sets `window.__selfcheck` to the results.
   - Done when: Opening the page in a production build shows every fixture passing.
 
