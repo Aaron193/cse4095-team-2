@@ -1,6 +1,7 @@
 // Card definitions: data only (R2 rule 9). Task P1-A7: the first ten cards, one character
 // each. For each tag there is a basic attack, a status applier, and a skill, and Fire has the
-// tag-synergy attack. The id also picks the card's illustration in the client (CARD_ART).
+// tag-synergy attack. Task P2-A8: ten more, for twenty (7 Fire, 7 Frost, 6 Poison; 5 rare).
+// The id also picks the card's illustration in the client (CARD_ART).
 import type { CardDef } from '../types.ts';
 
 export const CARDS: Record<string, CardDef> = {
@@ -124,9 +125,137 @@ export const CARDS: Record<string, CardDef> = {
     ],
     text: 'Apply 3 Poison. Draw 1 card.',
   },
+
+  // P2-A8: the second ten. They appear only as rewards; the starter deck is the first ten.
+  cinder: {
+    id: 'cinder',
+    name: 'Cinder, the Flamedancer',
+    type: 'Attack',
+    tags: ['Fire'],
+    rarity: 'common',
+    cost: 1,
+    effects: [
+      { kind: 'damage', amount: 3, target: 'allEnemies' },
+      { kind: 'applyStatus', status: 'Burn', amount: 2, target: 'allEnemies' },
+    ],
+    text: 'Deal 3 damage to all enemies. Apply 2 Burn to all enemies.',
+  },
+  wick: {
+    id: 'wick',
+    name: 'Wick, the Lamplighter',
+    type: 'Skill',
+    tags: ['Fire'],
+    rarity: 'common',
+    cost: 1,
+    effects: [
+      { kind: 'shield', amount: 5 },
+      { kind: 'applyStatus', status: 'Burn', amount: 3, target: 'enemy' },
+    ],
+    text: 'Gain 5 Shield. Apply 3 Burn.',
+  },
+  marga: {
+    id: 'marga',
+    name: 'Marga, the Forge Mother',
+    type: 'Attack',
+    tags: ['Fire'],
+    rarity: 'rare',
+    cost: 2,
+    effects: [
+      { kind: 'damage', amount: 10, target: 'enemy', perTagPlayed: { tag: 'Fire', bonus: 4 } },
+    ],
+    text: 'Deal 10 damage, +4 for each other Fire card played this turn.',
+  },
+  tam: {
+    id: 'tam',
+    name: 'Tam, the Snowball Scamp',
+    type: 'Attack',
+    tags: ['Frost'],
+    rarity: 'common',
+    cost: 0,
+    effects: [
+      { kind: 'damage', amount: 2, target: 'enemy' },
+      { kind: 'applyStatus', status: 'Chill', amount: 2, target: 'enemy' },
+    ],
+    text: 'Deal 2 damage. Apply 2 Chill.',
+  },
+  orsa: {
+    id: 'orsa',
+    name: 'Orsa, the Glacier Bear',
+    type: 'Skill',
+    tags: ['Frost'],
+    rarity: 'common',
+    cost: 2,
+    effects: [
+      { kind: 'shield', amount: 12 },
+      { kind: 'applyStatus', status: 'Chill', amount: 1, target: 'allEnemies' },
+    ],
+    text: 'Gain 12 Shield. Apply 1 Chill to all enemies.',
+  },
+  lumi: {
+    id: 'lumi',
+    name: 'Lumi, the Rime Seer',
+    type: 'Skill',
+    tags: ['Frost'],
+    rarity: 'common',
+    cost: 1,
+    effects: [
+      { kind: 'shield', amount: 3 },
+      { kind: 'draw', count: 2 },
+    ],
+    text: 'Gain 3 Shield. Draw 2 cards.',
+  },
+  ysolde: {
+    id: 'ysolde',
+    name: 'Ysolde, the Frost Queen',
+    type: 'Attack',
+    tags: ['Frost'],
+    rarity: 'rare',
+    cost: 2,
+    effects: [
+      { kind: 'damage', amount: 8, target: 'enemy' },
+      { kind: 'shatter', perStack: 5 },
+    ],
+    text: 'Deal 8 damage. Shatter: 5 damage per Chill.',
+  },
+  mire: {
+    id: 'mire',
+    name: 'Mire, the Swamp Lurker',
+    type: 'Attack',
+    tags: ['Poison'],
+    rarity: 'common',
+    cost: 1,
+    effects: [{ kind: 'damage', amount: 3, target: 'enemy', hits: 3 }],
+    text: 'Deal 3 damage 3 times.',
+  },
+  nettle: {
+    id: 'nettle',
+    name: 'Nettle, the Thorn Hermit',
+    type: 'Attack',
+    tags: ['Poison'],
+    rarity: 'rare',
+    cost: 1,
+    effects: [
+      { kind: 'damage', amount: 6, target: 'enemy', perTagPlayed: { tag: 'Poison', bonus: 2 } },
+      { kind: 'applyStatus', status: 'Poison', amount: 2, target: 'enemy' },
+    ],
+    text: 'Deal 6 damage, +2 per other Poison card played. Apply 2 Poison.',
+  },
+  sable: {
+    id: 'sable',
+    name: 'Sable, the Venom Alchemist',
+    type: 'Skill',
+    tags: ['Poison'],
+    rarity: 'rare',
+    cost: 1,
+    effects: [
+      { kind: 'applyStatus', status: 'Poison', amount: 7, target: 'enemy' },
+      { kind: 'energy', amount: 1 },
+    ],
+    text: 'Apply 7 Poison. Gain 1 energy.',
+  },
 };
 
-/** The deck every run starts with (R3, Run): one of each card. */
+/** The deck every run starts with (R3, Run): one of each of the first ten cards. */
 export const STARTER_DECK: readonly string[] = [
   'kip',
   'pyra',
