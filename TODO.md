@@ -521,7 +521,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Implement `DELETE /api/runs/:id` per R5: owner only (404 for anyone else); a verified official run returns 409 `CANNOT_DELETE_OFFICIAL`.
   - Done when: Tests cover a deleted practice run, the 409, and the 404.
 
-- [ ] **P3-B6 · Delete an account** — Owner: ____ — Needs: P3-B4
+- [ ] **P3-B6 · Delete an account** — Owner: Justin Morneau — Needs: P3-B4
   - Do: Implement `DELETE /api/me` per R5: check the password, then delete the user's runs, sessions, and user row in one transaction.
   - Done when: Tests show the user's leaderboard row is gone, login fails, and the username can be registered again, on SQLite and on Postgres.
 

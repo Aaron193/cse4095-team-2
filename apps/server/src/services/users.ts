@@ -123,3 +123,15 @@ export async function endOtherSessions(
 ): Promise<number> {
   return db('sessions').where({ user_id: userId }).whereNot({ sid: keepSid }).delete();
 }
+
+/**
+ * Deletes an account (task P3-B6): its runs, its sessions, and its user row, in one
+ * transaction, so a failure leaves the account whole.
+ */
+export async function deleteUser({ db }: AppContext, id: string): Promise<void> {
+  await db.transaction(async (trx) => {
+    await trx('runs').where({ user_id: id }).delete();
+    await trx('sessions').where({ user_id: id }).delete();
+    await trx('users').where({ id }).delete();
+  });
+}

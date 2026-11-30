@@ -1,6 +1,6 @@
 // The logged-in user (TODO.md, Reference R5): GET /me (task P1-B4) and GET /me/runs, their run
-// history (task P2-B5), and PATCH /me to rename (task P3-B3) and change the password (task
-// P3-B4).
+// history (task P2-B5), PATCH /me to rename (task P3-B3) and change the password (task P3-B4),
+// and DELETE /me to delete the account (task P3-B6).
 import { Router } from 'express';
 import { z } from 'zod';
 import type { RunListResponse, UserResponse } from '@daily-delve/shared';
@@ -11,6 +11,7 @@ import { validateBody, validatedQuery, validateQuery } from '../middleware/valid
 import { listUserRuns, toRunSummary } from '../services/runs.ts';
 import { ApiError } from '../errors.ts';
 import {
+  deleteUser,
   endOtherSessions,
   findUserById,
   passwordMatches,
@@ -18,6 +19,11 @@ import {
   updateDisplayName,
 } from '../services/users.ts';
 import { displayNameField, passwordField } from './auth.ts';
+
+/** DELETE /me (R5 DeleteMeRequest): the password, to confirm. */
+const deleteMeBody = z.strictObject({
+  password: z.string().min(1, 'Password is required'),
+});
 
 /**
  * PATCH /me (R5 UpdateMeRequest). At least one change. A new password needs the current one,
@@ -114,6 +120,23 @@ export function meRouter(ctx: AppContext): Router {
       }
       const response: UserResponse = { user };
       res.json(response);
+    }),
+  );
+
+  router.delete(
+    '/me',
+    requireAuth,
+    validateBody(deleteMeBody),
+    asyncHandler(async (req, res) => {
+      const { password } = req.body as z.infer<typeof deleteMeBody>;
+      const userId = sessionUserId(req);
+      if (!(await passwordMatches(ctx, userId, password))) {
+        throw new ApiError(401, 'INVALID_CREDENTIALS', 'Wrong password');
+      }
+      // The runs, every session (this one included), and the user row, in one transaction.
+      await deleteUser(ctx, userId);
+      await endSession(req, res, ctx.config);
+      res.status(204).end();
     }),
   );
 
