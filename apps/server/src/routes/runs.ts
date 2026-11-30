@@ -1,5 +1,5 @@
 // Runs (TODO.md, Reference R5): the POST /runs body schema (task P2-B1) and the route that
-// submits and verifies a run (task P2-B3).
+// submits and verifies a run (task P2-B3), one official run per user per day (task P2-B4).
 import { Router } from 'express';
 import { z } from 'zod';
 import { ENGINE_VERSION } from '@daily-delve/shared';
@@ -11,9 +11,12 @@ import { requireAuth, sessionUserId } from '../middleware/session.ts';
 import { validateBody } from '../middleware/validate.ts';
 import { getOrCreateDungeon } from '../services/dungeons.ts';
 import {
+  deleteRunRow,
+  findOfficialRun,
   findRun,
   insertRun,
   officialRank,
+  officialSlot,
   openDates,
   recordRejected,
   recordVerified,
@@ -100,6 +103,14 @@ export const submitRunBody = z.strictObject({
 
 export type SubmitRunBody = z.infer<typeof submitRunBody>;
 
+function officialAlreadySubmitted(date: string): ApiError {
+  return new ApiError(
+    409,
+    'OFFICIAL_ALREADY_SUBMITTED',
+    `You already have a verified official run for ${date}`,
+  );
+}
+
 export function runsRouter(ctx: AppContext): Router {
   const router = Router();
 
@@ -126,9 +137,15 @@ export function runsRouter(ctx: AppContext): Router {
         throw new ApiError(409, 'DATE_CLOSED', `Runs for ${body.date} are closed`);
       }
 
+      const userId = sessionUserId(req);
+      // R5: one verified official run per user per date. A second one stores nothing.
+      if (body.official && (await findOfficialRun(ctx, userId, body.date))) {
+        throw officialAlreadySubmitted(body.date);
+      }
+
       const dungeon = await getOrCreateDungeon(ctx, body.date);
       const runId = await insertRun(ctx, {
-        userId: sessionUserId(req),
+        userId,
         date: body.date,
         official: body.official,
         engineVersion: body.engineVersion,
@@ -152,7 +169,12 @@ export function runsRouter(ctx: AppContext): Router {
         );
       }
 
-      await recordVerified(ctx, runId, outcome.result);
+      const slot = body.official ? officialSlot(userId, body.date) : null;
+      if (!(await recordVerified(ctx, runId, outcome.result, slot))) {
+        // A simultaneous official submission took the slot first: this one stores nothing.
+        await deleteRunRow(ctx, runId);
+        throw officialAlreadySubmitted(body.date);
+      }
       const run = await findRun(ctx, runId);
       if (!run) throw new Error(`Run ${runId} vanished after it was stored`);
       const response: SubmitRunResponse = {

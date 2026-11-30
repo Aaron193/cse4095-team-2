@@ -1,6 +1,9 @@
-// Stored runs (TODO.md, Reference R5 and R6; task P2-B3). A run is inserted unverified first,
-// so a rejected submission still leaves a row, then updated with the server's own result or
-// with its reject reason.
+// Stored runs (TODO.md, Reference R5 and R6; tasks P2-B3 and P2-B4). A run is inserted
+// unverified first, so a rejected submission still leaves a row, then updated with the server's
+// own result or with its reject reason. A verified official run also takes its user's slot for
+// the day, `official_slot = "<userId>:<date>"`, whose unique constraint is what allows one
+// official run per user per date (R5, Official attempts).
+import { isUniqueViolation } from '../db/errors.ts';
 import { randomUUID } from 'node:crypto';
 import type { Action, RunResult, RunSummary } from '@daily-delve/shared';
 import type { AppContext } from '../context.ts';
@@ -50,16 +53,53 @@ export async function insertRun({ db, now }: AppContext, run: NewRun): Promise<s
   return row.id;
 }
 
-/** Stores the server's result on a run and marks it verified. */
-export async function recordVerified({ db }: AppContext, id: string, result: RunResult) {
-  await db('runs').where({ id }).update({
-    outcome: result.outcome,
-    nodes_cleared: result.nodesCleared,
-    score: result.score,
-    turns: result.turns,
-    verified: true,
-    reject_reason: null,
-  });
+/** The value of `official_slot` for a user's official run on a date. */
+export function officialSlot(userId: string, date: string): string {
+  return `${userId}:${date}`;
+}
+
+/**
+ * Stores the server's result on a run and marks it verified. An official run also takes the
+ * slot `officialSlot(userId, date)` in the same write. Returns false, changing nothing, when
+ * another verified official run already holds that slot.
+ */
+export async function recordVerified(
+  { db }: AppContext,
+  id: string,
+  result: RunResult,
+  slot: string | null,
+): Promise<boolean> {
+  try {
+    await db('runs').where({ id }).update({
+      outcome: result.outcome,
+      nodes_cleared: result.nodesCleared,
+      score: result.score,
+      turns: result.turns,
+      verified: true,
+      reject_reason: null,
+      official_slot: slot,
+    });
+    return true;
+  } catch (err) {
+    if (isUniqueViolation(err)) return false;
+    throw err;
+  }
+}
+
+/** The user's verified official run for a date, if there is one. */
+export async function findOfficialRun(
+  { db }: AppContext,
+  userId: string,
+  date: string,
+): Promise<StoredRun | null> {
+  const row = await db<RunRow>('runs')
+    .where({ official_slot: officialSlot(userId, date) })
+    .first();
+  return row ? mapRun(row) : null;
+}
+
+export async function deleteRunRow({ db }: AppContext, id: string): Promise<void> {
+  await db('runs').where({ id }).delete();
 }
 
 /** Stores why a run was rejected. It stays unverified with no result. */
