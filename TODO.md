@@ -445,7 +445,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Add `/selfcheck` to the client. It runs the generator's known-answer table and every golden fixture in the browser, lists pass or fail with hashes, and sets `window.__selfcheck` to the results.
   - Done when: Opening the page in a production build shows every fixture passing.
 
-- [ ] **P2-D3 · Cross-browser determinism test** — Owner: ____ — Needs: P2-D1, P2-D2
+- [ ] **P2-D3 · Cross-browser determinism test** — Owner: Justin Morneau — Needs: P2-D1, P2-D2
   - Do: Add a Playwright test that opens `/selfcheck` in all three browsers and compares each hash with the expected hash in the fixture files that the Node tests use.
   - Done when: The CI job is green and fails when one expected hash in a fixture file is edited (shown in the pull request).
 
