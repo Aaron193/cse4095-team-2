@@ -5,6 +5,7 @@ import { TEST_FIGHT_ENEMIES } from './content/enemies.ts';
 import { DEFS } from './defs.ts';
 import { generateDungeon } from './dungeon.ts';
 import { mapActions, move } from './explore.ts';
+import { pickReward, rewardActions } from './sites.ts';
 import type { Defs } from './defs.ts';
 import { notImplemented } from './notImplemented.ts';
 import { createRng, pick } from './rng.ts';
@@ -56,7 +57,7 @@ export function legalActionsWith(state: RunState, defs: Defs): Action[] {
     case 'map':
       return mapActions(state, defs);
     case 'reward':
-      return notImplemented('legalActions in the reward phase', 'P2-A4');
+      return rewardActions(state);
     case 'shrine':
       return notImplemented('legalActions in the shrine phase', 'P2-A5');
   }
@@ -95,7 +96,7 @@ function dispatch(state: RunState, action: Action, defs: Defs): EngineError | nu
       return move(state, action.dir, defs);
     case 'pickReward':
       if (state.phase !== 'reward') return wrongPhase(action.type, state);
-      return notImplemented('pickReward', 'P2-A4');
+      return pickReward(state, action.choice);
     case 'shrine':
       if (state.phase !== 'shrine') return wrongPhase(action.type, state);
       return notImplemented('shrine', 'P2-A5');

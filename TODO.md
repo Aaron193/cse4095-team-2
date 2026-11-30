@@ -331,7 +331,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Implement `createRun(seed)` (phase `map`, starter deck, full HP, dungeon inside the state, `pos` on the start tile) and the `move` action per R3: one tile north, east, south, or west; illegal into a wall, off the grid, or into a gate. Moving onto an uncleared fight, elite, or boss site starts combat; onto an uncleared shrine sets phase `shrine`. Each legal move adds 1 to `stats.steps`.
   - Done when: Tests cover legal and illegal moves, each phase change, and that a cleared site is plain floor.
 
-- [ ] **P2-A4 · Fight rewards** — Owner: ____ — Needs: P2-A3
+- [x] **P2-A4 · Fight rewards** — Owner: Justin Morneau — Needs: P2-A3
   - Do: On a fight win add 1 to `nodesCleared` and enter phase `reward` with that node's offers; a boss win ends the run as won. Implement `pickReward` (an offer index adds the card, `null` skips), then return to phase `map`. HP carries over; Shield and statuses do not.
   - Done when: Tests cover pick, skip, an out-of-range index, HP carry-over, and the boss ending the run.
 

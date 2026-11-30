@@ -106,8 +106,8 @@ describe('Exhaust', () => {
       run: { deck: ['spark', 'strike', 'guard', 'guard', 'guard'] },
     });
     state = playId(state, 'spark');
-    state = playId(state, 'strike', 0); // wins the fight at n0, back to the map
-    expect(state.phase).toBe('map');
+    state = playId(state, 'strike', 0); // wins the fight at n0, on to its reward
+    expect(state.phase).toBe('reward');
     expect(state.deck).toEqual(['spark', 'strike', 'guard', 'guard', 'guard']);
 
     startCombat(state, 'n1', TEST_DEFS);
