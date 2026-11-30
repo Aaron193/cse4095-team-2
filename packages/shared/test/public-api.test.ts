@@ -172,12 +172,12 @@ describe('engine public API (R4)', () => {
   });
 
   // Functions whose tasks are not done yet. Each task removes its line here.
-  it.each([
-    ['simulate', () => simulate('seed', actions)],
-    ['summarize', () => summarize(state)],
-  ])('exports %s as a stub that throws "not implemented"', (name, call) => {
-    expect(call).toThrow(`not implemented: ${name}`);
-  });
+  it.each([['simulate', () => simulate('seed', actions)]])(
+    'exports %s as a stub that throws "not implemented"',
+    (name, call) => {
+      expect(call).toThrow(`not implemented: ${name}`);
+    },
+  );
 
   it('exports createTestFight, a run in combat at turn 1 (P1-A7)', () => {
     const fight = createTestFight('seed');

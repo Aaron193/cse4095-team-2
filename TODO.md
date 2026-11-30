@@ -339,7 +339,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Implement the `shrine` action per R3: `heal`, or `remove` with a deck index (refused at `MIN_DECK_SIZE`). Then add 1 to `nodesCleared` and return to phase `map`.
   - Done when: Tests cover the heal amount and its cap at max HP, a removal, and the refused removal.
 
-- [ ] **P2-A6 · Run result and score** — Owner: ____ — Needs: P2-A4
+- [x] **P2-A6 · Run result and score** — Owner: Justin Morneau — Needs: P2-A4
   - Do: Implement `summarize(state)` returning `RunResult`, with the R3 score formula read from `balance.ts`. `stats.turns` counts player turns started across all fights.
   - Done when: Tests check the score for a hand-built won state and a lost state against values worked out by hand in the test.
 

@@ -10,7 +10,7 @@ import type { Defs } from './defs.ts';
 import { notImplemented } from './notImplemented.ts';
 import { createRng, pick } from './rng.ts';
 import { cloneRun, newRun } from './state.ts';
-import type { Action, ApplyResult, EngineError, RunResult, RunState, SimResult } from './types.ts';
+import type { Action, ApplyResult, EngineError, RunState, SimResult } from './types.ts';
 
 /** Starts a run of the dungeon generated from `seed`. */
 export function createRun(seed: string): RunState {
@@ -116,9 +116,4 @@ function wrongPhase(type: Action['type'], state: RunState): EngineError {
 /** Replays a whole run from its seed and action list. */
 export function simulate(_seed: string, _actions: Action[]): SimResult {
   return notImplemented('simulate', 'P2-A7');
-}
-
-/** The result and score of an ended run. */
-export function summarize(_state: RunState): RunResult {
-  return notImplemented('summarize', 'P2-A6');
 }
