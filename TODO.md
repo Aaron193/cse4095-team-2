@@ -16,7 +16,7 @@ Edit only your own line. Keep the blank lines between entries.
 
 **A (engine and cards):** P2-A1 to P2-A11 done, pending review (full runs play and verify through `simulate`; golden replays guard the engine). Blocked by: nothing
 
-**B (API, database, auth, verification):** P2-B1 to P2-B8 done; P3-B1, P3-B3, P3-B4, P3-B5, P3-B7, P3-B8 done, pending review. P3-B2 and P3-B6 pass on SQLite; their boxes wait for the Postgres CI job on their pull request. Blocked by: nothing
+**B (API, database, auth, verification):** P2-B1 to P2-B8 and P3-B1 to P3-B8 done, pending review. Blocked by: nothing
 
 **C (map, combat, reward screens):** P2-C1 to P2-C9 done, pending review. Blocked by: nothing
 
@@ -505,7 +505,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Implement `GET /api/leaderboard` per R5: official and verified runs for the date (default today), in the R5 order, with `limit` up to 100, `offset`, `total`, and `me`. `POST /api/runs` now returns `rank` for official runs.
   - Done when: Tests cover the default date, paging, `me` for logged-in and logged-out callers, and an invalid date (400).
 
-- [ ] **P3-B2 · Ranking order tests** — Owner: Justin Morneau — Needs: P3-B1
+- [x] **P3-B2 · Ranking order tests** — Owner: Justin Morneau — Needs: P3-B1
   - Do: Insert runs that differ at exactly one level each: nodes cleared, score, turns, submission time.
   - Done when: Tests prove each of the four levels decides the order, ranks run from 1 without gaps, and practice or unverified runs never appear, on SQLite and on Postgres.
 
@@ -521,7 +521,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Implement `DELETE /api/runs/:id` per R5: owner only (404 for anyone else); a verified official run returns 409 `CANNOT_DELETE_OFFICIAL`.
   - Done when: Tests cover a deleted practice run, the 409, and the 404.
 
-- [ ] **P3-B6 · Delete an account** — Owner: Justin Morneau — Needs: P3-B4
+- [x] **P3-B6 · Delete an account** — Owner: Justin Morneau — Needs: P3-B4
   - Do: Implement `DELETE /api/me` per R5: check the password, then delete the user's runs, sessions, and user row in one transaction.
   - Done when: Tests show the user's leaderboard row is gone, login fails, and the username can be registered again, on SQLite and on Postgres.
 
