@@ -517,7 +517,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Extend `PATCH /api/me` for `currentPassword` and `newPassword`. Destroy the user's other sessions.
   - Done when: Tests cover a wrong current password (401), login with the new password, and the old password failing.
 
-- [ ] **P3-B5 · Delete a run** — Owner: ____ — Needs: P2-B5
+- [x] **P3-B5 · Delete a run** — Owner: Justin Morneau — Needs: P2-B5
   - Do: Implement `DELETE /api/runs/:id` per R5: owner only (404 for anyone else); a verified official run returns 409 `CANNOT_DELETE_OFFICIAL`.
   - Done when: Tests cover a deleted practice run, the 409, and the 404.
 

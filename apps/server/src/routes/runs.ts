@@ -1,5 +1,6 @@
 // Runs (TODO.md, Reference R5): the POST /runs body schema (task P2-B1) and the route that
-// submits and verifies a run (task P2-B3), one official run per user per day (task P2-B4).
+// submits and verifies a run (task P2-B3), one official run per user per day (task P2-B4), and
+// DELETE /runs/:id (task P3-B5).
 import { Router } from 'express';
 import { z } from 'zod';
 import { ENGINE_VERSION } from '@daily-delve/shared';
@@ -182,6 +183,32 @@ export function runsRouter(ctx: AppContext): Router {
         rank: run.official ? await officialRank(ctx, run) : null,
       };
       res.status(201).json(response);
+    }),
+  );
+
+  /**
+   * DELETE /runs/:id (R5, Deleting a run): the caller's own run only; any other id is 404, so
+   * nobody learns which ids exist. A verified official run is the day's leaderboard entry and
+   * cannot be deleted (409 CANNOT_DELETE_OFFICIAL).
+   */
+  router.delete(
+    '/runs/:id',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      const id = String(req.params.id);
+      const run = await findRun(ctx, id);
+      if (!run || run.userId !== sessionUserId(req)) {
+        throw new ApiError(404, 'NOT_FOUND', 'No such run');
+      }
+      if (run.official && run.verified) {
+        throw new ApiError(
+          409,
+          'CANNOT_DELETE_OFFICIAL',
+          'A verified official run is on the leaderboard and cannot be deleted',
+        );
+      }
+      await deleteRunRow(ctx, id);
+      res.status(204).end();
     }),
   );
 
