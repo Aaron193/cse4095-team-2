@@ -9,6 +9,7 @@ import { ENGINE_VERSION } from '@daily-delve/shared';
 import type { RunRejectedDetails, SubmitRunRequest, SubmitRunResponse } from '@daily-delve/shared';
 import type { AppContext } from '../context.ts';
 import { ApiError } from '../errors.ts';
+import { logEvent } from '../log.ts';
 import { getOrCreateDungeon } from './dungeons.ts';
 import {
   deleteRunRow,
@@ -69,6 +70,18 @@ export async function submitRun(
     await recordRejected(ctx, runId, outcome.reason);
     const details: RunRejectedDetails = { runId, reason: outcome.reason };
     if (outcome.atIndex !== undefined) details.atIndex = outcome.atIndex;
+    // Task P3-B8: every rejection is logged. The row keeps the actions, so a determinism bug
+    // can be replayed from it with `simulate` and the day's seed.
+    logEvent({
+      event: 'run_rejected',
+      runId,
+      userId,
+      date: body.date,
+      reason: outcome.reason,
+      ...(outcome.atIndex === undefined ? {} : { atIndex: outcome.atIndex }),
+      engineVersion: body.engineVersion,
+      actionCount: body.actions.length,
+    });
     throw new ApiError(422, 'RUN_REJECTED', `The run did not verify: ${outcome.reason}`, details);
   }
 

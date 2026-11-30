@@ -529,7 +529,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Add `npm run seed:demo -w apps/server -- --users 15`, which creates users named `demo-…` and submits bot-played official runs for today through the same service code as the API. It refuses to run in production without `--force`.
   - Done when: After running it locally the leaderboard shows 15 verified entries in a valid order.
 
-- [ ] **P3-B8 · Rejected-run logging** — Owner: ____ — Needs: P2-B3
+- [x] **P3-B8 · Rejected-run logging** — Owner: Justin Morneau — Needs: P2-B3
   - Do: Log every rejected run with its run ID, user ID, reason, and `atIndex`, and keep its actions in the row, so a determinism bug can be replayed.
   - Done when: A test sees the log entry and can re-run `simulate` from the stored row.
 
