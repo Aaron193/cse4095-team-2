@@ -355,7 +355,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Write `packages/shared/test/golden.test.ts`: load every file in `fixtures/replays/`, run `simulate`, and compare the result and `hashState` with the stored values.
   - Done when: The test passes with at least 20 fixtures, and the pull request shows it failing when one card number is changed.
 
-- [ ] **P2-A10 · Full-run property test** — Owner: ____ — Needs: P2-A7
+- [x] **P2-A10 · Full-run property test** — Owner: Justin Morneau — Needs: P2-A7
   - Do: Random-walk complete runs for 200 seeds with deep-frozen states.
   - Done when: Every run ends within `MAX_ACTIONS`, nothing throws, no input is mutated, and replaying each run's actions gives the same hash.
 
