@@ -173,7 +173,6 @@ describe('engine public API (R4)', () => {
 
   // Functions whose tasks are not done yet. Each task removes its line here.
   it.each([
-    ['generateDungeon', () => generateDungeon('seed')],
     ['createRun', () => createRun('seed')],
     ['simulate', () => simulate('seed', actions)],
     ['summarize', () => summarize(state)],

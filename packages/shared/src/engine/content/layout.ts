@@ -21,3 +21,6 @@ export const SIDE_GATE_PERCENT = 50;
 export const EXTRA_FIGHT_DOOR_PERCENT = 50;
 /** Chance, in percent, that a room gets four pillars. */
 export const PILLAR_PERCENT = 30;
+
+/** How many cards a fight or elite reward offers (R3, Rewards). */
+export const REWARD_OFFER_SIZE = 3;

@@ -323,7 +323,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Write `generateMap(seed)` in `src/engine/map.ts` using stream `map` and the R3 dungeon rules. Port the room-grid layout from `prototypes/dungeon-puzzle/src/engine/generator.ts` (`generateCandidate`: rooms, two routes, side rooms, doorways), rewritten to R2 (integer random numbers, no solver, no enemies or hazards). Place sites and gates per R3, with node IDs `n<index>` in reading order (top row first, left to right).
   - Done when: Tests over 500 seeds assert every R3 dungeon rule, including a flood fill that reaches the boss with every gate closed, and the same seed gives a deep-equal map.
 
-- [ ] **P2-A2 · Dungeon generation** — Owner: ____ — Needs: P2-A1, P1-A7
+- [x] **P2-A2 · Dungeon generation** — Owner: Justin Morneau — Needs: P2-A1, P1-A7
   - Do: Write `generateDungeon(seed)`: the map, an encounter for every fight, elite, and boss node from stream `encounters:<nodeId>`, and three distinct reward cards for every fight and elite node from stream `rewards:<nodeId>` (elite offers include at least one rare).
   - Done when: Tests show the same seed gives a deep-equal dungeon, every referenced ID exists in content, elite offers include a rare, and two seeds differ.
 
@@ -347,7 +347,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Implement `simulate(seed, actions)`: create the run and apply each action, returning the final state and result, or `ok: false` with `atIndex` on the first illegal action or when over `MAX_ACTIONS`. Extend `legalActions` to the map, reward, and shrine phases.
   - Done when: Tests cover a full scripted run, an illegal action at a known index, the action limit, and `legalActions` in every phase.
 
-- [ ] **P2-A8 · Content to twenty cards and six enemies** — Owner: ____ — Needs: P1-A7
+- [x] **P2-A8 · Content to twenty cards and six enemies** — Owner: Justin Morneau — Needs: P1-A7
   - Do: Grow `cards.ts` to 20 cards and `enemies.ts` to 6 normal enemies, 1 placeholder elite, and 1 placeholder boss, so full runs are possible.
   - Done when: The content test passes and `generateDungeon` works for 100 seeds using only existing IDs.
 
