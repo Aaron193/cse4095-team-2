@@ -327,7 +327,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Write `generateDungeon(seed)`: the map, an encounter for every fight, elite, and boss node from stream `encounters:<nodeId>`, and three distinct reward cards for every fight and elite node from stream `rewards:<nodeId>` (elite offers include at least one rare).
   - Done when: Tests show the same seed gives a deep-equal dungeon, every referenced ID exists in content, elite offers include a rare, and two seeds differ.
 
-- [ ] **P2-A3 · Start a run and choose a node** — Owner: ____ — Needs: P2-A2
+- [x] **P2-A3 · Start a run and choose a node** — Owner: Justin Morneau — Needs: P2-A2
   - Do: Implement `createRun(seed)` (phase `map`, starter deck, full HP, dungeon inside the state, `pos` on the start tile) and the `move` action per R3: one tile north, east, south, or west; illegal into a wall, off the grid, or into a gate. Moving onto an uncleared fight, elite, or boss site starts combat; onto an uncleared shrine sets phase `shrine`. Each legal move adds 1 to `stats.steps`.
   - Done when: Tests cover legal and illegal moves, each phase change, and that a cleared site is plain floor.
 

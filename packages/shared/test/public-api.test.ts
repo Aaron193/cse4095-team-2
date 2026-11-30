@@ -173,7 +173,6 @@ describe('engine public API (R4)', () => {
 
   // Functions whose tasks are not done yet. Each task removes its line here.
   it.each([
-    ['createRun', () => createRun('seed')],
     ['simulate', () => simulate('seed', actions)],
     ['summarize', () => summarize(state)],
   ])('exports %s as a stub that throws "not implemented"', (name, call) => {

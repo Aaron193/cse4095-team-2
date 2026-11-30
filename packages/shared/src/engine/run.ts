@@ -3,6 +3,8 @@
 import { activeCombat, combatActions, endTurn, playCard, startCombat } from './combat.ts';
 import { TEST_FIGHT_ENEMIES } from './content/enemies.ts';
 import { DEFS } from './defs.ts';
+import { generateDungeon } from './dungeon.ts';
+import { mapActions, move } from './explore.ts';
 import type { Defs } from './defs.ts';
 import { notImplemented } from './notImplemented.ts';
 import { createRng, pick } from './rng.ts';
@@ -10,8 +12,8 @@ import { cloneRun, newRun } from './state.ts';
 import type { Action, ApplyResult, EngineError, RunResult, RunState, SimResult } from './types.ts';
 
 /** Starts a run of the dungeon generated from `seed`. */
-export function createRun(_seed: string): RunState {
-  return notImplemented('createRun', 'P2-A3');
+export function createRun(seed: string): RunState {
+  return newRun(seed, generateDungeon(seed));
 }
 
 /** The test fight's only site. */
@@ -52,7 +54,7 @@ export function legalActionsWith(state: RunState, defs: Defs): Action[] {
     case 'combat':
       return combatActions(activeCombat(state), defs);
     case 'map':
-      return notImplemented('legalActions in the map phase', 'P2-A3');
+      return mapActions(state, defs);
     case 'reward':
       return notImplemented('legalActions in the reward phase', 'P2-A4');
     case 'shrine':
@@ -90,7 +92,7 @@ function dispatch(state: RunState, action: Action, defs: Defs): EngineError | nu
       return endTurn(state, defs);
     case 'move':
       if (state.phase !== 'map') return wrongPhase(action.type, state);
-      return notImplemented('move', 'P2-A3');
+      return move(state, action.dir, defs);
     case 'pickReward':
       if (state.phase !== 'reward') return wrongPhase(action.type, state);
       return notImplemented('pickReward', 'P2-A4');
