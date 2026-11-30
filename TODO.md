@@ -423,7 +423,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Offer Heal (showing the amount) or Remove a card (choose from the deck); dispatch `shrine`. Disable Remove at the minimum deck size.
   - Done when: Tests cover both choices and the disabled case.
 
-- [ ] **P2-C7 · Save and resume** — Owner: ____ — Needs: P2-A7, P1-C1
+- [x] **P2-C7 · Save and resume** — Owner: Justin Morneau — Needs: P2-A7, P1-C1
   - Do: After every action save `{ date, mode, engineVersion, seed, actions }` to localStorage key `dd.run.v1`. On load rebuild the state with `simulate`. Discard the save when the engine version or date differs.
   - Done when: A test reloads mid-fight and gets the same `hashState`, and a stale-version save is discarded.
 
@@ -431,7 +431,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: At `/` load `GET /api/dungeons/today`. Show the date, a map preview, and buttons for Official run and Practice run. When `officialRun` exists show its result instead of the official button. Starting creates the run from the returned seed.
   - Done when: Tests on mocks cover the states before and after an official run.
 
-- [ ] **P2-C9 · Run summary and submit** — Owner: ____ — Needs: P2-C7, P1-D1
+- [x] **P2-C9 · Run summary and submit** — Owner: Justin Morneau — Needs: P2-C7, P1-D1
   - Do: When the run ends show outcome, sites cleared out of the dungeon's total, score, and turns, and send `POST /api/runs` exactly once. Show Verified, Rejected with the reason, or Already submitted. Clear the save on success; keep it on a network failure.
   - Done when: Tests on mocks cover the four response states and show a double click sends one request.
 

@@ -64,7 +64,7 @@ describe('/play by phase', () => {
       }),
     );
     expect(screen.getByRole('heading', { name: 'Dungeon cleared!' })).toBeInTheDocument();
-    expect(screen.getByText('Sites cleared 10 / 10')).toBeInTheDocument();
+    expect(screen.getByText('Sites cleared').nextElementSibling).toHaveTextContent('10 / 10');
   });
 
   it('ended and lost', () => {

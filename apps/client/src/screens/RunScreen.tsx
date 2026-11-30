@@ -6,9 +6,16 @@ import { CombatScreen } from './CombatScreen.tsx';
 import { MapScreen } from './MapScreen.tsx';
 import { RewardScreen } from './RewardScreen.tsx';
 import { RunSummaryScreen } from './RunSummaryScreen.tsx';
+import type { RunSubmission } from './RunSummaryScreen.tsx';
 import { ShrineScreen } from './ShrineScreen.tsx';
 
-export function RunScreen({ game }: { game: Game }) {
+export interface RunScreenProps {
+  game: Game;
+  /** The day and mode the run is for, which the summary submits it under. Null: not submitted. */
+  run?: RunSubmission | null;
+}
+
+export function RunScreen({ game, run = null }: RunScreenProps) {
   const { state } = game;
   switch (state.phase) {
     case 'map':
@@ -30,6 +37,6 @@ export function RunScreen({ game }: { game: Game }) {
         />
       );
     case 'ended':
-      return <RunSummaryScreen state={state} />;
+      return <RunSummaryScreen state={state} actions={game.actions} run={run} />;
   }
 }
