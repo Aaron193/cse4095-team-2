@@ -14,7 +14,7 @@ Edit only your own line. Keep the blank lines between entries.
 
 **Phase:** P1 Walking skeleton, deployed (due Mon Nov 16)
 
-**A (engine and cards):** P0-A1 to P0-A5 done, pending review. Blocked by: nothing
+**A (engine and cards):** P2-A1 to P2-A8, P2-A10, P2-A11 done, pending review (full runs now play and verify through `simulate`). Blocked by: P2-B6 (P2-A9 needs its replay fixtures)
 
 **B (API, database, auth, verification):** not started. Blocked by: nothing
 
