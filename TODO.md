@@ -449,7 +449,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Add a Playwright test that opens `/selfcheck` in all three browsers and compares each hash with the expected hash in the fixture files that the Node tests use.
   - Done when: The CI job is green and fails when one expected hash in a fixture file is edited (shown in the pull request).
 
-- [ ] **P2-D4 · Leaderboard screen on mocks** — Owner: ____ — Needs: P1-D2
+- [x] **P2-D4 · Leaderboard screen on mocks** — Owner: Justin Morneau — Needs: P1-D2
   - Do: Write `/leaderboard`: rank, name, progress ("5 sites" or "Cleared"), score, turns, and time; my row highlighted; my row pinned when off the page; an empty state; paging.
   - Done when: Component tests cover a full page, the empty state, and the pinned row.
 
