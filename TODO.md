@@ -437,7 +437,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
 
 ### P2 Stream D
 
-- [ ] **P2-D1 · End-to-end test setup** — Owner: Justin Morneau — Needs: P1-D5, P1-D3
+- [x] **P2-D1 · End-to-end test setup** — Owner: Justin Morneau — Needs: P1-D5, P1-D3
   - Do: Add Playwright in `e2e/` at the repo root, starting the built app on a temporary SQLite file, with Chromium, Firefox, and WebKit projects and a CI job. First test: register and land on the Today screen.
   - Done when: The test passes in all three browsers in CI.
 
