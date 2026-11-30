@@ -12,7 +12,7 @@ export function RunScreen({ game }: { game: Game }) {
   const { state } = game;
   switch (state.phase) {
     case 'map':
-      return <MapScreen state={state} />;
+      return <MapScreen state={state} onMove={(dir) => game.dispatch({ type: 'move', dir })} />;
     case 'combat':
       return <CombatScreen game={game} />;
     case 'reward':
