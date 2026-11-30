@@ -8,4 +8,6 @@ export const ROUTES = {
   testFight: '/play/test-fight',
   leaderboard: '/leaderboard',
   profile: '/profile',
+  /** The browser determinism self-check (task P2-D2). Not in the navigation. */
+  selfcheck: '/selfcheck',
 } as const;

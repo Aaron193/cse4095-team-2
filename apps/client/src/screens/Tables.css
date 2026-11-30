@@ -1,0 +1,107 @@
+/* The table screens: leaderboard (P2-D4) and profile (P2-D5). */
+.table-screen {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: var(--space-6) clamp(var(--space-4), 3vw, var(--space-7));
+  color: var(--color-text);
+}
+
+.table-screen__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl, 2rem);
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-gold-bright);
+}
+
+.table-screen__section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.table-screen__section h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  color: var(--color-gold);
+}
+
+.table__caption {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.table__scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.table th {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.table .table__num {
+  text-align: right;
+}
+
+.table__row--me {
+  background: var(--color-surface);
+  color: var(--color-gold-bright);
+}
+
+.table__pinned .table__row td {
+  border-top: 2px solid var(--color-gold-hairline);
+}
+
+.table__you {
+  color: var(--color-text-muted);
+}
+
+.table__empty {
+  margin: 0;
+  padding: var(--space-5);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.table__paging {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: center;
+}
+
+.profile__facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+}
+
+.profile__facts dt {
+  color: var(--color-text-muted);
+}
+
+.profile__facts dd {
+  margin: 0;
+}

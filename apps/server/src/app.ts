@@ -41,7 +41,7 @@ export function createApp(deps: AppDeps): Express {
   if (ctx.config.production) app.set('trust proxy', 1);
   // Headers first, so every response carries them, errors included. The rate limit comes
   // before the body is parsed and the session is read, so a refused request costs neither.
-  app.use(securityHeaders());
+  app.use(securityHeaders(ctx.config.production));
   app.use('/api/auth', authRateLimit(ctx.config.authRateLimit));
   app.use(jsonBody());
   app.use('/api', sessionMiddleware(ctx));

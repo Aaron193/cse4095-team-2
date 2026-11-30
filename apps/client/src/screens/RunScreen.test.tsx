@@ -46,7 +46,12 @@ describe('/play by phase', () => {
   });
 
   it('shrine: the shrine screen', () => {
-    renderPlay(fixtureMapRun((state) => (state.phase = 'shrine')));
+    renderPlay(
+      fixtureMapRun((state) => {
+        state.phase = 'shrine';
+        state.pos = { x: 12, y: 9 }; // shrine n5
+      }),
+    );
     expect(screen.getByRole('heading', { name: 'A quiet shrine' })).toBeInTheDocument();
   });
 
@@ -59,7 +64,7 @@ describe('/play by phase', () => {
       }),
     );
     expect(screen.getByRole('heading', { name: 'Dungeon cleared!' })).toBeInTheDocument();
-    expect(screen.getByText('Sites cleared 10 / 10')).toBeInTheDocument();
+    expect(screen.getByText('Sites cleared').nextElementSibling).toHaveTextContent('10 / 10');
   });
 
   it('ended and lost', () => {

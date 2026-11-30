@@ -49,14 +49,22 @@ export interface Game extends GameSnapshot {
   restart: (seed: string) => void;
 }
 
-export function useGame(seed: string, engine: GameEngine = TEST_FIGHT_ENGINE): Game {
+/**
+ * The game store for a run on `seed`. `initial`, when given, is where it starts instead of a
+ * fresh game: a run resumed from its save (task P2-C7).
+ */
+export function useGame(
+  seed: string,
+  engine: GameEngine = TEST_FIGHT_ENGINE,
+  initial?: GameSnapshot,
+): Game {
   const [game, send] = useReducer(
     (current: GameSnapshot, event: StoreEvent): GameSnapshot =>
       event.kind === 'dispatch'
         ? stepGame(engine, current, event.action)
         : startGame(engine, event.seed),
     seed,
-    (first: string) => startGame(engine, first),
+    (first: string) => initial ?? startGame(engine, first),
   );
   const dispatch = useCallback((action: Action) => send({ kind: 'dispatch', action }), []);
   const restart = useCallback((next: string) => send({ kind: 'restart', seed: next }), []);

@@ -120,7 +120,8 @@ describe('Protected routes', () => {
 
     answer();
     expect(await findHeading('Profile')).toBeInTheDocument();
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    // The session check is over (the profile may still be loading its run history).
+    expect(screen.queryByText('Checking your session…')).not.toBeInTheDocument();
   });
 });
 

@@ -1,7 +1,8 @@
 # Runs on every pull request and on pushes to main (task P0-D2).
 # A pull request may merge only when "Lint, typecheck, test" is green (task P0-D3 makes it a
 # required check, by that exact name). The Postgres job (task P1-D7) runs the server tests
-# again on the database production uses.
+# again on the database production uses. The end-to-end job (task P2-D1) runs the Playwright
+# tests in e2e/ against the built app in Chromium, Firefox, and WebKit.
 name: CI
 
 on:
@@ -77,3 +78,36 @@ jobs:
 
       - name: Test the server on Postgres
         run: npm test -w apps/server
+
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Install the browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Build
+        run: npm run build
+
+      # playwright.config.ts starts e2e/server.ts: the built app on a temporary SQLite file.
+      - name: Test in Chromium, Firefox, and WebKit
+        run: npm run test:e2e
+
+      - name: Keep the report of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

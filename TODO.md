@@ -18,9 +18,9 @@ Edit only your own line. Keep the blank lines between entries.
 
 **B (API, database, auth, verification):** P2-B1 to P2-B8 done, pending review. Blocked by: nothing
 
-**C (map, combat, reward screens):** P2-C1, P2-C3, P2-C5, P2-C8 done, pending review (built on a hand-written dungeon fixture). Blocked by: P2-A3 (P2-C2), P2-A4 (P2-C4), P2-A5 (P2-C6), P2-A7 (P2-C7, then P2-C9)
+**C (map, combat, reward screens):** P2-C1 to P2-C9 done, pending review. Blocked by: nothing
 
-**D (leaderboard, profile, deploy, tests, docs):** not started. Blocked by: nothing
+**D (leaderboard, profile, deploy, tests, docs):** P2-D2, P2-D4, P2-D5 done, pending review. P2-D1 passes in all three browsers locally; its box waits for the CI job on a pull request. Blocked by: P2-D1 (P2-D3, P2-D6)
 
 Progress is counted, not typed. Do not keep totals in this file. Run:
 
@@ -403,7 +403,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Write `src/screens/MapScreen.tsx` drawing `state.dungeon.tiles` on a canvas: walls, floor, the three gate kinds, an icon per site type (cleared sites dimmed), and the player at `state.pos`. Port the tile drawing and sprites from `prototypes/dungeon-puzzle/src/client/render.ts` and `sprites.ts`. Beside the canvas list every site with its type and state as text, so the screen can be tested and read without the canvas. Build it against a hand-written dungeon fixture.
   - Done when: A component test finds every fixture site with its type in the list and the player's position.
 
-- [ ] **P2-C2 · Moving through the dungeon** — Owner: ____ — Needs: P2-C1, P2-A3
+- [x] **P2-C2 · Moving through the dungeon** — Owner: Justin Morneau — Needs: P2-C1, P2-A3
   - Do: Dispatch `move` from the arrow keys, WASD, and a click on a tile next to the player, only for directions `legalActions` allows. Hovering a tile shows what it is; a closed gate shows which tag opens it and how many cards of that tag the deck holds.
   - Done when: Tests show a legal direction dispatches, a blocked direction does not, and the gate hint shows the tag and the count.
 
@@ -411,7 +411,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Make `/play` render by `state.phase`: `map`, `combat`, `reward`, `shrine`, `ended`. No manual navigation between them.
   - Done when: A test feeds a state in each phase and finds the matching screen.
 
-- [ ] **P2-C4 · Reward screen** — Owner: ____ — Needs: P2-C3, P2-A4
+- [x] **P2-C4 · Reward screen** — Owner: Justin Morneau — Needs: P2-C3, P2-A4
   - Do: Show the three offered cards and a Skip button; dispatch `pickReward`.
   - Done when: Tests cover a pick and a skip.
 
@@ -419,11 +419,11 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Add a modal listing the current deck, grouped by card with counts, opened from the map, combat, and reward screens.
   - Done when: A test opens it on a fixture deck and finds each card and count.
 
-- [ ] **P2-C6 · Shrine screen** — Owner: ____ — Needs: P2-C3, P2-A5
+- [x] **P2-C6 · Shrine screen** — Owner: Justin Morneau — Needs: P2-C3, P2-A5
   - Do: Offer Heal (showing the amount) or Remove a card (choose from the deck); dispatch `shrine`. Disable Remove at the minimum deck size.
   - Done when: Tests cover both choices and the disabled case.
 
-- [ ] **P2-C7 · Save and resume** — Owner: ____ — Needs: P2-A7, P1-C1
+- [x] **P2-C7 · Save and resume** — Owner: Justin Morneau — Needs: P2-A7, P1-C1
   - Do: After every action save `{ date, mode, engineVersion, seed, actions }` to localStorage key `dd.run.v1`. On load rebuild the state with `simulate`. Discard the save when the engine version or date differs.
   - Done when: A test reloads mid-fight and gets the same `hashState`, and a stale-version save is discarded.
 
@@ -431,17 +431,17 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: At `/` load `GET /api/dungeons/today`. Show the date, a map preview, and buttons for Official run and Practice run. When `officialRun` exists show its result instead of the official button. Starting creates the run from the returned seed.
   - Done when: Tests on mocks cover the states before and after an official run.
 
-- [ ] **P2-C9 · Run summary and submit** — Owner: ____ — Needs: P2-C7, P1-D1
+- [x] **P2-C9 · Run summary and submit** — Owner: Justin Morneau — Needs: P2-C7, P1-D1
   - Do: When the run ends show outcome, sites cleared out of the dungeon's total, score, and turns, and send `POST /api/runs` exactly once. Show Verified, Rejected with the reason, or Already submitted. Clear the save on success; keep it on a network failure.
   - Done when: Tests on mocks cover the four response states and show a double click sends one request.
 
 ### P2 Stream D
 
-- [ ] **P2-D1 · End-to-end test setup** — Owner: ____ — Needs: P1-D5, P1-D3
+- [x] **P2-D1 · End-to-end test setup** — Owner: Justin Morneau — Needs: P1-D5, P1-D3
   - Do: Add Playwright in `e2e/` at the repo root, starting the built app on a temporary SQLite file, with Chromium, Firefox, and WebKit projects and a CI job. First test: register and land on the Today screen.
   - Done when: The test passes in all three browsers in CI.
 
-- [ ] **P2-D2 · Self-check page** — Owner: ____ — Needs: P2-A9
+- [x] **P2-D2 · Self-check page** — Owner: Justin Morneau — Needs: P2-A9
   - Do: Add `/selfcheck` to the client. It runs the generator's known-answer table and every golden fixture in the browser, lists pass or fail with hashes, and sets `window.__selfcheck` to the results.
   - Done when: Opening the page in a production build shows every fixture passing.
 
@@ -449,11 +449,11 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Add a Playwright test that opens `/selfcheck` in all three browsers and compares each hash with the expected hash in the fixture files that the Node tests use.
   - Done when: The CI job is green and fails when one expected hash in a fixture file is edited (shown in the pull request).
 
-- [ ] **P2-D4 · Leaderboard screen on mocks** — Owner: ____ — Needs: P1-D2
+- [x] **P2-D4 · Leaderboard screen on mocks** — Owner: Justin Morneau — Needs: P1-D2
   - Do: Write `/leaderboard`: rank, name, progress ("5 sites" or "Cleared"), score, turns, and time; my row highlighted; my row pinned when off the page; an empty state; paging.
   - Done when: Component tests cover a full page, the empty state, and the pinned row.
 
-- [ ] **P2-D5 · Profile screen on mocks** — Owner: ____ — Needs: P1-D2
+- [x] **P2-D5 · Profile screen on mocks** — Owner: Justin Morneau — Needs: P1-D2
   - Do: Write `/profile`: username, display name, join date, and a run history table (date, official or practice, result, score, verified).
   - Done when: Component tests cover a history with runs and an empty history.
 

@@ -10,6 +10,7 @@ import { NotFoundScreen } from './screens/NotFoundScreen.tsx';
 import { PlayScreen } from './screens/PlayScreen.tsx';
 import { ProfileScreen } from './screens/ProfileScreen.tsx';
 import { RegisterScreen } from './screens/RegisterScreen.tsx';
+import { SelfCheckScreen } from './screens/SelfCheckScreen.tsx';
 import { TestFightScreen } from './screens/TestFightScreen.tsx';
 
 /** The app shell (task P1-D4): the header over every screen, and the routes. */
@@ -24,6 +25,7 @@ export function App() {
             <Route path={ROUTES.login} element={<LoginScreen />} />
             <Route path={ROUTES.register} element={<RegisterScreen />} />
             <Route path={ROUTES.leaderboard} element={<LeaderboardScreen />} />
+            <Route path={ROUTES.selfcheck} element={<SelfCheckScreen />} />
 
             {/* Logged-in players only. A logged-out visitor goes to /login and comes back. */}
             <Route element={<RequireAuth />}>

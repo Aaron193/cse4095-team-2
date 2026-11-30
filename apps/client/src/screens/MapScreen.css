@@ -185,3 +185,50 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Moving (task P2-C2): a compass of four buttons under the map. */
+.map__moves {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  grid-template-areas:
+    '. n help'
+    'w . e'
+    '. s .';
+  justify-content: start;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.map__move--N {
+  grid-area: n;
+}
+
+.map__move--W {
+  grid-area: w;
+}
+
+.map__move--E {
+  grid-area: e;
+}
+
+.map__move--S {
+  grid-area: s;
+}
+
+.map__help {
+  grid-area: help;
+  margin: 0 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.map__hint {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.map__canvas {
+  cursor: pointer;
+}
