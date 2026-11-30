@@ -501,7 +501,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
 
 ### P3 Stream B
 
-- [ ] **P3-B1 · Leaderboard endpoint** — Owner: ____ — Needs: P2-B4
+- [x] **P3-B1 · Leaderboard endpoint** — Owner: Justin Morneau — Needs: P2-B4
   - Do: Implement `GET /api/leaderboard` per R5: official and verified runs for the date (default today), in the R5 order, with `limit` up to 100, `offset`, `total`, and `me`. `POST /api/runs` now returns `rank` for official runs.
   - Done when: Tests cover the default date, paging, `me` for logged-in and logged-out callers, and an invalid date (400).
 

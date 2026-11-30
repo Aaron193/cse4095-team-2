@@ -131,7 +131,8 @@ export function toRunSummary(run: StoredRun): RunSummary {
 /**
  * The leaderboard position of a verified official run on its date: 1 plus the number of
  * verified official runs that order before it (R5, Leaderboard: nodesCleared high to low, then
- * score high to low, then turns low to high, then submittedAt early to late).
+ * score high to low, then turns low to high, then submittedAt early to late, then the run id,
+ * so no two runs share a rank; services/leaderboard.ts uses the same order).
  */
 export async function officialRank({ db }: AppContext, run: StoredRun): Promise<number> {
   const ahead = await db('runs')
@@ -152,6 +153,14 @@ export async function officialRank({ db }: AppContext, run: StoredRun): Promise<
             .where('score', run.score)
             .where('turns', run.turns)
             .where('submitted_at', '<', run.submittedAt),
+        )
+        .orWhere((q2) =>
+          q2
+            .where('nodes_cleared', run.nodesCleared)
+            .where('score', run.score)
+            .where('turns', run.turns)
+            .where('submitted_at', run.submittedAt)
+            .where('id', '<', run.id),
         );
     })
     .count<{ count: number | string }[]>({ count: '*' });
