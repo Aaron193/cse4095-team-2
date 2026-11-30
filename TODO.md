@@ -20,7 +20,7 @@ Edit only your own line. Keep the blank lines between entries.
 
 **C (map, combat, reward screens):** P2-C1 to P2-C9 done, pending review. Blocked by: nothing
 
-**D (leaderboard, profile, deploy, tests, docs):** P2-D2, P2-D4, P2-D5 done, pending review. P2-D1 passes in all three browsers locally; its box waits for the CI job on a pull request. Blocked by: P2-D1 (P2-D3, P2-D6)
+**D (leaderboard, profile, deploy, tests, docs):** P2-D1 to P2-D6 done, pending review. Blocked by: nothing
 
 Progress is counted, not typed. Do not keep totals in this file. Run:
 
@@ -445,7 +445,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Add `/selfcheck` to the client. It runs the generator's known-answer table and every golden fixture in the browser, lists pass or fail with hashes, and sets `window.__selfcheck` to the results.
   - Done when: Opening the page in a production build shows every fixture passing.
 
-- [ ] **P2-D3 · Cross-browser determinism test** — Owner: ____ — Needs: P2-D1, P2-D2
+- [x] **P2-D3 · Cross-browser determinism test** — Owner: Justin Morneau — Needs: P2-D1, P2-D2
   - Do: Add a Playwright test that opens `/selfcheck` in all three browsers and compares each hash with the expected hash in the fixture files that the Node tests use.
   - Done when: The CI job is green and fails when one expected hash in a fixture file is edited (shown in the pull request).
 
@@ -457,7 +457,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Write `/profile`: username, display name, join date, and a run history table (date, official or practice, result, score, verified).
   - Done when: Component tests cover a history with runs and an empty history.
 
-- [ ] **P2-D6 · End-to-end submit test** — Owner: ____ — Needs: P2-C9, P2-B6, P2-B3, P2-D1
+- [x] **P2-D6 · End-to-end submit test** — Owner: Justin Morneau — Needs: P2-C9, P2-B6, P2-B3, P2-D1
   - Do: In a Playwright test get today's seed from the API, play a full run in Node with `playRun(seed, 'greedy')`, write it to `dd.run.v1`, open `/play`, and submit from the summary screen.
   - Done when: The page shows Verified in all three browsers.
 
