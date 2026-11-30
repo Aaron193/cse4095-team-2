@@ -343,7 +343,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Implement `summarize(state)` returning `RunResult`, with the R3 score formula read from `balance.ts`. `stats.turns` counts player turns started across all fights.
   - Done when: Tests check the score for a hand-built won state and a lost state against values worked out by hand in the test.
 
-- [ ] **P2-A7 · Simulate and full legal actions** — Owner: ____ — Needs: P2-A5, P2-A6
+- [x] **P2-A7 · Simulate and full legal actions** — Owner: Justin Morneau — Needs: P2-A5, P2-A6
   - Do: Implement `simulate(seed, actions)`: create the run and apply each action, returning the final state and result, or `ok: false` with `atIndex` on the first illegal action or when over `MAX_ACTIONS`. Extend `legalActions` to the map, reward, and shrine phases.
   - Done when: Tests cover a full scripted run, an illegal action at a known index, the action limit, and `legalActions` in every phase.
 

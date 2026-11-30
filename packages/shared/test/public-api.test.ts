@@ -171,13 +171,13 @@ describe('engine public API (R4)', () => {
     expect(typeof ENEMIES).toBe('object');
   });
 
-  // Functions whose tasks are not done yet. Each task removes its line here.
-  it.each([['simulate', () => simulate('seed', actions)]])(
-    'exports %s as a stub that throws "not implemented"',
-    (name, call) => {
-      expect(call).toThrow(`not implemented: ${name}`);
-    },
-  );
+  it('exports generateDungeon, createRun, simulate, and summarize (P2-A2 to P2-A7)', () => {
+    const run = createRun('seed');
+    expect(run.dungeon).toEqual(generateDungeon('seed'));
+    const sim = simulate('seed', []);
+    expect(sim).toEqual({ ok: true, state: run, result: null });
+    expect(summarize({ ...state, phase: 'ended', outcome: 'lost' }).outcome).toBe('lost');
+  });
 
   it('exports createTestFight, a run in combat at turn 1 (P1-A7)', () => {
     const fight = createTestFight('seed');

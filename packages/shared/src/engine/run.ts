@@ -2,12 +2,13 @@
 // (TODO.md, Reference R4).
 import { activeCombat, combatActions, endTurn, playCard, startCombat } from './combat.ts';
 import { TEST_FIGHT_ENEMIES } from './content/enemies.ts';
+import { MAX_ACTIONS } from './content/balance.ts';
 import { DEFS } from './defs.ts';
 import { generateDungeon } from './dungeon.ts';
 import { mapActions, move } from './explore.ts';
+import { summarize } from './score.ts';
 import { pickReward, rewardActions, shrineActions, useShrine } from './sites.ts';
 import type { Defs } from './defs.ts';
-import { notImplemented } from './notImplemented.ts';
 import { createRng, pick } from './rng.ts';
 import { cloneRun, newRun } from './state.ts';
 import type { Action, ApplyResult, EngineError, RunState, SimResult } from './types.ts';
@@ -113,7 +114,22 @@ function wrongPhase(type: Action['type'], state: RunState): EngineError {
   return refuse(`"${type}" is not allowed in the ${state.phase} phase`);
 }
 
-/** Replays a whole run from its seed and action list. */
-export function simulate(_seed: string, _actions: Action[]): SimResult {
-  return notImplemented('simulate', 'P2-A7');
+/**
+ * Replays a whole run from its seed and action list (task P2-A7): creates the run and applies
+ * each action in order. Stops at the first refused action, or at index MAX_ACTIONS when there
+ * are more actions than that, with `ok: false` and the index. Otherwise returns the final state
+ * and, if the run has ended, its result.
+ */
+export function simulate(seed: string, actions: Action[]): SimResult {
+  let state = createRun(seed);
+  for (let index = 0; index < actions.length; index++) {
+    if (index >= MAX_ACTIONS) {
+      const message = `A run has at most ${MAX_ACTIONS} actions`;
+      return { ok: false, error: { code: 'TOO_MANY_ACTIONS', message }, atIndex: index };
+    }
+    const result = applyAction(state, actions[index] as Action);
+    if (!result.ok) return { ok: false, error: result.error, atIndex: index };
+    state = result.state;
+  }
+  return { ok: true, state, result: state.phase === 'ended' ? summarize(state) : null };
 }
