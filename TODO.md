@@ -509,7 +509,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Insert runs that differ at exactly one level each: nodes cleared, score, turns, submission time.
   - Done when: Tests prove each of the four levels decides the order, ranks run from 1 without gaps, and practice or unverified runs never appear, on SQLite and on Postgres.
 
-- [ ] **P3-B3 · Edit display name** — Owner: ____ — Needs: P1-B4
+- [x] **P3-B3 · Edit display name** — Owner: Justin Morneau — Needs: P1-B4
   - Do: Implement `PATCH /api/me` for `displayName` per R5.
   - Done when: Tests cover the change, the R5 limits, and the new name appearing on the leaderboard.
 

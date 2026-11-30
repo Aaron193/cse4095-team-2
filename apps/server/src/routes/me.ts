@@ -1,14 +1,22 @@
 // The logged-in user (TODO.md, Reference R5): GET /me (task P1-B4) and GET /me/runs, their run
-// history (task P2-B5).
+// history (task P2-B5), and PATCH /me to rename (task P3-B3).
 import { Router } from 'express';
 import { z } from 'zod';
 import type { RunListResponse, UserResponse } from '@daily-delve/shared';
 import type { AppContext } from '../context.ts';
 import { asyncHandler } from '../middleware/asyncHandler.ts';
 import { endSession, requireAuth, sessionUserId, unauthenticated } from '../middleware/session.ts';
-import { validatedQuery, validateQuery } from '../middleware/validate.ts';
+import { validateBody, validatedQuery, validateQuery } from '../middleware/validate.ts';
 import { listUserRuns, toRunSummary } from '../services/runs.ts';
-import { findUserById } from '../services/users.ts';
+import { findUserById, updateDisplayName } from '../services/users.ts';
+import { displayNameField } from './auth.ts';
+
+/** PATCH /me (R5 UpdateMeRequest). At least one field must be there. */
+const updateMeBody = z
+  .strictObject({
+    displayName: displayNameField.optional(),
+  })
+  .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
 
 /** The most runs one page may hold. */
 export const MAX_PAGE_SIZE = 100;
@@ -52,6 +60,26 @@ export function meRouter(ctx: AppContext): Router {
       const page = await listUserRuns(ctx, sessionUserId(req), limit, offset);
       const body: RunListResponse = { runs: page.runs.map(toRunSummary), total: page.total };
       res.json(body);
+    }),
+  );
+
+  router.patch(
+    '/me',
+    requireAuth,
+    validateBody(updateMeBody),
+    asyncHandler(async (req, res) => {
+      const body = req.body as z.infer<typeof updateMeBody>;
+      const userId = sessionUserId(req);
+      let user = await findUserById(ctx, userId);
+      if (!user) {
+        await endSession(req, res, ctx.config);
+        throw unauthenticated();
+      }
+      if (body.displayName !== undefined) {
+        user = (await updateDisplayName(ctx, userId, body.displayName)) ?? user;
+      }
+      const response: UserResponse = { user };
+      res.json(response);
     }),
   );
 

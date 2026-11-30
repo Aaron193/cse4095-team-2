@@ -83,3 +83,14 @@ export async function findUserById({ db }: AppContext, id: string): Promise<User
   const row = await db<UserRow>('users').where({ id }).first();
   return row ? mapUser(row) : null;
 }
+
+/** Sets a user's display name (task P3-B3). The name must already meet the R5 limits. */
+export async function updateDisplayName(
+  { db }: AppContext,
+  id: string,
+  displayName: string,
+): Promise<User | null> {
+  await db('users').where({ id }).update({ display_name: displayName });
+  const row = await db<UserRow>('users').where({ id }).first();
+  return row ? mapUser(row) : null;
+}
