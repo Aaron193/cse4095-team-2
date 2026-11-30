@@ -3,27 +3,14 @@
 // DELETE /runs/:id (task P3-B5).
 import { Router } from 'express';
 import { z } from 'zod';
-import { ENGINE_VERSION } from '@daily-delve/shared';
-import type { RunRejectedDetails, SubmitRunRequest, SubmitRunResponse } from '@daily-delve/shared';
+import type { SubmitRunRequest } from '@daily-delve/shared';
 import type { AppContext } from '../context.ts';
 import { ApiError } from '../errors.ts';
 import { asyncHandler } from '../middleware/asyncHandler.ts';
 import { requireAuth, sessionUserId } from '../middleware/session.ts';
 import { validateBody } from '../middleware/validate.ts';
-import { getOrCreateDungeon } from '../services/dungeons.ts';
-import {
-  deleteRunRow,
-  findOfficialRun,
-  findRun,
-  insertRun,
-  officialRank,
-  officialSlot,
-  openDates,
-  recordRejected,
-  recordVerified,
-  toRunSummary,
-} from '../services/runs.ts';
-import { verifyRun } from '../services/verify.ts';
+import { deleteRunRow, findRun } from '../services/runs.ts';
+import { submitRun } from '../services/submit.ts';
 
 /**
  * R3/R4 balance constant `MAX_ACTIONS`. `@daily-delve/shared` does not export the balance
@@ -104,84 +91,16 @@ export const submitRunBody = z.strictObject({
 
 export type SubmitRunBody = z.infer<typeof submitRunBody>;
 
-function officialAlreadySubmitted(date: string): ApiError {
-  return new ApiError(
-    409,
-    'OFFICIAL_ALREADY_SUBMITTED',
-    `You already have a verified official run for ${date}`,
-  );
-}
-
 export function runsRouter(ctx: AppContext): Router {
   const router = Router();
 
-  /**
-   * POST /runs: the seed comes from the database by date, never from the client. The run is
-   * stored unverified, replayed, and then updated with the server's result, or with its reject
-   * reason (422 RUN_REJECTED, the row kept unverified).
-   */
+  /** POST /runs: services/submit.ts does the work, as for the demo-data script. */
   router.post(
     '/runs',
     requireAuth,
     validateBody(submitRunBody),
     asyncHandler(async (req, res) => {
-      const body = req.body as SubmitRunBody;
-      if (body.engineVersion !== ENGINE_VERSION) {
-        throw new ApiError(
-          409,
-          'ENGINE_VERSION_MISMATCH',
-          `This server runs engine ${ENGINE_VERSION}; reload to get it`,
-          { engineVersion: ENGINE_VERSION },
-        );
-      }
-      if (!openDates(ctx.now()).includes(body.date)) {
-        throw new ApiError(409, 'DATE_CLOSED', `Runs for ${body.date} are closed`);
-      }
-
-      const userId = sessionUserId(req);
-      // R5: one verified official run per user per date. A second one stores nothing.
-      if (body.official && (await findOfficialRun(ctx, userId, body.date))) {
-        throw officialAlreadySubmitted(body.date);
-      }
-
-      const dungeon = await getOrCreateDungeon(ctx, body.date);
-      const runId = await insertRun(ctx, {
-        userId,
-        date: body.date,
-        official: body.official,
-        engineVersion: body.engineVersion,
-        actions: body.actions,
-      });
-
-      const outcome = verifyRun({
-        seed: dungeon.seed,
-        actions: body.actions,
-        claimed: body.claimed,
-      });
-      if (!outcome.verified) {
-        await recordRejected(ctx, runId, outcome.reason);
-        const details: RunRejectedDetails = { runId, reason: outcome.reason };
-        if (outcome.atIndex !== undefined) details.atIndex = outcome.atIndex;
-        throw new ApiError(
-          422,
-          'RUN_REJECTED',
-          `The run did not verify: ${outcome.reason}`,
-          details,
-        );
-      }
-
-      const slot = body.official ? officialSlot(userId, body.date) : null;
-      if (!(await recordVerified(ctx, runId, outcome.result, slot))) {
-        // A simultaneous official submission took the slot first: this one stores nothing.
-        await deleteRunRow(ctx, runId);
-        throw officialAlreadySubmitted(body.date);
-      }
-      const run = await findRun(ctx, runId);
-      if (!run) throw new Error(`Run ${runId} vanished after it was stored`);
-      const response: SubmitRunResponse = {
-        run: toRunSummary(run),
-        rank: run.official ? await officialRank(ctx, run) : null,
-      };
+      const response = await submitRun(ctx, sessionUserId(req), req.body as SubmitRunBody);
       res.status(201).json(response);
     }),
   );

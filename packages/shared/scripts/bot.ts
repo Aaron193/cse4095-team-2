@@ -125,9 +125,13 @@ export function chooseAction(state: RunState, policy: Policy, rng: RngState): Ac
   return greedyShrine(state, legal);
 }
 
-/** Plays the run for `seed` to its end with `policy`. */
-export function playRun(seed: string, policy: Policy): BotRun {
-  const rng = createRng(seed, 'bot');
+/**
+ * Plays the run for `seed` to its end with `policy`. `stream` names the bot's own random
+ * stream: the default `bot` for fixtures and stats; the demo-data script (task P3-B7) gives
+ * each demo player its own, so random players do not all play the same run.
+ */
+export function playRun(seed: string, policy: Policy, stream = 'bot'): BotRun {
+  const rng = createRng(seed, stream);
   let state = createRun(seed);
   const actions: Action[] = [];
   while (state.phase !== 'ended') {

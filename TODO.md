@@ -525,7 +525,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Implement `DELETE /api/me` per R5: check the password, then delete the user's runs, sessions, and user row in one transaction.
   - Done when: Tests show the user's leaderboard row is gone, login fails, and the username can be registered again, on SQLite and on Postgres.
 
-- [ ] **P3-B7 · Demo data script** — Owner: ____ — Needs: P3-B1, P2-B6
+- [x] **P3-B7 · Demo data script** — Owner: Justin Morneau — Needs: P3-B1, P2-B6
   - Do: Add `npm run seed:demo -w apps/server -- --users 15`, which creates users named `demo-…` and submits bot-played official runs for today through the same service code as the API. It refuses to run in production without `--force`.
   - Done when: After running it locally the leaderboard shows 15 verified entries in a valid order.
 
