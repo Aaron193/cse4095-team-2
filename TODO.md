@@ -369,7 +369,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Write the zod schema for the `POST /api/runs` body per R5: at most `MAX_ACTIONS` actions, each one of the R4 action shapes with integer fields, unknown keys refused.
   - Done when: Tests show a valid payload passes and six malformed variants each return 400 `VALIDATION`.
 
-- [ ] **P2-B2 · Verification service** — Owner: ____ — Needs: P2-A7
+- [x] **P2-B2 · Verification service** — Owner: Justin Morneau — Needs: P2-A7
   - Do: Write `src/services/verify.ts`: `verifyRun({ seed, actions, claimed })` runs `simulate` and returns verified with the server's result, or a reason of `ILLEGAL_ACTION` (with `atIndex`), `RUN_INCOMPLETE`, or `RESULT_MISMATCH`. No database access.
   - Done when: Unit tests cover each of the four outcomes.
 
