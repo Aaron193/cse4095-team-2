@@ -513,7 +513,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Implement `PATCH /api/me` for `displayName` per R5.
   - Done when: Tests cover the change, the R5 limits, and the new name appearing on the leaderboard.
 
-- [ ] **P3-B4 · Change password** — Owner: ____ — Needs: P3-B3
+- [x] **P3-B4 · Change password** — Owner: Justin Morneau — Needs: P3-B3
   - Do: Extend `PATCH /api/me` for `currentPassword` and `newPassword`. Destroy the user's other sessions.
   - Done when: Tests cover a wrong current password (401), login with the new password, and the old password failing.
 

@@ -85,3 +85,67 @@ describe('PATCH /api/me: display name', () => {
     expect(after.body.me.displayName).toBe('Renamed');
   });
 });
+
+describe('PATCH /api/me: password', () => {
+  const OLD = 'correct horse'; // TEST_USER's password in helpers.ts
+  const NEW = 'battery staple 42';
+  const login = (password: string) =>
+    request(app).post('/api/auth/login').send({ username: 'tyler', password });
+
+  it('changes the password: the new one logs in and the old one fails', async () => {
+    const res = await patchMe({ currentPassword: OLD, newPassword: NEW });
+    expect(res.status).toBe(200);
+    expect(res.body.user.id).toBe(userId);
+    expect((await login(NEW)).status).toBe(200);
+    const old = await login(OLD);
+    expect(old.status).toBe(401);
+    expect(old.body.error.code).toBe('INVALID_CREDENTIALS');
+  });
+
+  it('returns 401 INVALID_CREDENTIALS for a wrong current password, and changes nothing', async () => {
+    const res = await patchMe({
+      currentPassword: 'not my password',
+      newPassword: NEW,
+      displayName: 'Should Not Stick',
+    });
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('INVALID_CREDENTIALS');
+    expect((await login(OLD)).status).toBe(200);
+    expect((await login(NEW)).status).toBe(401);
+    const me = await request(app).get('/api/me').set('Cookie', cookie);
+    expect(me.body.user.displayName).toBe('tyler');
+  });
+
+  it("ends the user's other sessions and keeps this one", async () => {
+    const other = (await login(OLD)).headers['set-cookie']![0]!.split(';')[0]!;
+    expect((await request(app).get('/api/me').set('Cookie', other)).status).toBe(200);
+
+    expect((await patchMe({ currentPassword: OLD, newPassword: NEW })).status).toBe(200);
+    expect((await request(app).get('/api/me').set('Cookie', cookie)).status).toBe(200);
+    expect((await request(app).get('/api/me').set('Cookie', other)).status).toBe(401);
+  });
+
+  it("leaves other users' sessions alone", async () => {
+    const someone = await registerUser(app, { username: 'aaron', password: 'another password' });
+    await patchMe({ currentPassword: OLD, newPassword: NEW });
+    expect((await request(app).get('/api/me').set('Cookie', someone.cookie)).status).toBe(200);
+  });
+
+  it('changes the name and the password together', async () => {
+    const res = await patchMe({ displayName: 'Both', currentPassword: OLD, newPassword: NEW });
+    expect(res.body.user.displayName).toBe('Both');
+    expect((await login(NEW)).status).toBe(200);
+  });
+
+  it.each([
+    ['a new password without the current one', { newPassword: NEW }],
+    ['the current password without a new one', { currentPassword: OLD }],
+    ['a new password under 8 characters', { currentPassword: OLD, newPassword: 'short' }],
+    ['a new password over 72 characters', { currentPassword: OLD, newPassword: 'x'.repeat(73) }],
+  ])('returns 400 VALIDATION for %s', async (_name, body) => {
+    const res = await patchMe(body);
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION');
+    expect((await login(OLD)).status).toBe(200);
+  });
+});

@@ -1,5 +1,6 @@
 // The logged-in user (TODO.md, Reference R5): GET /me (task P1-B4) and GET /me/runs, their run
-// history (task P2-B5), and PATCH /me to rename (task P3-B3).
+// history (task P2-B5), and PATCH /me to rename (task P3-B3) and change the password (task
+// P3-B4).
 import { Router } from 'express';
 import { z } from 'zod';
 import type { RunListResponse, UserResponse } from '@daily-delve/shared';
@@ -8,15 +9,37 @@ import { asyncHandler } from '../middleware/asyncHandler.ts';
 import { endSession, requireAuth, sessionUserId, unauthenticated } from '../middleware/session.ts';
 import { validateBody, validatedQuery, validateQuery } from '../middleware/validate.ts';
 import { listUserRuns, toRunSummary } from '../services/runs.ts';
-import { findUserById, updateDisplayName } from '../services/users.ts';
-import { displayNameField } from './auth.ts';
+import { ApiError } from '../errors.ts';
+import {
+  endOtherSessions,
+  findUserById,
+  passwordMatches,
+  setPassword,
+  updateDisplayName,
+} from '../services/users.ts';
+import { displayNameField, passwordField } from './auth.ts';
 
-/** PATCH /me (R5 UpdateMeRequest). At least one field must be there. */
+/**
+ * PATCH /me (R5 UpdateMeRequest). At least one change. A new password needs the current one,
+ * and the current one is only sent with a new one.
+ */
 const updateMeBody = z
   .strictObject({
     displayName: displayNameField.optional(),
+    currentPassword: z.string().min(1, 'Current password is required').optional(),
+    newPassword: passwordField.optional(),
   })
-  .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
+  .refine((body) => body.displayName !== undefined || body.newPassword !== undefined, {
+    message: 'Nothing to change',
+  })
+  .refine((body) => body.newPassword === undefined || body.currentPassword !== undefined, {
+    message: 'Send your current password to change it',
+    path: ['currentPassword'],
+  })
+  .refine((body) => body.currentPassword === undefined || body.newPassword !== undefined, {
+    message: 'Send a new password with the current one',
+    path: ['newPassword'],
+  });
 
 /** The most runs one page may hold. */
 export const MAX_PAGE_SIZE = 100;
@@ -75,8 +98,19 @@ export function meRouter(ctx: AppContext): Router {
         await endSession(req, res, ctx.config);
         throw unauthenticated();
       }
+      // The password is checked before anything changes, so a wrong one changes nothing.
+      if (body.newPassword !== undefined) {
+        if (!(await passwordMatches(ctx, userId, body.currentPassword ?? ''))) {
+          throw new ApiError(401, 'INVALID_CREDENTIALS', 'Your current password is wrong');
+        }
+      }
       if (body.displayName !== undefined) {
         user = (await updateDisplayName(ctx, userId, body.displayName)) ?? user;
+      }
+      if (body.newPassword !== undefined) {
+        await setPassword(ctx, userId, body.newPassword);
+        // Every other login of this account ends; this one stays.
+        await endOtherSessions(ctx, userId, req.sessionID);
       }
       const response: UserResponse = { user };
       res.json(response);
