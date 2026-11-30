@@ -319,7 +319,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
 
 ### P2 Stream A
 
-- [ ] **P2-A1 · Dungeon grid generation** — Owner: ____ — Needs: P0-A2, P0-A5
+- [x] **P2-A1 · Dungeon grid generation** — Owner: Justin Morneau — Needs: P0-A2, P0-A5
   - Do: Write `generateMap(seed)` in `src/engine/map.ts` using stream `map` and the R3 dungeon rules. Port the room-grid layout from `prototypes/dungeon-puzzle/src/engine/generator.ts` (`generateCandidate`: rooms, two routes, side rooms, doorways), rewritten to R2 (integer random numbers, no solver, no enemies or hazards). Place sites and gates per R3, with node IDs `n<index>` in reading order (top row first, left to right).
   - Done when: Tests over 500 seeds assert every R3 dungeon rule, including a flood fill that reaches the boss with every gate closed, and the same seed gives a deep-equal map.
 
