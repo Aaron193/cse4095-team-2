@@ -16,7 +16,7 @@ Edit only your own line. Keep the blank lines between entries.
 
 **A (engine and cards):** P2-A1 to P2-A11 done, pending review (full runs play and verify through `simulate`; golden replays guard the engine). Blocked by: nothing
 
-**B (API, database, auth, verification):** P2-B1 to P2-B8 done, pending review. Blocked by: nothing
+**B (API, database, auth, verification):** P2-B1 to P2-B8 done; P3-B1, P3-B3, P3-B4, P3-B5, P3-B7, P3-B8 done, pending review. P3-B2 and P3-B6 pass on SQLite; their boxes wait for the Postgres CI job on their pull request. Blocked by: nothing
 
 **C (map, combat, reward screens):** P2-C1 to P2-C9 done, pending review. Blocked by: nothing
 
