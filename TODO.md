@@ -16,7 +16,7 @@ Edit only your own line. Keep the blank lines between entries.
 
 **A (engine and cards):** P0-A1 to P0-A5 done, pending review. Blocked by: nothing
 
-**B (API, database, auth, verification):** not started. Blocked by: nothing
+**B (API, database, auth, verification):** P2-B1 done, pending review. Blocked by: P2-A7 (P2-B2 and P2-B6, then P2-B3, B4, B5, B7, B8)
 
 **C (map, combat, reward screens):** P2-C1, P2-C3, P2-C5, P2-C8 done, pending review (built on a hand-written dungeon fixture). Blocked by: P2-A3 (P2-C2), P2-A4 (P2-C4), P2-A5 (P2-C6), P2-A7 (P2-C7, then P2-C9)
 
@@ -365,7 +365,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
 
 ### P2 Stream B
 
-- [ ] **P2-B1 · Run payload schema** — Owner: ____ — Needs: P0-B3, P0-B4
+- [x] **P2-B1 · Run payload schema** — Owner: Justin Morneau — Needs: P0-B3, P0-B4
   - Do: Write the zod schema for the `POST /api/runs` body per R5: at most `MAX_ACTIONS` actions, each one of the R4 action shapes with integer fields, unknown keys refused.
   - Done when: Tests show a valid payload passes and six malformed variants each return 400 `VALIDATION`.
 
