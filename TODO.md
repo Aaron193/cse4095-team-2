@@ -16,7 +16,7 @@ Edit only your own line. Keep the blank lines between entries.
 
 **A (engine and cards):** P2-A1 to P2-A8, P2-A10, P2-A11 done, pending review (full runs now play and verify through `simulate`). Blocked by: P2-B6 (P2-A9 needs its replay fixtures)
 
-**B (API, database, auth, verification):** P2-B1 done, pending review. Blocked by: P2-A7 (P2-B2 and P2-B6, then P2-B3, B4, B5, B7, B8)
+**B (API, database, auth, verification):** P2-B1, P2-B2, P2-B3, P2-B6 done, pending review. Blocked by: nothing
 
 **C (map, combat, reward screens):** P2-C1, P2-C3, P2-C5, P2-C8 done, pending review (built on a hand-written dungeon fixture). Blocked by: P2-A3 (P2-C2), P2-A4 (P2-C4), P2-A5 (P2-C6), P2-A7 (P2-C7, then P2-C9)
 
@@ -373,7 +373,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Write `src/services/verify.ts`: `verifyRun({ seed, actions, claimed })` runs `simulate` and returns verified with the server's result, or a reason of `ILLEGAL_ACTION` (with `atIndex`), `RUN_INCOMPLETE`, or `RESULT_MISMATCH`. No database access.
   - Done when: Unit tests cover each of the four outcomes.
 
-- [ ] **P2-B3 · Submit a run** — Owner: ____ — Needs: P2-B1, P2-B2, P1-B6, P1-B4
+- [x] **P2-B3 · Submit a run** — Owner: Justin Morneau — Needs: P2-B1, P2-B2, P1-B6, P1-B4
   - Do: Implement `POST /api/runs` per R5: require login, check the engine version, apply the R5 date rule, load the seed by date from the database (never from the client), insert the run unverified, verify it, then update the row with the server's result and `verified = true`, or with `reject_reason`.
   - Done when: Tests cover 201 for a valid run with server-computed values stored, 422 `RUN_REJECTED` with the row kept unverified, 409 for a wrong engine version, and 409 `DATE_CLOSED`.
 
