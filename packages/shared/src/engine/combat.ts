@@ -10,6 +10,7 @@ import {
   burnAfterTick,
   computeDamage,
   decayByOne,
+  percentOf,
   shatterDamage,
 } from './calc.ts';
 import {
@@ -24,7 +25,6 @@ import {
 } from './content/balance.ts';
 import { cardDef, enemyDef } from './defs.ts';
 import type { Defs } from './defs.ts';
-import { notImplemented } from './notImplemented.ts';
 import { createRng, shuffle } from './rng.ts';
 import type {
   Action,
@@ -35,6 +35,7 @@ import type {
   EnemyState,
   EngineError,
   Intent,
+  PowerDef,
   RunState,
   StatusId,
   Statuses,
@@ -43,6 +44,15 @@ import type {
 type DamageEffect = Extract<Effect, { kind: 'damage' }>;
 type StatusEffect = Extract<Effect, { kind: 'applyStatus' }>;
 type ShatterEffect = Extract<Effect, { kind: 'shatter' }>;
+type TraitOf<K extends string> = Extract<NonNullable<EnemyDef['traits']>[number], { kind: K }>;
+
+/** Every trait of this kind the enemy has, in listed order (task P3-A3). */
+function traitOf<K extends 'immune' | 'startShield' | 'enrage'>(
+  def: EnemyDef,
+  kind: K,
+): TraitOf<K>[] {
+  return (def.traits ?? []).filter((trait): trait is TraitOf<K> => trait.kind === kind);
+}
 
 /** The stream that shuffles the deck in the fight at `nodeId`. */
 export function shuffleStream(nodeId: string): string {
@@ -53,13 +63,20 @@ export function noStatuses(): Statuses {
   return { Burn: 0, Chill: 0, Poison: 0 };
 }
 
-/** A fresh enemy from its definition: full HP, no Shield or statuses, showing its first intent. */
+/**
+ * A fresh enemy from its definition: full HP, no statuses, showing its first intent. Its
+ * Shield is 0, or the sum of its `startShield` traits up to SHIELD_CAP (task P3-A3).
+ */
 export function createEnemy(def: EnemyDef): EnemyState {
+  const startShield = traitOf(def, 'startShield').reduce(
+    (shield, trait) => addCapped(shield, trait.amount, SHIELD_CAP),
+    0,
+  );
   return {
     defId: def.id,
     hp: def.maxHp,
     maxHp: def.maxHp,
-    shield: 0,
+    shield: startShield,
     statuses: noStatuses(),
     strength: 0,
     intentIndex: 0,
@@ -103,21 +120,28 @@ export function startCombat(state: RunState, nodeId: string, defs: Defs): void {
     tagsPlayedThisTurn: { Fire: 0, Frost: 0, Poison: 0 },
     rng,
   };
-  startTurn(state);
+  startTurn(state, defs);
 }
 
 /**
- * Step 1 of R3's turn order: the player's Shield expires, the player draws HAND_SIZE cards
- * (up to MAX_HAND), energy is set to ENERGY_PER_TURN, and the tag counts reset.
+ * Step 1 of R3's turn order: the player's Shield expires, `turnStart` powers trigger in the
+ * order they were played, the player draws HAND_SIZE cards (up to MAX_HAND), and energy is set
+ * to ENERGY_PER_TURN. The tag counts reset first, so a power's effect never sees the last
+ * turn's cards. A power whose effect wins the fight ends the turn there.
  */
-export function startTurn(state: RunState): void {
+export function startTurn(state: RunState, defs: Defs): void {
   const combat = activeCombat(state);
   combat.turn += 1;
   state.stats.turns += 1;
-  if (!SHIELD_PERSISTS) combat.player.shield = 0;
-  drawCards(combat, HAND_SIZE);
-  combat.energy = ENERGY_PER_TURN;
   combat.tagsPlayedThisTurn = { Fire: 0, Frost: 0, Poison: 0 };
+  if (!SHIELD_PERSISTS) combat.player.shield = 0;
+  for (const power of combat.player.powers.slice()) {
+    if (power.kind !== 'turnStart') continue;
+    resolveEffect(state, power.effect, null, null, defs);
+    if (state.phase !== 'combat') return;
+  }
+  drawCards(combat, HAND_SIZE);
+  combat.energy = addCapped(0, ENERGY_PER_TURN, ENERGY_CAP);
 }
 
 /**
@@ -156,7 +180,10 @@ export function isIndex(value: unknown, length: number): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < length;
 }
 
-/** A card needs an enemy target when any of its effects is aimed at one enemy. */
+/**
+ * A card needs an enemy target when any of its effects is aimed at one enemy. A Power's own
+ * effect resolves later with no target, so it never needs one.
+ */
 export function needsTarget(card: CardDef): boolean {
   return card.effects.some(
     (effect) =>
@@ -235,21 +262,32 @@ export function playCard(
   combat.hand.splice(handIndex, 1);
   combat.energy -= card.cost;
   for (const effect of card.effects) {
-    resolveEffect(state, effect, aim);
+    resolveEffect(state, effect, aim, card, defs);
     if (state.phase !== 'combat') return null;
   }
   // R3, Tag synergy: a card counts toward the cards played after it this turn, not itself.
   for (const tag of card.tags) combat.tagsPlayedThisTurn[tag] += 1;
+  // R3, Cards: a Power leaves the deck for the rest of the fight; it goes to no pile.
+  if (card.type === 'Power') return null;
   (card.exhaust ? combat.exhaustPile : combat.discardPile).push(cardId);
   return null;
 }
 
-/** Resolves one effect of a played card. `aim` is the chosen enemy, or null. */
-function resolveEffect(state: RunState, effect: Effect, aim: number | null): void {
+/**
+ * Resolves one effect. `aim` is the chosen enemy, or null. `card` is the card being played,
+ * or null for an effect a `turnStart` power triggers (task P3-A1).
+ */
+function resolveEffect(
+  state: RunState,
+  effect: Effect,
+  aim: number | null,
+  card: CardDef | null,
+  defs: Defs,
+): void {
   const combat = activeCombat(state);
   switch (effect.kind) {
     case 'damage':
-      dealCardDamage(state, effect, aim);
+      dealCardDamage(state, effect, aim, card, defs);
       return;
     case 'shield':
       combat.player.shield = addCapped(combat.player.shield, effect.amount, SHIELD_CAP);
@@ -261,14 +299,28 @@ function resolveEffect(state: RunState, effect: Effect, aim: number | null): voi
       combat.energy = addCapped(combat.energy, effect.amount, ENERGY_CAP);
       return;
     case 'applyStatus':
-      applyStatusEffect(state, effect, aim);
+      applyStatusEffect(state, effect, aim, defs);
       return;
     case 'shatter':
-      shatterTarget(state, effect, aim);
+      shatterTarget(state, effect, aim, defs);
       return;
     case 'power':
-      return notImplemented('effect power', 'P3-A1');
+      combat.player.powers.push(effect.power);
+      return;
   }
+}
+
+/**
+ * The bonus `damageBonus` powers add to each hit of a card: the sum of every such power whose
+ * tag the card has, so two copies stack (task P3-A1). Effects a power triggers get none.
+ */
+export function powerBonus(powers: readonly PowerDef[], card: CardDef | null): number {
+  if (!card) return 0;
+  let bonus = 0;
+  for (const power of powers) {
+    if (power.kind === 'damageBonus' && card.tags.includes(power.tag)) bonus += power.amount;
+  }
+  return bonus;
 }
 
 /**
@@ -281,17 +333,23 @@ export function tagBonus(combat: CombatState, effect: DamageEffect): number {
 }
 
 /**
- * A damage effect: every hit goes through computeDamage (the tag bonus, then minus the
- * player's Chill), then Shield, then HP. A tag bonus above 0 is one combo trigger for the
- * effect, however many hits or enemies it reaches (R3, Score).
+ * A damage effect: every hit goes through computeDamage (the tag bonus, the power bonus, then
+ * minus the player's Chill), then Shield, then HP. A tag bonus above 0 is one combo trigger
+ * for the effect, however many hits or enemies it reaches (R3, Score).
  */
-function dealCardDamage(state: RunState, effect: DamageEffect, aim: number | null): void {
+function dealCardDamage(
+  state: RunState,
+  effect: DamageEffect,
+  aim: number | null,
+  card: CardDef | null,
+  defs: Defs,
+): void {
   const combat = activeCombat(state);
   const bonus = tagBonus(combat, effect);
   if (bonus > 0) state.stats.comboTriggers += 1;
   const amount = computeDamage({
     base: effect.amount,
-    add: [bonus, -combat.player.statuses.Chill],
+    add: [bonus, powerBonus(combat.player.powers, card), -combat.player.statuses.Chill],
   });
   const hits = effect.hits ?? 1;
   for (let hit = 0; hit < hits; hit++) {
@@ -299,26 +357,65 @@ function dealCardDamage(state: RunState, effect: DamageEffect, aim: number | nul
       if (effect.target === 'enemy' && index !== aim) continue;
       const enemy = combat.enemies[index] as EnemyState;
       if (enemy.hp <= 0) continue;
-      hitEnemy(state, enemy, amount, false);
+      hitEnemy(state, enemy, amount, false, defs);
       if (state.phase !== 'combat') return;
     }
   }
 }
 
-/** Damage to one enemy: Shield first unless `ignoreShield`. The last enemy down wins the fight. */
-function hitEnemy(state: RunState, enemy: EnemyState, amount: number, ignoreShield: boolean): void {
+/**
+ * Damage to one enemy: Shield first unless `ignoreShield`. The last enemy down wins the fight.
+ * A living enemy with a second phase may enter it (task P3-A4).
+ */
+function hitEnemy(
+  state: RunState,
+  enemy: EnemyState,
+  amount: number,
+  ignoreShield: boolean,
+  defs: Defs,
+): void {
   const result = applyDamage(enemy, amount, { ignoreShield });
   enemy.hp = result.hp;
   enemy.shield = result.shield;
-  if (allEnemiesDefeated(activeCombat(state))) winFight(state);
+  if (allEnemiesDefeated(activeCombat(state))) {
+    winFight(state);
+    return;
+  }
+  enterPhase2(enemy, enemyDef(defs, enemy.defId));
+}
+
+/**
+ * Task P3-A4: the first time a living enemy with `phase2` is at or below that percent of its
+ * max HP, it enters phase 2 and shows the first intent of its phase 2 cycle. It happens once:
+ * an enemy in phase 2 never goes back. Returns whether it entered phase 2 just now.
+ */
+export function enterPhase2(enemy: EnemyState, def: EnemyDef): boolean {
+  if (!def.phase2 || enemy.phase === 2 || enemy.hp <= 0) return false;
+  if (enemy.hp > percentOf(enemy.maxHp, def.phase2.atOrBelowHpPercent)) return false;
+  enemy.phase = 2;
+  enemy.intentIndex = 0;
+  return true;
 }
 
 function addStatus(statuses: Statuses, status: StatusId, amount: number): void {
   statuses[status] = addCapped(statuses[status], amount, STATUS_CAP);
 }
 
-/** applyStatus: on the chosen enemy, on every living enemy, or on the player. */
-function applyStatusEffect(state: RunState, effect: StatusEffect, aim: number | null): void {
+/** True when the enemy's `immune` trait ignores this status (task P3-A3). */
+export function isImmune(def: EnemyDef, status: StatusId): boolean {
+  return traitOf(def, 'immune').some((trait) => trait.status === status);
+}
+
+/**
+ * applyStatus: on the chosen enemy, on every living enemy, or on the player. An enemy immune
+ * to the status does not get it.
+ */
+function applyStatusEffect(
+  state: RunState,
+  effect: StatusEffect,
+  aim: number | null,
+  defs: Defs,
+): void {
   const combat = activeCombat(state);
   if (effect.target === 'self') {
     addStatus(combat.player.statuses, effect.status, effect.amount);
@@ -326,6 +423,7 @@ function applyStatusEffect(state: RunState, effect: StatusEffect, aim: number | 
   }
   combat.enemies.forEach((enemy, index) => {
     if (enemy.hp <= 0 || (effect.target === 'enemy' && index !== aim)) return;
+    if (isImmune(enemyDef(defs, enemy.defId), effect.status)) return;
     addStatus(enemy.statuses, effect.status, effect.amount);
   });
 }
@@ -335,20 +433,26 @@ function applyStatusEffect(state: RunState, effect: StatusEffect, aim: number | 
  * removed, as one hit that Shield absorbs. It is not an attack hit, so the player's own Chill
  * does not reduce it. With no Chill to remove it does nothing; removing any is a combo trigger.
  */
-function shatterTarget(state: RunState, effect: ShatterEffect, aim: number | null): void {
+function shatterTarget(
+  state: RunState,
+  effect: ShatterEffect,
+  aim: number | null,
+  defs: Defs,
+): void {
   const enemy = aim === null ? undefined : activeCombat(state).enemies[aim];
   if (!enemy || enemy.hp <= 0 || enemy.statuses.Chill === 0) return;
   const stacks = enemy.statuses.Chill;
   enemy.statuses.Chill = 0;
   state.stats.comboTriggers += 1;
-  hitEnemy(state, enemy, shatterDamage(effect.perStack, stacks), false);
+  hitEnemy(state, enemy, shatterDamage(effect.perStack, stacks), false, defs);
 }
 
 /**
  * The fight is won. Its site is cleared. Winning the boss fight wins the run, and
- * `nodesCleared` becomes the number of sites (R3, Dungeon). Any other fight returns to the map
- * (task P2-A4 puts the reward screen in between). The final board stays in `combat` for a
- * won run, so the end of the fight can still be drawn.
+ * `nodesCleared` becomes the number of sites (R3, Dungeon); the final board stays in `combat`
+ * so the end of the fight can still be drawn. Any other fight adds 1 to `nodesCleared` and
+ * offers that site's reward cards (phase `reward`, task P2-A4), or returns straight to the map
+ * when the site has none. HP carries over; Shield and statuses end with the fight.
  */
 export function winFight(state: RunState): void {
   const combat = activeCombat(state);
@@ -361,8 +465,14 @@ export function winFight(state: RunState): void {
     return;
   }
   state.nodesCleared += 1;
-  state.phase = 'map';
   state.combat = null;
+  const offers = state.dungeon.rewards[combat.nodeId] ?? [];
+  if (offers.length > 0) {
+    state.phase = 'reward';
+    state.rewardOffers = offers.slice();
+  } else {
+    state.phase = 'map';
+  }
 }
 
 /** The run is lost. The final board stays in `combat` so the defeat can still be drawn. */
@@ -393,20 +503,29 @@ export function endTurn(state: RunState, defs: Defs): EngineError | null {
   combat.discardPile.push(...combat.hand);
   combat.hand = [];
 
-  tickStatuses(state);
+  // An enemy that enters phase 2 during the ticks already shows its phase 2 opening intent,
+  // so it does not advance past it below.
+  const phaseBefore = combat.enemies.map((enemy) => enemy.phase);
+  tickStatuses(state, defs);
   if (state.phase !== 'combat') return null;
 
-  for (const enemy of combat.enemies) {
-    if (enemy.hp <= 0) continue;
-    const cycle = intentCycle(enemy, enemyDef(defs, enemy.defId));
+  combat.enemies.forEach((enemy, index) => {
+    if (enemy.hp <= 0) return;
+    const def = enemyDef(defs, enemy.defId);
+    // Task P3-A3: an enraged enemy gains strength at the end of every `everyTurns`-th turn.
+    for (const trait of traitOf(def, 'enrage')) {
+      if (combat.turn % trait.everyTurns === 0) enemy.strength += trait.strength;
+    }
+    if (enemy.phase !== phaseBefore[index]) return;
+    const cycle = intentCycle(enemy, def);
     enemy.intentIndex = (enemy.intentIndex + 1) % cycle.length;
-  }
+  });
 
   if (combat.turn >= FIGHT_TURN_CAP) {
     loseRun(state);
     return null;
   }
-  startTurn(state);
+  startTurn(state, defs);
   return null;
 }
 
@@ -455,7 +574,7 @@ function hitPlayer(state: RunState, amount: number, ignoreShield: boolean): void
  * Chill falls by 1. The run is lost the moment the player reaches 0 HP, and the fight is won
  * the moment the last enemy does.
  */
-function tickStatuses(state: RunState): void {
+function tickStatuses(state: RunState, defs: Defs): void {
   const combat = activeCombat(state);
   const mine = combat.player.statuses;
   if (mine.Burn > 0) {
@@ -474,12 +593,12 @@ function tickStatuses(state: RunState): void {
     if (enemy.hp <= 0) continue;
     const theirs = enemy.statuses;
     if (theirs.Burn > 0) {
-      hitEnemy(state, enemy, theirs.Burn, false);
+      hitEnemy(state, enemy, theirs.Burn, false, defs);
       theirs.Burn = burnAfterTick(theirs.Burn);
       if (state.phase !== 'combat') return;
     }
     if (theirs.Poison > 0 && enemy.hp > 0) {
-      hitEnemy(state, enemy, theirs.Poison, true);
+      hitEnemy(state, enemy, theirs.Poison, true, defs);
       theirs.Poison = decayByOne(theirs.Poison);
       if (state.phase !== 'combat') return;
     }

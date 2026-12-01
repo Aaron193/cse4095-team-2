@@ -1,6 +1,7 @@
 // Today's dungeon at / (task P2-C8; Docs/screens.md, Today's dungeon). It loads
 // GET /api/dungeons/today and offers an Official run and a Practice run on the returned seed.
 // Once today's official run is verified, its result takes the Official button's place.
+// Task P3-C1: an official run starts only after the player confirms it.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { generateDungeon } from '@daily-delve/shared';
@@ -78,6 +79,7 @@ export function HomeScreen({ preview = generateDungeon }: HomeScreenProps) {
   const navigate = useNavigate();
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [confirming, setConfirming] = useState(false);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   const userId = user?.id ?? null;
 
@@ -124,7 +126,12 @@ export function HomeScreen({ preview = generateDungeon }: HomeScreenProps) {
           {user ? (
             <>
               {official ? null : (
-                <Button variant="primary" size="lg" onClick={() => start(today, 'official')}>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  onClick={() => setConfirming(true)}
+                  aria-expanded={confirming}
+                >
                   Official run
                 </Button>
               )}
@@ -143,6 +150,30 @@ export function HomeScreen({ preview = generateDungeon }: HomeScreenProps) {
             </>
           )}
         </div>
+        {user && !official && confirming ? (
+          <div
+            className="today__confirm"
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby="today-confirm-title"
+          >
+            <h2 id="today-confirm-title" className="today__confirm-title">
+              Start your official run?
+            </h2>
+            <p>
+              You get one official run a day, and its result goes on the leaderboard. Practice runs
+              do not count.
+            </p>
+            <div className="today__confirm-actions">
+              <Button variant="primary" onClick={() => start(today, 'official')}>
+                Start official run
+              </Button>
+              <Button variant="ghost" onClick={() => setConfirming(false)}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        ) : null}
         <p className="today__note">
           {official
             ? 'Your official run for today is in. Practice runs do not count.'

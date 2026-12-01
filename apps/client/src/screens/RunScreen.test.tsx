@@ -7,7 +7,15 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { fixtureMapRun, fixtureRun } from '../game/fixtures/index.ts';
 import type { GameEngine } from '../game/useGame.ts';
+import { utcDay } from '../game/save.ts';
+import type { Game } from '../game/useGame.ts';
 import { PlayScreen, seedFromLocation } from './PlayScreen.tsx';
+import { RunScreen } from './RunScreen.tsx';
+
+/** A game sitting in `state`, whose actions do nothing. */
+function gameIn(state: RunState): Game {
+  return { seed: 'p3-c1', state, actions: [], error: null, dispatch: () => {}, restart: () => {} };
+}
 
 /** An engine whose run starts in `state`. */
 const startingIn = (state: RunState): GameEngine => ({ start: () => state, applyAction });
@@ -46,7 +54,12 @@ describe('/play by phase', () => {
   });
 
   it('shrine: the shrine screen', () => {
-    renderPlay(fixtureMapRun((state) => (state.phase = 'shrine')));
+    renderPlay(
+      fixtureMapRun((state) => {
+        state.phase = 'shrine';
+        state.pos = { x: 12, y: 9 }; // shrine n5
+      }),
+    );
     expect(screen.getByRole('heading', { name: 'A quiet shrine' })).toBeInTheDocument();
   });
 
@@ -59,7 +72,7 @@ describe('/play by phase', () => {
       }),
     );
     expect(screen.getByRole('heading', { name: 'Dungeon cleared!' })).toBeInTheDocument();
-    expect(screen.getByText('Sites cleared 10 / 10')).toBeInTheDocument();
+    expect(screen.getByText('Sites cleared').nextElementSibling).toHaveTextContent('10 / 10');
   });
 
   it('ended and lost', () => {
@@ -86,6 +99,63 @@ describe('/play by phase', () => {
     );
     await user.click(screen.getByRole('button', { name: /end turn/i }));
     expect(screen.getByRole('list', { name: 'Sites' })).toBeInTheDocument();
+  });
+});
+
+// Task P3-C1: the run's mode is shown on every screen of the run.
+describe('the Official or Practice badge', () => {
+  const phases: [string, RunState][] = [
+    ['map', fixtureMapRun()],
+    ['combat', fixtureRun()],
+    [
+      'reward',
+      fixtureMapRun((state) => {
+        state.phase = 'reward';
+        state.rewardOffers = ['pyra', 'nix', 'vex'];
+      }),
+    ],
+    [
+      'shrine',
+      fixtureMapRun((state) => {
+        state.phase = 'shrine';
+        state.pos = { x: 12, y: 9 };
+      }),
+    ],
+  ];
+
+  it.each(phases)('an official run shows "Official run" in the %s phase', (_phase, state) => {
+    render(
+      <MemoryRouter>
+        <RunScreen game={gameIn(state)} run={{ date: '2026-11-30', mode: 'official' }} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId('run-mode')).toHaveTextContent('Official run');
+  });
+
+  it.each(phases)('a practice run shows "Practice run" in the %s phase', (_phase, state) => {
+    render(
+      <MemoryRouter>
+        <RunScreen game={gameIn(state)} run={{ date: '2026-11-30', mode: 'practice' }} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId('run-mode')).toHaveTextContent('Practice run');
+  });
+
+  it('stays the same after an action changes the phase', async () => {
+    const engine: GameEngine = {
+      start: () => fixtureRun(),
+      applyAction: () => ({ ok: true, state: fixtureMapRun() }),
+    };
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <PlayScreen seed="p3-c1" date={utcDay(new Date())} mode="official" engine={engine} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId('run-mode')).toHaveTextContent('Official run');
+    await user.click(screen.getByRole('button', { name: /end turn/i }));
+    expect(screen.getByRole('list', { name: 'Sites' })).toBeInTheDocument();
+    expect(screen.getByTestId('run-mode')).toHaveTextContent('Official run');
   });
 });
 

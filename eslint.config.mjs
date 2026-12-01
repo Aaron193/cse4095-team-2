@@ -29,7 +29,7 @@ export default tseslint.config(
   },
   {
     // Tooling scripts and config files run in Node.
-    files: ['scripts/**/*.mjs', 'tools/**/*.js', '*.config.{js,mjs,cjs,ts}'],
+    files: ['scripts/**/*.mjs', 'tools/**/*.js', '*.config.{js,mjs,cjs,ts}', 'e2e/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
   {

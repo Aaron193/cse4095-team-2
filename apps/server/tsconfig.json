@@ -6,5 +6,5 @@
     "verbatimModuleSyntax": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["src", "test", "migrations", "vitest.config.ts"]
+  "include": ["src", "test", "migrations", "scripts", "vitest.config.ts"]
 }

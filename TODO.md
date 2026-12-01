@@ -14,13 +14,13 @@ Edit only your own line. Keep the blank lines between entries.
 
 **Phase:** P1 Walking skeleton, deployed (due Mon Nov 16)
 
-**A (engine and cards):** P0-A1 to P0-A5 done, pending review. Blocked by: nothing
+**A (engine and cards):** P2-A1 to P2-A11 done, pending review (full runs play and verify through `simulate`; golden replays guard the engine). Blocked by: nothing
 
-**B (API, database, auth, verification):** P2-B1 done, pending review. Blocked by: P2-A7 (P2-B2 and P2-B6, then P2-B3, B4, B5, B7, B8)
+**B (API, database, auth, verification):** P2-B1 to P2-B8 and P3-B1 to P3-B8 done, pending review. Blocked by: nothing
 
-**C (map, combat, reward screens):** P2-C1, P2-C3, P2-C5, P2-C8 done, pending review (built on a hand-written dungeon fixture). Blocked by: P2-A3 (P2-C2), P2-A4 (P2-C4), P2-A5 (P2-C6), P2-A7 (P2-C7, then P2-C9)
+**C (map, combat, reward screens):** P2-C1 to P2-C9 done, pending review. Blocked by: nothing
 
-**D (leaderboard, profile, deploy, tests, docs):** not started. Blocked by: nothing
+**D (leaderboard, profile, deploy, tests, docs):** P2-D1 to P2-D6 done, pending review. Blocked by: nothing
 
 Progress is counted, not typed. Do not keep totals in this file. Run:
 
@@ -319,47 +319,47 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
 
 ### P2 Stream A
 
-- [ ] **P2-A1 · Dungeon grid generation** — Owner: ____ — Needs: P0-A2, P0-A5
+- [x] **P2-A1 · Dungeon grid generation** — Owner: Justin Morneau — Needs: P0-A2, P0-A5
   - Do: Write `generateMap(seed)` in `src/engine/map.ts` using stream `map` and the R3 dungeon rules. Port the room-grid layout from `prototypes/dungeon-puzzle/src/engine/generator.ts` (`generateCandidate`: rooms, two routes, side rooms, doorways), rewritten to R2 (integer random numbers, no solver, no enemies or hazards). Place sites and gates per R3, with node IDs `n<index>` in reading order (top row first, left to right).
   - Done when: Tests over 500 seeds assert every R3 dungeon rule, including a flood fill that reaches the boss with every gate closed, and the same seed gives a deep-equal map.
 
-- [ ] **P2-A2 · Dungeon generation** — Owner: ____ — Needs: P2-A1, P1-A7
+- [x] **P2-A2 · Dungeon generation** — Owner: Justin Morneau — Needs: P2-A1, P1-A7
   - Do: Write `generateDungeon(seed)`: the map, an encounter for every fight, elite, and boss node from stream `encounters:<nodeId>`, and three distinct reward cards for every fight and elite node from stream `rewards:<nodeId>` (elite offers include at least one rare).
   - Done when: Tests show the same seed gives a deep-equal dungeon, every referenced ID exists in content, elite offers include a rare, and two seeds differ.
 
-- [ ] **P2-A3 · Start a run and choose a node** — Owner: ____ — Needs: P2-A2
+- [x] **P2-A3 · Start a run and choose a node** — Owner: Justin Morneau — Needs: P2-A2
   - Do: Implement `createRun(seed)` (phase `map`, starter deck, full HP, dungeon inside the state, `pos` on the start tile) and the `move` action per R3: one tile north, east, south, or west; illegal into a wall, off the grid, or into a gate. Moving onto an uncleared fight, elite, or boss site starts combat; onto an uncleared shrine sets phase `shrine`. Each legal move adds 1 to `stats.steps`.
   - Done when: Tests cover legal and illegal moves, each phase change, and that a cleared site is plain floor.
 
-- [ ] **P2-A4 · Fight rewards** — Owner: ____ — Needs: P2-A3
+- [x] **P2-A4 · Fight rewards** — Owner: Justin Morneau — Needs: P2-A3
   - Do: On a fight win add 1 to `nodesCleared` and enter phase `reward` with that node's offers; a boss win ends the run as won. Implement `pickReward` (an offer index adds the card, `null` skips), then return to phase `map`. HP carries over; Shield and statuses do not.
   - Done when: Tests cover pick, skip, an out-of-range index, HP carry-over, and the boss ending the run.
 
-- [ ] **P2-A5 · Shrine** — Owner: ____ — Needs: P2-A3
+- [x] **P2-A5 · Shrine** — Owner: Justin Morneau — Needs: P2-A3
   - Do: Implement the `shrine` action per R3: `heal`, or `remove` with a deck index (refused at `MIN_DECK_SIZE`). Then add 1 to `nodesCleared` and return to phase `map`.
   - Done when: Tests cover the heal amount and its cap at max HP, a removal, and the refused removal.
 
-- [ ] **P2-A6 · Run result and score** — Owner: ____ — Needs: P2-A4
+- [x] **P2-A6 · Run result and score** — Owner: Justin Morneau — Needs: P2-A4
   - Do: Implement `summarize(state)` returning `RunResult`, with the R3 score formula read from `balance.ts`. `stats.turns` counts player turns started across all fights.
   - Done when: Tests check the score for a hand-built won state and a lost state against values worked out by hand in the test.
 
-- [ ] **P2-A7 · Simulate and full legal actions** — Owner: ____ — Needs: P2-A5, P2-A6
+- [x] **P2-A7 · Simulate and full legal actions** — Owner: Justin Morneau — Needs: P2-A5, P2-A6
   - Do: Implement `simulate(seed, actions)`: create the run and apply each action, returning the final state and result, or `ok: false` with `atIndex` on the first illegal action or when over `MAX_ACTIONS`. Extend `legalActions` to the map, reward, and shrine phases.
   - Done when: Tests cover a full scripted run, an illegal action at a known index, the action limit, and `legalActions` in every phase.
 
-- [ ] **P2-A8 · Content to twenty cards and six enemies** — Owner: ____ — Needs: P1-A7
+- [x] **P2-A8 · Content to twenty cards and six enemies** — Owner: Justin Morneau — Needs: P1-A7
   - Do: Grow `cards.ts` to 20 cards and `enemies.ts` to 6 normal enemies, 1 placeholder elite, and 1 placeholder boss, so full runs are possible.
   - Done when: The content test passes and `generateDungeon` works for 100 seeds using only existing IDs.
 
-- [ ] **P2-A9 · Golden replay test** — Owner: ____ — Needs: P2-A7, P2-B6
+- [x] **P2-A9 · Golden replay test** — Owner: Justin Morneau — Needs: P2-A7, P2-B6
   - Do: Write `packages/shared/test/golden.test.ts`: load every file in `fixtures/replays/`, run `simulate`, and compare the result and `hashState` with the stored values.
   - Done when: The test passes with at least 20 fixtures, and the pull request shows it failing when one card number is changed.
 
-- [ ] **P2-A10 · Full-run property test** — Owner: ____ — Needs: P2-A7
+- [x] **P2-A10 · Full-run property test** — Owner: Justin Morneau — Needs: P2-A7
   - Do: Random-walk complete runs for 200 seeds with deep-frozen states.
   - Done when: Every run ends within `MAX_ACTIONS`, nothing throws, no input is mutated, and replaying each run's actions gives the same hash.
 
-- [ ] **P2-A11 · Gates** — Owner: ____ — Needs: P2-A3
+- [x] **P2-A11 · Gates** — Owner: Justin Morneau — Needs: P2-A3
   - Do: Implement the R3 gate rule in `move` and `legalActions`: moving into a gate is legal only when the deck holds at least `GATE_TAG_CARDS` cards with the gate's tag; the gate then becomes floor for the rest of the run and the player steps onto it.
   - Done when: Tests cover a refused gate, an opened gate for each of the three tags, a gate staying open, and a deck that drops below the count after a shrine removal.
 
@@ -369,31 +369,31 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Write the zod schema for the `POST /api/runs` body per R5: at most `MAX_ACTIONS` actions, each one of the R4 action shapes with integer fields, unknown keys refused.
   - Done when: Tests show a valid payload passes and six malformed variants each return 400 `VALIDATION`.
 
-- [ ] **P2-B2 · Verification service** — Owner: ____ — Needs: P2-A7
+- [x] **P2-B2 · Verification service** — Owner: Justin Morneau — Needs: P2-A7
   - Do: Write `src/services/verify.ts`: `verifyRun({ seed, actions, claimed })` runs `simulate` and returns verified with the server's result, or a reason of `ILLEGAL_ACTION` (with `atIndex`), `RUN_INCOMPLETE`, or `RESULT_MISMATCH`. No database access.
   - Done when: Unit tests cover each of the four outcomes.
 
-- [ ] **P2-B3 · Submit a run** — Owner: ____ — Needs: P2-B1, P2-B2, P1-B6, P1-B4
+- [x] **P2-B3 · Submit a run** — Owner: Justin Morneau — Needs: P2-B1, P2-B2, P1-B6, P1-B4
   - Do: Implement `POST /api/runs` per R5: require login, check the engine version, apply the R5 date rule, load the seed by date from the database (never from the client), insert the run unverified, verify it, then update the row with the server's result and `verified = true`, or with `reject_reason`.
   - Done when: Tests cover 201 for a valid run with server-computed values stored, 422 `RUN_REJECTED` with the row kept unverified, 409 for a wrong engine version, and 409 `DATE_CLOSED`.
 
-- [ ] **P2-B4 · One official attempt a day** — Owner: ____ — Needs: P2-B3
+- [x] **P2-B4 · One official attempt a day** — Owner: Justin Morneau — Needs: P2-B3
   - Do: On a verified official run set `official_slot` to `<userId>:<date>` (unique column). A second official submission returns 409 `OFFICIAL_ALREADY_SUBMITTED` and stores nothing. Rejected runs leave the slot empty. `GET /api/dungeons/today` now returns `officialRun`.
   - Done when: Tests cover the second attempt, a rejected run not using up the attempt, and two simultaneous official submissions giving exactly one 201.
 
-- [ ] **P2-B5 · Run history endpoint** — Owner: ____ — Needs: P2-B3
+- [x] **P2-B5 · Run history endpoint** — Owner: Justin Morneau — Needs: P2-B3
   - Do: Implement `GET /api/me/runs` per R5, newest first, with `limit` and `offset`.
   - Done when: Tests cover ordering, paging, `total`, and that another user's runs never appear.
 
-- [ ] **P2-B6 · Bot and fixture generator** — Owner: ____ — Needs: P2-A7
+- [x] **P2-B6 · Bot and fixture generator** — Owner: Justin Morneau — Needs: P2-A7
   - Do: Write `packages/shared/scripts/bot.ts` with `playRun(seed, policy)` for policies `random` and `greedy`, using its own `createRng(seed, 'bot')`. On the map both policies walk the shortest gate-free path to the nearest uncleared site (`greedy` prefers shrines when below half HP), so runs finish well inside `MAX_ACTIONS`. Add `npm run fixtures:generate -w packages/shared` (writes replay fixtures as `{ engineVersion, seed, actions, expected: { hash, result } }`) and `npm run bot:stats` (win rate and average nodes cleared over 200 seeds).
   - Done when: Generating twice gives byte-identical files, at least 20 fixtures are committed, and `bot:stats` prints both numbers for both policies.
 
-- [ ] **P2-B7 · Tamper tests** — Owner: ____ — Needs: P2-B3, P2-B6
+- [x] **P2-B7 · Tamper tests** — Owner: Justin Morneau — Needs: P2-B3, P2-B6
   - Do: From a valid bot run, test these changes through the API: alter one action, drop the last action, append an action, raise the claimed score, claim more nodes, submit against another date.
   - Done when: Each case returns the R5 error it should, and none leaves a row with `verified = true`.
 
-- [ ] **P2-B8 · Golden fixtures through the API** — Owner: ____ — Needs: P2-B3, P2-B6
+- [x] **P2-B8 · Golden fixtures through the API** — Owner: Justin Morneau — Needs: P2-B3, P2-B6
   - Do: Add an integration test that posts every golden fixture to `POST /api/runs`, with the dungeon row seeded from the fixture.
   - Done when: Every fixture is verified and the stored result equals the fixture's expected result, on SQLite and on Postgres.
 
@@ -403,7 +403,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Write `src/screens/MapScreen.tsx` drawing `state.dungeon.tiles` on a canvas: walls, floor, the three gate kinds, an icon per site type (cleared sites dimmed), and the player at `state.pos`. Port the tile drawing and sprites from `prototypes/dungeon-puzzle/src/client/render.ts` and `sprites.ts`. Beside the canvas list every site with its type and state as text, so the screen can be tested and read without the canvas. Build it against a hand-written dungeon fixture.
   - Done when: A component test finds every fixture site with its type in the list and the player's position.
 
-- [ ] **P2-C2 · Moving through the dungeon** — Owner: ____ — Needs: P2-C1, P2-A3
+- [x] **P2-C2 · Moving through the dungeon** — Owner: Justin Morneau — Needs: P2-C1, P2-A3
   - Do: Dispatch `move` from the arrow keys, WASD, and a click on a tile next to the player, only for directions `legalActions` allows. Hovering a tile shows what it is; a closed gate shows which tag opens it and how many cards of that tag the deck holds.
   - Done when: Tests show a legal direction dispatches, a blocked direction does not, and the gate hint shows the tag and the count.
 
@@ -411,7 +411,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Make `/play` render by `state.phase`: `map`, `combat`, `reward`, `shrine`, `ended`. No manual navigation between them.
   - Done when: A test feeds a state in each phase and finds the matching screen.
 
-- [ ] **P2-C4 · Reward screen** — Owner: ____ — Needs: P2-C3, P2-A4
+- [x] **P2-C4 · Reward screen** — Owner: Justin Morneau — Needs: P2-C3, P2-A4
   - Do: Show the three offered cards and a Skip button; dispatch `pickReward`.
   - Done when: Tests cover a pick and a skip.
 
@@ -419,11 +419,11 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Add a modal listing the current deck, grouped by card with counts, opened from the map, combat, and reward screens.
   - Done when: A test opens it on a fixture deck and finds each card and count.
 
-- [ ] **P2-C6 · Shrine screen** — Owner: ____ — Needs: P2-C3, P2-A5
+- [x] **P2-C6 · Shrine screen** — Owner: Justin Morneau — Needs: P2-C3, P2-A5
   - Do: Offer Heal (showing the amount) or Remove a card (choose from the deck); dispatch `shrine`. Disable Remove at the minimum deck size.
   - Done when: Tests cover both choices and the disabled case.
 
-- [ ] **P2-C7 · Save and resume** — Owner: ____ — Needs: P2-A7, P1-C1
+- [x] **P2-C7 · Save and resume** — Owner: Justin Morneau — Needs: P2-A7, P1-C1
   - Do: After every action save `{ date, mode, engineVersion, seed, actions }` to localStorage key `dd.run.v1`. On load rebuild the state with `simulate`. Discard the save when the engine version or date differs.
   - Done when: A test reloads mid-fight and gets the same `hashState`, and a stale-version save is discarded.
 
@@ -431,33 +431,33 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: At `/` load `GET /api/dungeons/today`. Show the date, a map preview, and buttons for Official run and Practice run. When `officialRun` exists show its result instead of the official button. Starting creates the run from the returned seed.
   - Done when: Tests on mocks cover the states before and after an official run.
 
-- [ ] **P2-C9 · Run summary and submit** — Owner: ____ — Needs: P2-C7, P1-D1
+- [x] **P2-C9 · Run summary and submit** — Owner: Justin Morneau — Needs: P2-C7, P1-D1
   - Do: When the run ends show outcome, sites cleared out of the dungeon's total, score, and turns, and send `POST /api/runs` exactly once. Show Verified, Rejected with the reason, or Already submitted. Clear the save on success; keep it on a network failure.
   - Done when: Tests on mocks cover the four response states and show a double click sends one request.
 
 ### P2 Stream D
 
-- [ ] **P2-D1 · End-to-end test setup** — Owner: ____ — Needs: P1-D5, P1-D3
+- [x] **P2-D1 · End-to-end test setup** — Owner: Justin Morneau — Needs: P1-D5, P1-D3
   - Do: Add Playwright in `e2e/` at the repo root, starting the built app on a temporary SQLite file, with Chromium, Firefox, and WebKit projects and a CI job. First test: register and land on the Today screen.
   - Done when: The test passes in all three browsers in CI.
 
-- [ ] **P2-D2 · Self-check page** — Owner: ____ — Needs: P2-A9
+- [x] **P2-D2 · Self-check page** — Owner: Justin Morneau — Needs: P2-A9
   - Do: Add `/selfcheck` to the client. It runs the generator's known-answer table and every golden fixture in the browser, lists pass or fail with hashes, and sets `window.__selfcheck` to the results.
   - Done when: Opening the page in a production build shows every fixture passing.
 
-- [ ] **P2-D3 · Cross-browser determinism test** — Owner: ____ — Needs: P2-D1, P2-D2
+- [x] **P2-D3 · Cross-browser determinism test** — Owner: Justin Morneau — Needs: P2-D1, P2-D2
   - Do: Add a Playwright test that opens `/selfcheck` in all three browsers and compares each hash with the expected hash in the fixture files that the Node tests use.
   - Done when: The CI job is green and fails when one expected hash in a fixture file is edited (shown in the pull request).
 
-- [ ] **P2-D4 · Leaderboard screen on mocks** — Owner: ____ — Needs: P1-D2
+- [x] **P2-D4 · Leaderboard screen on mocks** — Owner: Justin Morneau — Needs: P1-D2
   - Do: Write `/leaderboard`: rank, name, progress ("5 sites" or "Cleared"), score, turns, and time; my row highlighted; my row pinned when off the page; an empty state; paging.
   - Done when: Component tests cover a full page, the empty state, and the pinned row.
 
-- [ ] **P2-D5 · Profile screen on mocks** — Owner: ____ — Needs: P1-D2
+- [x] **P2-D5 · Profile screen on mocks** — Owner: Justin Morneau — Needs: P1-D2
   - Do: Write `/profile`: username, display name, join date, and a run history table (date, official or practice, result, score, verified).
   - Done when: Component tests cover a history with runs and an empty history.
 
-- [ ] **P2-D6 · End-to-end submit test** — Owner: ____ — Needs: P2-C9, P2-B6, P2-B3, P2-D1
+- [x] **P2-D6 · End-to-end submit test** — Owner: Justin Morneau — Needs: P2-C9, P2-B6, P2-B3, P2-D1
   - Do: In a Playwright test get today's seed from the API, play a full run in Node with `playRun(seed, 'greedy')`, write it to `dd.run.v1`, open `/play`, and submit from the summary screen.
   - Done when: The page shows Verified in all three browsers.
 
@@ -471,121 +471,121 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
 
 ### P3 Stream A
 
-- [ ] **P3-A1 · Power cards in the engine** — Owner: ____ — Needs: P1-A6
+- [x] **P3-A1 · Power cards in the engine** — Owner: Justin Morneau — Needs: P1-A6
   - Do: Implement effect kind `power` with the two R4 power kinds: `turnStart` (an effect at the start of each turn) and `damageBonus` (an additive bonus on cards with a tag). A played Power leaves the deck for the rest of the fight.
   - Done when: Tests cover each power kind, two copies stacking, and powers ending with the fight.
 
-- [ ] **P3-A2 · Content to twenty-eight cards** — Owner: ____ — Needs: P3-A1, P2-A8
+- [x] **P3-A2 · Content to twenty-eight cards** — Owner: Justin Morneau — Needs: P3-A1, P2-A8
   - Do: Grow `cards.ts` to 28 cards per the R3 content table, with one Power per tag and at least two Shatter cards.
   - Done when: The content test asserts the R3 counts by tag, type, and rarity.
 
-- [ ] **P3-A3 · Elites with traits** — Owner: ____ — Needs: P2-A8
+- [x] **P3-A3 · Elites with traits** — Owner: Justin Morneau — Needs: P2-A8
   - Do: Add engine support for the three R4 traits (`immune`, `startShield`, `enrage`) and write 3 elite enemies, each using one.
   - Done when: Tests cover each trait, and dungeon generation places only elite-tier enemies on elite nodes.
 
-- [ ] **P3-A4 · Boss** — Owner: ____ — Needs: P2-A8
+- [x] **P3-A4 · Boss** — Owner: Justin Morneau — Needs: P2-A8
   - Do: Write 1 boss with a `phase2` intent cycle that starts the first time its HP is at or below the listed percent.
   - Done when: Tests show the phase changes exactly once and that defeating the boss ends the run as won with `nodesCleared` at its maximum.
 
-- [ ] **P3-A5 · Caps audit** — Owner: ____ — Needs: P3-A2
+- [x] **P3-A5 · Caps audit** — Owner: Justin Morneau — Needs: P3-A2
   - Do: Enforce `STATUS_CAP`, `SHIELD_CAP`, `MAX_HAND`, and `ENERGY_CAP` everywhere they apply.
   - Done when: A test with a deliberately degenerate deck never exceeds a cap and every fight ends by `FIGHT_TURN_CAP`.
 
-- [ ] **P3-A6 · Balance pass** — Owner: ____ — Needs: P3-A2, P3-A3, P3-A4, P2-B6
+- [x] **P3-A6 · Balance pass** — Owner: Justin Morneau — Needs: P3-A2, P3-A3, P3-A4, P2-B6
   - Do: Change only numbers in `balance.ts` and the content files until `bot:stats` shows the greedy bot winning 15 to 50 percent of 200 seeds and the random bot under 5 percent.
   - Done when: The pull request shows `bot:stats` output before and after, inside both targets.
 
-- [ ] **P3-A7 · Engine freeze 1.0.0** — Owner: ____ — Needs: P3-A5, P3-A6
+- [x] **P3-A7 · Engine freeze 1.0.0** — Owner: Justin Morneau — Needs: P3-A5, P3-A6
   - Do: Set `ENGINE_VERSION = '1.0.0'`. Regenerate at least 30 fixtures including 5 wins and 5 deaths before the fourth site is cleared. Write `docs/engine-rules.md` describing the final rules and the order of operations.
   - Done when: Golden, API, and cross-browser fixture tests are green on `main` by Mon Nov 30.
 
 ### P3 Stream B
 
-- [ ] **P3-B1 · Leaderboard endpoint** — Owner: ____ — Needs: P2-B4
+- [x] **P3-B1 · Leaderboard endpoint** — Owner: Justin Morneau — Needs: P2-B4
   - Do: Implement `GET /api/leaderboard` per R5: official and verified runs for the date (default today), in the R5 order, with `limit` up to 100, `offset`, `total`, and `me`. `POST /api/runs` now returns `rank` for official runs.
   - Done when: Tests cover the default date, paging, `me` for logged-in and logged-out callers, and an invalid date (400).
 
-- [ ] **P3-B2 · Ranking order tests** — Owner: ____ — Needs: P3-B1
+- [x] **P3-B2 · Ranking order tests** — Owner: Justin Morneau — Needs: P3-B1
   - Do: Insert runs that differ at exactly one level each: nodes cleared, score, turns, submission time.
   - Done when: Tests prove each of the four levels decides the order, ranks run from 1 without gaps, and practice or unverified runs never appear, on SQLite and on Postgres.
 
-- [ ] **P3-B3 · Edit display name** — Owner: ____ — Needs: P1-B4
+- [x] **P3-B3 · Edit display name** — Owner: Justin Morneau — Needs: P1-B4
   - Do: Implement `PATCH /api/me` for `displayName` per R5.
   - Done when: Tests cover the change, the R5 limits, and the new name appearing on the leaderboard.
 
-- [ ] **P3-B4 · Change password** — Owner: ____ — Needs: P3-B3
+- [x] **P3-B4 · Change password** — Owner: Justin Morneau — Needs: P3-B3
   - Do: Extend `PATCH /api/me` for `currentPassword` and `newPassword`. Destroy the user's other sessions.
   - Done when: Tests cover a wrong current password (401), login with the new password, and the old password failing.
 
-- [ ] **P3-B5 · Delete a run** — Owner: ____ — Needs: P2-B5
+- [x] **P3-B5 · Delete a run** — Owner: Justin Morneau — Needs: P2-B5
   - Do: Implement `DELETE /api/runs/:id` per R5: owner only (404 for anyone else); a verified official run returns 409 `CANNOT_DELETE_OFFICIAL`.
   - Done when: Tests cover a deleted practice run, the 409, and the 404.
 
-- [ ] **P3-B6 · Delete an account** — Owner: ____ — Needs: P3-B4
+- [x] **P3-B6 · Delete an account** — Owner: Justin Morneau — Needs: P3-B4
   - Do: Implement `DELETE /api/me` per R5: check the password, then delete the user's runs, sessions, and user row in one transaction.
   - Done when: Tests show the user's leaderboard row is gone, login fails, and the username can be registered again, on SQLite and on Postgres.
 
-- [ ] **P3-B7 · Demo data script** — Owner: ____ — Needs: P3-B1, P2-B6
+- [x] **P3-B7 · Demo data script** — Owner: Justin Morneau — Needs: P3-B1, P2-B6
   - Do: Add `npm run seed:demo -w apps/server -- --users 15`, which creates users named `demo-…` and submits bot-played official runs for today through the same service code as the API. It refuses to run in production without `--force`.
   - Done when: After running it locally the leaderboard shows 15 verified entries in a valid order.
 
-- [ ] **P3-B8 · Rejected-run logging** — Owner: ____ — Needs: P2-B3
+- [x] **P3-B8 · Rejected-run logging** — Owner: Justin Morneau — Needs: P2-B3
   - Do: Log every rejected run with its run ID, user ID, reason, and `atIndex`, and keep its actions in the row, so a determinism bug can be replayed.
   - Done when: A test sees the log entry and can re-run `simulate` from the stored row.
 
 ### P3 Stream C
 
-- [ ] **P3-C1 · Official and practice modes** — Owner: ____ — Needs: P2-C8
+- [x] **P3-C1 · Official and practice modes** — Owner: Justin Morneau — Needs: P2-C8
   - Do: Show an Official or Practice badge for the whole run. Ask for confirmation before an official run starts. Remove the official option once today's official run is submitted.
   - Done when: Tests cover the confirmation, the badge, and the removed option.
 
-- [ ] **P3-C2 · Combo highlighting** — Owner: ____ — Needs: P1-C4
+- [x] **P3-C2 · Combo highlighting** — Owner: Justin Morneau — Needs: P1-C4
   - Do: Make hand cards glow when their `perTagPlayed` tag has been played this turn, and show their current damage including the bonus.
   - Done when: A test with a fixture where a Fire card was played finds the glow and the raised number on the synergy card.
 
-- [ ] **P3-C3 · Keyword tooltips** — Owner: ____ — Needs: P1-C2
+- [x] **P3-C3 · Keyword tooltips** — Owner: Justin Morneau — Needs: P1-C2
   - Do: Add `src/game/glossary.ts` with one-sentence explanations of Burn, Chill, Poison, Shatter, Exhaust, and Shield, matching R3, shown on status badges and on card text.
   - Done when: A test finds the explanation for each of the six terms.
 
-- [ ] **P3-C4 · Game error states** — Owner: ____ — Needs: P2-C9
+- [x] **P3-C4 · Game error states** — Owner: Justin Morneau — Needs: P2-C9
   - Do: Handle a failed dungeon load (retry button), a failed submit (retry, save kept), and 409 `ENGINE_VERSION_MISMATCH` (tell the player to reload; discard the save).
   - Done when: Tests on mocks cover the three cases.
 
-- [ ] **P3-C5 · Layout for the demo screen** — Owner: ____ — Needs: P2-C3
+- [x] **P3-C5 · Layout for the demo screen** — Owner: Justin Morneau — Needs: P2-C3
   - Do: Make the map and combat screens fit 1280×720 and 1920×1080 without scrolling, with a full hand of `MAX_HAND` cards.
   - Done when: Playwright screenshots at both sizes show no scrollbars, and they are attached to the pull request.
 
-- [ ] **P3-C6 · Intent clarity** — Owner: ____ — Needs: P1-C2
+- [x] **P3-C6 · Intent clarity** — Owner: Justin Morneau — Needs: P1-C2
   - Do: Show each enemy's intent as the total it will actually deal after strength and Chill, with hit count, and show the fight's turn number.
   - Done when: A test with a chilled, buffed fixture enemy finds the adjusted number.
 
-- [ ] **P3-C7 · Game screen test sweep** — Owner: ____ — Needs: P2-C4, P2-C6, P2-C9
+- [x] **P3-C7 · Game screen test sweep** — Owner: Justin Morneau — Needs: P2-C4, P2-C6, P2-C9
   - Do: Fill test gaps for the reward, shrine, summary, and map screens.
   - Done when: Each of the four screens has a test for its main action and for one refused or empty case.
 
 ### P3 Stream D
 
-- [ ] **P3-D1 · Leaderboard on the live API** — Owner: ____ — Needs: P2-D4, P3-B1
+- [x] **P3-D1 · Leaderboard on the live API** — Owner: Justin Morneau — Needs: P2-D4, P3-B1
   - Do: Switch `/leaderboard` from mocks to the API, refresh after a submit, and link to it from the summary screen.
   - Done when: After a local official submit the new row appears without a manual reload.
 
-- [ ] **P3-D2 · Profile on the live API** — Owner: ____ — Needs: P2-D5, P2-B5, P3-B5
+- [x] **P3-D2 · Profile on the live API** — Owner: Justin Morneau — Needs: P2-D5, P2-B5, P3-B5
   - Do: Load history from `GET /api/me/runs` and add a delete button with confirmation on runs that can be deleted.
   - Done when: Tests cover a deleted practice run leaving the list and no delete button on a verified official run.
 
-- [ ] **P3-D3 · Settings: display name and password** — Owner: ____ — Needs: P3-B3, P3-B4
+- [x] **P3-D3 · Settings: display name and password** — Owner: Justin Morneau — Needs: P3-B3, P3-B4
   - Do: Add forms on `/profile` for the display name and for changing the password, showing server errors.
   - Done when: Tests cover both successes and a wrong current password.
 
-- [ ] **P3-D4 · Delete account** — Owner: ____ — Needs: P3-B6
+- [x] **P3-D4 · Delete account** — Owner: Justin Morneau — Needs: P3-B6
   - Do: Add a delete-account action that asks for the password and a typed confirmation, then logs out and goes to `/register`.
   - Done when: A test covers the full flow and a wrong password.
 
-- [ ] **P3-D5 · End-to-end leaderboard test** — Owner: ____ — Needs: P3-D1, P2-D6
+- [x] **P3-D5 · End-to-end leaderboard test** — Owner: Justin Morneau — Needs: P3-D1, P2-D6
   - Do: Two users each submit a bot-played official run; check the leaderboard order against the R5 rule; check the second official attempt is blocked in the UI.
   - Done when: The test passes in all three browsers in CI.
 
-- [ ] **P3-D6 · End-to-end data operations test** — Owner: ____ — Needs: P3-D2, P3-D3, P3-D4
+- [x] **P3-D6 · End-to-end data operations test** — Owner: Justin Morneau — Needs: P3-D2, P3-D3, P3-D4
   - Do: In one test edit a display name and see it on the leaderboard, delete a practice run, then delete the account and fail to log in.
   - Done when: The test passes in CI.
 

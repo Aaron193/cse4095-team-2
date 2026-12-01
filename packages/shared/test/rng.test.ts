@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { createRng, nextInt, nextU32, pick, shuffle } from '@daily-delve/shared';
 import type { RngState } from '@daily-delve/shared';
@@ -8,36 +11,28 @@ function take(rng: RngState, count: number): number[] {
   return out;
 }
 
-// Known-answer table. These values are part of the engine's contract: the browser and the
-// server must both produce them. If this table has to change, ENGINE_VERSION changes too.
-const KNOWN: { seed: string; stream: string; state: RngState; u32: number[] }[] = [
-  {
-    seed: 'selfcheck',
-    stream: 'health',
-    state: { a: 2581809148, b: 2819420493, c: 562814905, d: 1533758099 },
-    u32: [
-      2640020444, 833560394, 3252999059, 1434178197, 390000499, 419666460, 3851568208, 3413255368,
-    ],
-  },
-  {
-    seed: '2026-11-10',
-    stream: 'map',
-    state: { a: 3297620059, b: 1312639546, c: 3809544059, d: 751059840 },
-    u32: [
-      1066352149, 1987566451, 3490805073, 973798703, 1745274521, 906309919, 90973107, 2570625218,
-    ],
-  },
-  {
-    seed: 'a3f9c2d4e5b60718',
-    stream: 'shuffle:f1n0',
-    state: { a: 540317818, b: 41803862, c: 3270948484, d: 1058435519 },
-    u32: [
-      1640557199, 473938698, 3745727199, 2486555604, 3263437381, 4231012692, 1794807752, 2562920788,
-    ],
-  },
-];
+// Known-answer table, in fixtures/rng-known-answers.json so the browser self-check (task
+// P2-D2) runs the very same table. These values are part of the engine's contract: the browser
+// and the server must both produce them. If this table has to change, ENGINE_VERSION changes too.
+const KNOWN = JSON.parse(
+  readFileSync(
+    path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      '../fixtures/rng-known-answers.json',
+    ),
+    'utf8',
+  ),
+) as { seed: string; stream: string; state: RngState; u32: number[] }[];
 
 describe('rng known answers', () => {
+  it('has the committed rows', () => {
+    expect(KNOWN.map((row) => `${row.seed}/${row.stream}`)).toEqual([
+      'selfcheck/health',
+      '2026-11-10/map',
+      'a3f9c2d4e5b60718/shuffle:f1n0',
+    ]);
+  });
+
   it.each(KNOWN)('createRng($seed, $stream) matches the committed table', (row) => {
     const rng = createRng(row.seed, row.stream);
     expect(rng).toEqual(row.state);

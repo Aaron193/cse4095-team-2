@@ -104,10 +104,4 @@ describe('legalActions outside combat', () => {
     expect(result.state.phase).toBe('ended');
     expect(legal(result.state)).toEqual([]);
   });
-
-  it('is not written yet for the map, reward, and shrine phases (tasks P2-A3 to P2-A5)', () => {
-    for (const phase of ['map', 'reward', 'shrine'] as const) {
-      expect(() => legal({ ...fight(), phase, combat: null })).toThrow('not implemented');
-    }
-  });
 });

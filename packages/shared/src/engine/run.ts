@@ -2,16 +2,20 @@
 // (TODO.md, Reference R4).
 import { activeCombat, combatActions, endTurn, playCard, startCombat } from './combat.ts';
 import { TEST_FIGHT_ENEMIES } from './content/enemies.ts';
+import { MAX_ACTIONS } from './content/balance.ts';
 import { DEFS } from './defs.ts';
+import { generateDungeon } from './dungeon.ts';
+import { mapActions, move } from './explore.ts';
+import { summarize } from './score.ts';
+import { pickReward, rewardActions, shrineActions, useShrine } from './sites.ts';
 import type { Defs } from './defs.ts';
-import { notImplemented } from './notImplemented.ts';
 import { createRng, pick } from './rng.ts';
 import { cloneRun, newRun } from './state.ts';
-import type { Action, ApplyResult, EngineError, RunResult, RunState, SimResult } from './types.ts';
+import type { Action, ApplyResult, EngineError, RunState, SimResult } from './types.ts';
 
 /** Starts a run of the dungeon generated from `seed`. */
-export function createRun(_seed: string): RunState {
-  return notImplemented('createRun', 'P2-A3');
+export function createRun(seed: string): RunState {
+  return newRun(seed, generateDungeon(seed));
 }
 
 /** The test fight's only site. */
@@ -52,11 +56,11 @@ export function legalActionsWith(state: RunState, defs: Defs): Action[] {
     case 'combat':
       return combatActions(activeCombat(state), defs);
     case 'map':
-      return notImplemented('legalActions in the map phase', 'P2-A3');
+      return mapActions(state, defs);
     case 'reward':
-      return notImplemented('legalActions in the reward phase', 'P2-A4');
+      return rewardActions(state);
     case 'shrine':
-      return notImplemented('legalActions in the shrine phase', 'P2-A5');
+      return shrineActions(state);
   }
 }
 
@@ -90,13 +94,13 @@ function dispatch(state: RunState, action: Action, defs: Defs): EngineError | nu
       return endTurn(state, defs);
     case 'move':
       if (state.phase !== 'map') return wrongPhase(action.type, state);
-      return notImplemented('move', 'P2-A3');
+      return move(state, action.dir, defs);
     case 'pickReward':
       if (state.phase !== 'reward') return wrongPhase(action.type, state);
-      return notImplemented('pickReward', 'P2-A4');
+      return pickReward(state, action.choice);
     case 'shrine':
       if (state.phase !== 'shrine') return wrongPhase(action.type, state);
-      return notImplemented('shrine', 'P2-A5');
+      return useShrine(state, action);
     default:
       return refuse(`Unknown action type "${String((action as { type?: unknown }).type)}"`);
   }
@@ -110,12 +114,22 @@ function wrongPhase(type: Action['type'], state: RunState): EngineError {
   return refuse(`"${type}" is not allowed in the ${state.phase} phase`);
 }
 
-/** Replays a whole run from its seed and action list. */
-export function simulate(_seed: string, _actions: Action[]): SimResult {
-  return notImplemented('simulate', 'P2-A7');
-}
-
-/** The result and score of an ended run. */
-export function summarize(_state: RunState): RunResult {
-  return notImplemented('summarize', 'P2-A6');
+/**
+ * Replays a whole run from its seed and action list (task P2-A7): creates the run and applies
+ * each action in order. Stops at the first refused action, or at index MAX_ACTIONS when there
+ * are more actions than that, with `ok: false` and the index. Otherwise returns the final state
+ * and, if the run has ended, its result.
+ */
+export function simulate(seed: string, actions: Action[]): SimResult {
+  let state = createRun(seed);
+  for (let index = 0; index < actions.length; index++) {
+    if (index >= MAX_ACTIONS) {
+      const message = `A run has at most ${MAX_ACTIONS} actions`;
+      return { ok: false, error: { code: 'TOO_MANY_ACTIONS', message }, atIndex: index };
+    }
+    const result = applyAction(state, actions[index] as Action);
+    if (!result.ok) return { ok: false, error: result.error, atIndex: index };
+    state = result.state;
+  }
+  return { ok: true, state, result: state.phase === 'ended' ? summarize(state) : null };
 }

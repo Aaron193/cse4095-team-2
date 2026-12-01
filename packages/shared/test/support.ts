@@ -207,6 +207,38 @@ export const TEST_CARDS: Record<string, CardDef> = {
     cost: 0,
     effects: [{ kind: 'shield', amount: 1 }],
   }),
+  // Powers (task P3-A1).
+  fireMastery: card({
+    id: 'fireMastery',
+    name: 'Fire Mastery',
+    type: 'Power',
+    tags: ['Fire'],
+    cost: 1,
+    effects: [{ kind: 'power', power: { kind: 'damageBonus', tag: 'Fire', amount: 2 } }],
+  }),
+  iceArmor: card({
+    id: 'iceArmor',
+    name: 'Ice Armor',
+    type: 'Power',
+    tags: ['Frost'],
+    cost: 1,
+    effects: [
+      { kind: 'power', power: { kind: 'turnStart', effect: { kind: 'shield', amount: 4 } } },
+    ],
+  }),
+  thornField: card({
+    id: 'thornField',
+    name: 'Thorn Field',
+    type: 'Power',
+    tags: ['Poison'],
+    cost: 0,
+    effects: [
+      {
+        kind: 'power',
+        power: { kind: 'turnStart', effect: { kind: 'damage', amount: 3, target: 'allEnemies' } },
+      },
+    ],
+  }),
 };
 
 export const TEST_ENEMIES: Record<string, EnemyDef> = {
@@ -255,6 +287,49 @@ export const TEST_ENEMIES: Record<string, EnemyDef> = {
     tier: 'normal',
     maxHp: 4,
     intents: [{ kind: 'attack', damage: 1, hits: 1 }],
+  },
+  // Elites with one trait each (task P3-A3).
+  golem: {
+    id: 'golem',
+    name: 'Golem',
+    tier: 'elite',
+    maxHp: 80,
+    intents: [{ kind: 'block', amount: 0 }],
+    traits: [{ kind: 'immune', status: 'Poison' }],
+  },
+  turtle: {
+    id: 'turtle',
+    name: 'Turtle',
+    tier: 'elite',
+    maxHp: 40,
+    intents: [{ kind: 'attack', damage: 1, hits: 1 }],
+    traits: [{ kind: 'startShield', amount: 12 }],
+  },
+  berserker: {
+    id: 'berserker',
+    name: 'Berserker',
+    tier: 'elite',
+    maxHp: 200,
+    intents: [{ kind: 'attack', damage: 2, hits: 1 }],
+    traits: [{ kind: 'enrage', everyTurns: 2, strength: 3 }],
+  },
+  // A boss that blocks until it is at half HP, then attacks and buffs (task P3-A4).
+  tyrant: {
+    id: 'tyrant',
+    name: 'Tyrant',
+    tier: 'boss',
+    maxHp: 40,
+    intents: [
+      { kind: 'block', amount: 0 },
+      { kind: 'block', amount: 1 },
+    ],
+    phase2: {
+      atOrBelowHpPercent: 50,
+      intents: [
+        { kind: 'attack', damage: 9, hits: 1 },
+        { kind: 'buff', strength: 1 },
+      ],
+    },
   },
 };
 

@@ -1,6 +1,7 @@
 // Status badges: Burn, Chill, and Poison stacks, and an enemy's strength. A status at 0 is
-// not drawn.
+// not drawn. Each badge's tooltip explains its keyword (task P3-C3).
 import type { Statuses, StatusId } from '@daily-delve/shared';
+import { GLOSSARY } from '../game/glossary.ts';
 import { STATUS_ICONS, StrengthIcon } from './icons.tsx';
 import './StatusBadges.css';
 
@@ -21,7 +22,7 @@ export function StatusBadges({ statuses, strength = 0 }: StatusBadgesProps) {
         <li
           className="badge badge--strength"
           aria-label={`Strength ${strength}`}
-          title={`Strength ${strength}`}
+          title={`Strength ${strength}: each attack hit deals ${strength} more damage.`}
         >
           <StrengthIcon className="badge__icon" />
           <span className="badge__value">{strength}</span>
@@ -35,7 +36,8 @@ export function StatusBadges({ statuses, strength = 0 }: StatusBadgesProps) {
             key={status}
             className={`badge badge--${status.toLowerCase()}`}
             aria-label={label}
-            title={label}
+            aria-description={GLOSSARY[status]}
+            title={`${label}: ${GLOSSARY[status]}`}
           >
             <Icon className="badge__icon" />
             <span className="badge__value">{statuses[status]}</span>

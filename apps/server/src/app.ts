@@ -14,7 +14,9 @@ import { sessionMiddleware } from './middleware/session.ts';
 import { authRouter } from './routes/auth.ts';
 import { dungeonsRouter } from './routes/dungeons.ts';
 import { healthRouter } from './routes/health.ts';
+import { leaderboardRouter } from './routes/leaderboard.ts';
 import { meRouter } from './routes/me.ts';
+import { runsRouter } from './routes/runs.ts';
 
 export interface AppDeps {
   /** A migrated database: see src/db/knex.ts. */
@@ -40,7 +42,7 @@ export function createApp(deps: AppDeps): Express {
   if (ctx.config.production) app.set('trust proxy', 1);
   // Headers first, so every response carries them, errors included. The rate limit comes
   // before the body is parsed and the session is read, so a refused request costs neither.
-  app.use(securityHeaders());
+  app.use(securityHeaders(ctx.config.production));
   app.use('/api/auth', authRateLimit(ctx.config.authRateLimit));
   app.use(jsonBody());
   app.use('/api', sessionMiddleware(ctx));
@@ -49,6 +51,8 @@ export function createApp(deps: AppDeps): Express {
   app.use('/api', authRouter(ctx));
   app.use('/api', meRouter(ctx));
   app.use('/api', dungeonsRouter(ctx));
+  app.use('/api', runsRouter(ctx));
+  app.use('/api', leaderboardRouter(ctx));
 
   // Anything else under /api is unknown. Every other path belongs to the client.
   app.use('/api', notFoundHandler);

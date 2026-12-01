@@ -70,8 +70,10 @@
 }
 
 .map__canvas {
-  width: 100%;
-  max-height: calc(100dvh - var(--header-height, 4rem) - 10rem);
+  /* Task P3-C5: the map is as wide as its column allows, but never taller than the window
+     leaves under the header, the status bar, and the legend, so the screen never scrolls. */
+  --map-room: calc(100dvh - var(--header-height, 4rem) - 10rem);
+  width: min(100%, calc(var(--map-room) * var(--map-w, 33) / var(--map-h, 19)));
   object-fit: contain;
   border: 2px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
@@ -115,6 +117,9 @@
 
 .map__side {
   display: grid;
+  /* The site list takes the room left and scrolls inside the panel, never the page. */
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  max-height: calc(100dvh - var(--header-height, 4rem) - 9rem);
   gap: var(--space-3);
   padding: var(--space-4);
   border: 1px solid var(--color-border);
@@ -137,6 +142,8 @@
 
 .map__sites {
   display: grid;
+  align-content: start;
+  overflow-y: auto;
   gap: var(--space-1);
   margin: 0;
   padding: 0;
@@ -184,4 +191,54 @@
   .map__body {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Moving (task P2-C2): a compass of four buttons in the side panel (task P3-C5 moved it
+   there from under the map, so the map can use the window's height). */
+.map__moves {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  grid-template-areas:
+    '.    n    .'
+    'w    .    e'
+    '.    s    .'
+    'help help help';
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.map__move--N {
+  grid-area: n;
+}
+
+.map__move--W {
+  grid-area: w;
+}
+
+.map__move--E {
+  grid-area: e;
+}
+
+.map__move--S {
+  grid-area: s;
+}
+
+.map__help {
+  grid-area: help;
+  margin: var(--space-1) 0 0;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.map__hint {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.map__canvas {
+  cursor: pointer;
 }

@@ -6,12 +6,13 @@
  * The board is the window under the app header, so a whole fight is played without
  * scrolling: the figures take the height the HUD and the hand leave. (It is a min-height, so
  * a window too small for even the smallest figures scrolls instead of overlapping.)
- * 25.5rem is everything but the figures and the cards (HUD, intents, plates, the room a card
- * rises into, padding); a card is 1.4 times as tall as it is wide.
+ * 26.75rem is everything but the figures and the cards (HUD, intents, plates, the room a card
+ * rises into, padding); a card is 1.4 times as tall as it is wide. Task P3-C5: cards also
+ * shrink with the window's height, so a full hand fits 1280×720 and 1920×1080 unscrolled.
  */
 .combat {
-  --hand-card-width: clamp(8.5rem, 10.5vw, 14rem);
-  --figure-height: clamp(7rem, calc(100dvh - 25.5rem - 1.4 * var(--hand-card-width)), 26rem);
+  --hand-card-width: clamp(7.5rem, min(10.5vw, 18.5dvh), 14rem);
+  --figure-height: clamp(7rem, calc(100dvh - 26.75rem - 1.4 * var(--hand-card-width)), 26rem);
   /* Wide enough that a squat enemy (the Gel Slime) is drawn as tall as the box allows. */
   --enemy-width: max(11rem, calc(var(--figure-height) * 0.95));
 
@@ -20,7 +21,7 @@
   display: grid;
   grid-template-columns: minmax(11rem, 1fr) minmax(0, 2.4fr) minmax(11rem, 1fr);
   /* The empty third row is the room a pointed-at card rises into. */
-  grid-template-rows: auto minmax(0, 1fr) 2.5rem auto;
+  grid-template-rows: auto minmax(0, 1fr) 2rem auto;
   grid-template-areas:
     'hud    hud     hud'
     'player enemies enemies'

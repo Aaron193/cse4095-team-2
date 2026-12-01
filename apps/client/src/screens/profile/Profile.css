@@ -1,0 +1,67 @@
+/* The profile's settings (tasks P3-D2 to P3-D4). Colors come from tokens.css. */
+.profile__settings {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.profile__form {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 26rem;
+  justify-items: start;
+}
+
+.profile__form > .field {
+  width: 100%;
+}
+
+.profile__form h3,
+.profile__danger h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-gold);
+}
+
+.profile__form-error {
+  margin: 0;
+  color: var(--color-danger-bright);
+}
+
+.profile__form-done {
+  margin: 0;
+  color: var(--color-success);
+}
+
+.profile__form-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.profile__danger {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-4);
+  border: 1px solid var(--color-danger-line);
+  background: var(--color-danger-faint);
+  border-radius: var(--radius-md);
+}
+
+.profile__danger p {
+  margin: 0;
+  max-width: 40rem;
+}
+
+.profile__actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.profile__confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

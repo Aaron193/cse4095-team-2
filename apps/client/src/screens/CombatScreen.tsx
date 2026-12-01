@@ -155,6 +155,7 @@ export function CombatScreen({ game, place = 'The Sunken Halls', subtitle }: Com
           plays={play.plays}
           selected={selected}
           onCardClick={play.clickCard}
+          combat={combat}
         />
       </div>
     </div>

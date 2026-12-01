@@ -8,4 +8,8 @@ export const ROUTES = {
   testFight: '/play/test-fight',
   leaderboard: '/leaderboard',
   profile: '/profile',
+  /** The browser determinism self-check (task P2-D2). Not in the navigation. */
+  selfcheck: '/selfcheck',
+  /** The demo screens at their most crowded, for the layout test (task P3-C5). Not in the navigation. */
+  layoutCheck: '/layout-check',
 } as const;

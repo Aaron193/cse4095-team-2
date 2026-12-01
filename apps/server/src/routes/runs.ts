@@ -1,7 +1,16 @@
-// Runs (TODO.md, Reference R5). The POST /runs body schema (task P2-B1). The route itself
-// is task P2-B3.
+// Runs (TODO.md, Reference R5): the POST /runs body schema (task P2-B1) and the route that
+// submits and verifies a run (task P2-B3), one official run per user per day (task P2-B4), and
+// DELETE /runs/:id (task P3-B5).
+import { Router } from 'express';
 import { z } from 'zod';
 import type { SubmitRunRequest } from '@daily-delve/shared';
+import type { AppContext } from '../context.ts';
+import { ApiError } from '../errors.ts';
+import { asyncHandler } from '../middleware/asyncHandler.ts';
+import { requireAuth, sessionUserId } from '../middleware/session.ts';
+import { validateBody } from '../middleware/validate.ts';
+import { deleteOwnedRun, findRun } from '../services/runs.ts';
+import { submitRun } from '../services/submit.ts';
 
 /**
  * R3/R4 balance constant `MAX_ACTIONS`. `@daily-delve/shared` does not export the balance
@@ -81,3 +90,47 @@ export const submitRunBody = z.strictObject({
 }) satisfies z.ZodType<SubmitRunRequest>;
 
 export type SubmitRunBody = z.infer<typeof submitRunBody>;
+
+export function runsRouter(ctx: AppContext): Router {
+  const router = Router();
+
+  /** POST /runs: services/submit.ts does the work, as for the demo-data script. */
+  router.post(
+    '/runs',
+    requireAuth,
+    validateBody(submitRunBody),
+    asyncHandler(async (req, res) => {
+      const response = await submitRun(ctx, sessionUserId(req), req.body as SubmitRunBody);
+      res.status(201).json(response);
+    }),
+  );
+
+  /**
+   * DELETE /runs/:id (R5, Deleting a run): the caller's own run only; any other id is 404, so
+   * nobody learns which ids exist. A verified official run is the day's leaderboard entry and
+   * cannot be deleted (409 CANNOT_DELETE_OFFICIAL).
+   */
+  router.delete(
+    '/runs/:id',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      const id = String(req.params.id);
+      const userId = sessionUserId(req);
+      if (await deleteOwnedRun(ctx, id, userId)) {
+        res.status(204).end();
+        return;
+      }
+      const run = await findRun(ctx, id);
+      if (run?.userId === userId && run.official && run.verified) {
+        throw new ApiError(
+          409,
+          'CANNOT_DELETE_OFFICIAL',
+          'A verified official run is on the leaderboard and cannot be deleted',
+        );
+      }
+      throw new ApiError(404, 'NOT_FOUND', 'No such run');
+    }),
+  );
+
+  return router;
+}
