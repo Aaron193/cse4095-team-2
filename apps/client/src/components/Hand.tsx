@@ -1,8 +1,13 @@
 // The hand (task P1-C4), drawn as a fan of cards. A card with no legal play is disabled and
 // does nothing when clicked. Clicking a playable card either plays it (no target needed) or
 // selects it, and the combat screen then plays it on the enemy clicked next (useCardPlay).
+//
+// Task P3-C2: a card whose `perTagPlayed` tag has been played this turn glows, and every
+// damage card whose damage differs from its printed number shows what it would deal now.
 import type { CSSProperties } from 'react';
 import { CARDS } from '@daily-delve/shared';
+import type { CombatState } from '@daily-delve/shared';
+import { cardDamageNow, comboBonus } from '../game/combat-numbers.ts';
 import type { CardPlay } from '../game/useCardPlay.ts';
 import { Card } from './Card.tsx';
 import './Hand.css';
@@ -14,6 +19,8 @@ export interface HandProps {
   /** The card waiting for a target, or null. */
   selected: number | null;
   onCardClick: (handIndex: number) => void;
+  /** The fight, for combo glows and current damage. Without it the cards are drawn as printed. */
+  combat?: CombatState;
 }
 
 /**
@@ -29,7 +36,7 @@ function handKeys(hand: readonly string[]): string[] {
   });
 }
 
-export function Hand({ hand, plays, selected, onCardClick }: HandProps) {
+export function Hand({ hand, plays, selected, onCardClick, combat }: HandProps) {
   const keys = handKeys(hand);
   const middle = (hand.length - 1) / 2;
   return (
@@ -48,15 +55,30 @@ export function Hand({ hand, plays, selected, onCardClick }: HandProps) {
         if (!play) classes.push('hand__slot--unplayable');
         if (selected === handIndex) classes.push('hand__slot--selected');
         const needsTarget = play?.targets !== null && play !== undefined;
+        const combo = combat ? comboBonus(card, combat) > 0 : false;
+        if (combo) classes.push('hand__slot--combo');
+        const printed = card.effects.find((effect) => effect.kind === 'damage');
+        const now = combat ? cardDamageNow(card, combat) : null;
+        const changed = printed?.kind === 'damage' && now !== null && now !== printed.amount;
+        const damageNote = changed ? ` Deals ${now} damage now.` : '';
         return (
           <li key={keys[handIndex]} className={classes.join(' ')} style={style}>
             <div className="hand__card">
               <Card card={card} />
             </div>
+            {changed ? (
+              <span
+                className={now > (printed?.amount ?? 0) ? 'hand__now hand__now--up' : 'hand__now'}
+                data-testid="card-damage-now"
+                aria-hidden="true"
+              >
+                {now}
+              </span>
+            ) : null}
             <button
               type="button"
               className="hand__hit"
-              aria-label={`${card.name}: ${card.text} Cost ${card.cost}.`}
+              aria-label={`${card.name}: ${card.text} Cost ${card.cost}.${damageNote}${combo ? ' Combo!' : ''}`}
               aria-pressed={needsTarget ? selected === handIndex : undefined}
               disabled={!play}
               onClick={() => onCardClick(handIndex)}

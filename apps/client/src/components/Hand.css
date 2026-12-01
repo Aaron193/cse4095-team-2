@@ -1,8 +1,11 @@
 /* The hand: a fan of cards along the bottom of the combat screen. */
 .hand {
   --card-width: var(--hand-card-width, clamp(8.5rem, 10.5vw, 12rem));
-  --fan-turn: 3.2deg;
-  --fan-drop: 0.35rem;
+  /* Task P3-C5: the fan bends less as the hand grows, so a full hand of MAX_HAND cards
+     stays on screen. Five cards or fewer keep the original 3.2deg and 0.35rem. */
+  --fan-span: max(var(--count, 5), 5);
+  --fan-turn: calc(3.2deg * 5 / var(--fan-span));
+  --fan-drop: calc(0.35rem * 25 / (var(--fan-span) * var(--fan-span)));
   /* How much farther a selected card keeps each neighbour away. */
   --selected-gap: calc(var(--card-width) * 0.13);
   /* Extra width the fan needs: room for a selected card's gaps (set below). */
@@ -122,4 +125,46 @@
   .hand__slot--selected .hand__card {
     animation: none;
   }
+}
+
+/* Task P3-C2: a card whose tag bonus is live glows in gold and pulses gently. */
+.hand__slot--combo .hand__card {
+  filter: drop-shadow(0 0 0.7rem rgb(255 196 87 / 85%));
+  animation: hand-combo 1.6s ease-in-out infinite;
+}
+
+@keyframes hand-combo {
+  50% {
+    filter: drop-shadow(0 0 1.1rem rgb(255 214 120 / 100%));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand__slot--combo .hand__card {
+    animation: none;
+  }
+}
+
+/* The damage the card would deal now, over its cost gem's corner. */
+.hand__now {
+  position: absolute;
+  top: calc(var(--card-width) * 0.26);
+  left: calc(var(--card-width) * -0.04);
+  z-index: 2;
+  min-width: 1.9em;
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-align: center;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.hand__now--up {
+  border-color: var(--color-gold-line);
+  color: var(--color-gold-bright);
 }

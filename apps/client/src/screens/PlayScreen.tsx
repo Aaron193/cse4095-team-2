@@ -5,10 +5,11 @@
 // (`dd.run.v1`), and opening /play again (a reload, or coming back later the same day) rebuilds
 // the run from that save with `simulate`. A save from another engine version or date is
 // discarded.
-import { Component, useEffect, useState } from 'react';
+import { Component, Fragment, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ENGINE_VERSION } from '@daily-delve/shared';
 import { useLocation } from 'react-router';
+import { Button } from '../components/ui/Button.tsx';
 import { ButtonLink } from '../components/ui/ButtonLink.tsx';
 import { resumeSave, utcDay, writeSave } from '../game/save.ts';
 import type { RunMode } from '../game/save.ts';
@@ -93,24 +94,36 @@ function Run({ run, engine, saving }: { run: PlayRun; engine: GameEngine; saving
 }
 
 /**
- * Shows a message instead of a blank page when the engine throws. Task P3-C4 owns the full
- * error states.
+ * Shows a message instead of a blank page when the dungeon cannot be built or the engine
+ * throws (task P3-C4), with a Retry that builds the run again.
  */
-class RunErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  override state = { failed: false };
+class RunErrorBoundary extends Component<
+  { children: ReactNode },
+  { failed: boolean; attempt: number }
+> {
+  override state = { failed: false, attempt: 0 };
 
   static getDerivedStateFromError() {
     return { failed: true };
   }
 
+  private retry = () => this.setState((s) => ({ failed: false, attempt: s.attempt + 1 }));
+
   override render() {
-    if (!this.state.failed) return this.props.children;
+    if (!this.state.failed) {
+      return <Fragment key={this.state.attempt}>{this.props.children}</Fragment>;
+    }
     return (
       <section className="placeholder">
         <h1>The dungeon is not ready</h1>
         <p role="alert">This run could not be started.</p>
-        <ButtonLink to={ROUTES.testFight} variant="secondary">
-          Play the test fight
+        <p>
+          <Button variant="primary" onClick={this.retry}>
+            Retry
+          </Button>
+        </p>
+        <ButtonLink to={ROUTES.home} variant="secondary">
+          Back to Today
         </ButtonLink>
       </section>
     );

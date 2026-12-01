@@ -1,7 +1,11 @@
 // One enemy in a fight (task P1-C2): its figure, the intent it is showing, its name, HP bar,
 // Shield, and status badges. While a card that needs a target is selected, an enemy that can
 // take it is clickable.
+//
+// Task P3-C6: an attack intent shows what it will really deal, after the enemy's strength
+// and Chill, with the hit count: "Attack 12 (4 x3)".
 import type { EnemyState, Intent } from '@daily-delve/shared';
+import { adjustedIntentLabel } from '../game/combat-numbers.ts';
 import { enemyName, intentLabel, shownIntent } from '../game/intents.ts';
 import { ENEMY_PORTRAITS } from './art/portraits.ts';
 import { HealthBar } from './HealthBar.tsx';
@@ -34,12 +38,18 @@ function IntentIcon({ intent }: { intent: Intent }) {
   }
 }
 
-function IntentBadge({ intent }: { intent: Intent }) {
+function IntentBadge({ intent, enemy }: { intent: Intent; enemy: EnemyState }) {
   const variant = intent.kind === 'debuff' ? intent.status.toLowerCase() : intent.kind;
+  const label = adjustedIntentLabel(intent, enemy);
+  const printed = intentLabel(intent);
+  const title =
+    label === printed
+      ? 'What this enemy does next'
+      : `What this enemy does next: ${printed}, after its strength and Chill`;
   return (
-    <div className={`intent intent--${variant}`} title="What this enemy does next">
+    <div className={`intent intent--${variant}`} title={title}>
       <IntentIcon intent={intent} />
-      <span className="intent__label">{intentLabel(intent)}</span>
+      <span className="intent__label">{label}</span>
     </div>
   );
 }
@@ -57,7 +67,9 @@ export function Enemy({ enemy, index, targetable = false, onTarget }: EnemyProps
 
   return (
     <section className={classes.join(' ')} aria-label={name}>
-      <div className="enemy__intent-slot">{intent ? <IntentBadge intent={intent} /> : null}</div>
+      <div className="enemy__intent-slot">
+        {intent ? <IntentBadge intent={intent} enemy={enemy} /> : null}
+      </div>
       <div className="enemy__figure">
         <div className="enemy__ground" aria-hidden="true" />
         <div key={hits} className={hits > 0 ? 'enemy__body enemy__body--hit' : 'enemy__body'}>

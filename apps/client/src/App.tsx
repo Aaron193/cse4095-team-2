@@ -4,6 +4,7 @@ import { RequireAuth } from './auth/RequireAuth.tsx';
 import { AppHeader } from './components/AppHeader.tsx';
 import { ROUTES } from './routes.ts';
 import { HomeScreen } from './screens/HomeScreen.tsx';
+import { LayoutCheckScreen } from './screens/LayoutCheckScreen.tsx';
 import { LeaderboardScreen } from './screens/LeaderboardScreen.tsx';
 import { LoginScreen } from './screens/LoginScreen.tsx';
 import { NotFoundScreen } from './screens/NotFoundScreen.tsx';
@@ -26,6 +27,7 @@ export function App() {
             <Route path={ROUTES.register} element={<RegisterScreen />} />
             <Route path={ROUTES.leaderboard} element={<LeaderboardScreen />} />
             <Route path={ROUTES.selfcheck} element={<SelfCheckScreen />} />
+            <Route path={ROUTES.layoutCheck} element={<LayoutCheckScreen />} />
 
             {/* Logged-in players only. A logged-out visitor goes to /login and comes back. */}
             <Route element={<RequireAuth />}>

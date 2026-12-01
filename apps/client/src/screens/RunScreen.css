@@ -1,0 +1,37 @@
+/* Task P3-C1: the Official or Practice badge, on every screen of the run. On a wide window it
+   sits in the empty middle of the app header, so it never covers the game; on a narrow one,
+   where the header's links fill that space, it sits just under the header. */
+.run-mode {
+  position: fixed;
+  top: calc((var(--header-height) - 1.7rem) / 2);
+  left: 50%;
+  z-index: 20;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.run-mode--official {
+  border-color: var(--color-gold-line);
+  color: var(--color-gold-bright);
+}
+
+@media (width < 60rem) {
+  .run-mode {
+    top: calc(var(--header-height) + var(--space-2));
+    right: var(--space-4);
+    left: auto;
+    transform: none;
+  }
+}

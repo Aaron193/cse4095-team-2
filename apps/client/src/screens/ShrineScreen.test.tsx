@@ -73,6 +73,13 @@ describe('ShrineScreen', () => {
     expect(screen.getByRole('button', { name: 'Heal' })).toBeEnabled();
   });
 
+  // Task P3-C7: a read-only shrine offers nothing.
+  it('read-only (no onChoose): Heal and Remove are disabled', () => {
+    render(<ShrineScreen state={atShrine()} />);
+    expect(screen.getByRole('button', { name: 'Heal' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Remove a card' })).toBeDisabled();
+  });
+
   it('dispatches shrine through /play, and the engine heals and returns to the map', async () => {
     const engine: GameEngine = { start: () => atShrine(), applyAction };
     const user = userEvent.setup();

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { legalActions } from '@daily-delve/shared';
 import type { Action, RunState } from '@daily-delve/shared';
@@ -30,6 +30,7 @@ function Board({ state, dispatch }: { state: RunState; dispatch: (action: Action
         plays={play.plays}
         selected={play.selected}
         onCardClick={play.clickCard}
+        combat={combat}
       />
     </>
   );
@@ -94,5 +95,50 @@ describe('Hand', () => {
     expect(screen.queryByRole('button', { name: /^Target/ })).toBeNull();
     // Kip costs 0, so it can still be played.
     expect(card(/^Kip, the Matchstick Kid/)).toBeEnabled();
+  });
+});
+
+// Task P3-C2: combo highlighting. Brother Ash: "Deal 6 damage, +3 for each other Fire card
+// played this turn."
+describe('combo highlighting', () => {
+  const slotOf = (name: RegExp) => screen.getByRole('button', { name }).closest('li')!;
+
+  it('after a Fire card was played, the synergy card glows and shows its raised damage', () => {
+    setup((state) => {
+      state.combat!.tagsPlayedThisTurn.Fire = 1;
+      state.combat!.player.statuses.Chill = 0;
+    });
+    const ash = slotOf(/^Brother Ash/);
+    expect(ash).toHaveClass('hand__slot--combo');
+    expect(within(ash).getByTestId('card-damage-now')).toHaveTextContent('9');
+    expect(screen.getByRole('button', { name: /^Brother Ash/ })).toHaveAccessibleName(
+      /Deals 9 damage now\. Combo!$/,
+    );
+    // Cards without a Fire synergy do not glow.
+    expect(slotOf(/^Kip/)).not.toHaveClass('hand__slot--combo');
+    expect(slotOf(/^Nix/)).not.toHaveClass('hand__slot--combo');
+  });
+
+  it('two Fire cards played raise it twice', () => {
+    setup((state) => {
+      state.combat!.tagsPlayedThisTurn.Fire = 2;
+      state.combat!.player.statuses.Chill = 0;
+    });
+    expect(within(slotOf(/^Brother Ash/)).getByTestId('card-damage-now')).toHaveTextContent('12');
+  });
+
+  it('with no Fire card played, nothing glows and printed numbers stand', () => {
+    setup((state) => {
+      state.combat!.player.statuses.Chill = 0;
+    });
+    expect(document.querySelector('.hand__slot--combo')).toBeNull();
+    expect(screen.queryByTestId('card-damage-now')).toBeNull();
+  });
+
+  it("the player's Chill lowers the number shown, without a glow", () => {
+    setup(); // the fixture player has Chill 2
+    const kip = slotOf(/^Kip/);
+    expect(kip).not.toHaveClass('hand__slot--combo');
+    expect(within(kip).getByTestId('card-damage-now')).toHaveTextContent('1');
   });
 });

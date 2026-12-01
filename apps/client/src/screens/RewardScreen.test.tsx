@@ -44,6 +44,44 @@ describe('RewardScreen', () => {
     expect(onPick).toHaveBeenCalledExactlyOnceWith(null);
   });
 
+  // Task P3-C7: the empty and refused cases.
+  it('with no offers, says so and Skip still returns the run to the map', async () => {
+    const onPick = vi.fn();
+    const user = userEvent.setup();
+    const empty = fixtureMapRun((state) => {
+      state.phase = 'reward';
+      state.rewardOffers = [];
+    });
+    render(<RewardScreen state={empty} onPick={onPick} />);
+    expect(screen.getByRole('status')).toHaveTextContent('No cards are on offer here.');
+    expect(screen.queryByRole('button', { name: /^Take/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Skip' }));
+    expect(onPick).toHaveBeenCalledExactlyOnceWith(null);
+  });
+
+  it('read-only (no onPick): every button is disabled', () => {
+    render(<RewardScreen state={rewardState()} />);
+    for (const button of screen.getAllByRole('button', { name: /^(Take|Skip)/ })) {
+      expect(button).toBeDisabled();
+    }
+  });
+
+  it('an offer index the engine refuses leaves the run on the reward screen', async () => {
+    const engine: GameEngine = {
+      start: rewardState,
+      applyAction: () => ({ ok: false, error: { code: 'ILLEGAL_ACTION', message: 'no' } }),
+    };
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <PlayScreen seed="p3-c7" engine={engine} />
+      </MemoryRouter>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Take Vex, the Twin Fang' }));
+    expect(screen.getByRole('heading', { name: 'Choose a card' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Deck (10)' })).toBeInTheDocument();
+  });
+
   it('dispatches pickReward through /play, and the engine adds the card', async () => {
     let seen: unknown = null;
     const engine: GameEngine = {

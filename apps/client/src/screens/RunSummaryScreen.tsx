@@ -3,6 +3,10 @@
 // run sent to `POST /api/runs` exactly once. It shows Verified, Rejected with the reason,
 // Already submitted, or Could not submit with a Retry. The save (`dd.run.v1`) is cleared once the
 // server has answered, and kept on a network failure so the run can still be sent.
+//
+// Task P3-C4: a 409 ENGINE_VERSION_MISMATCH means this page runs an old engine. The save is
+// discarded (no version of this page can replay it for the server) and the player is told to
+// reload, with a button that does it.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ENGINE_VERSION, summarize } from '@daily-delve/shared';
 import type {
@@ -15,7 +19,7 @@ import type {
 import { ApiClientError, submitRun } from '../api/client.ts';
 import { Button } from '../components/ui/Button.tsx';
 import { ButtonLink } from '../components/ui/ButtonLink.tsx';
-import { clearSubmittedSave } from '../game/save.ts';
+import { clearSave, clearSubmittedSave } from '../game/save.ts';
 import type { RunMode, RunSave } from '../game/save.ts';
 import { ROUTES } from '../routes.ts';
 import './RunPanels.css';
@@ -45,6 +49,8 @@ export interface RunSummaryScreenProps {
   run?: RunSubmission | null;
   /** Sends the run. The real API client unless a test passes another. */
   submit?: Submit;
+  /** Reloads the page. `window.location.reload` unless a test passes another. */
+  reload?: () => void;
 }
 
 /** What the server's answer means for the screen. */
@@ -71,6 +77,7 @@ export function RunSummaryScreen({
   actions = [],
   run = null,
   submit = submitRun,
+  reload = () => window.location.reload(),
 }: RunSummaryScreenProps) {
   const result = summarize(state);
   const total = state.dungeon.nodes.length;
@@ -111,7 +118,8 @@ export function RunSummaryScreen({
       (error: unknown) => {
         inFlight.current = false;
         const next = outcomeOf(error);
-        if (next.status !== 'failed') clearSubmittedSave(submitted);
+        if (next.status === 'updated') clearSave();
+        else if (next.status !== 'failed') clearSubmittedSave(submitted);
         setSend(next);
       },
     );
@@ -148,7 +156,7 @@ export function RunSummaryScreen({
         <dd>{result.turns}</dd>
       </dl>
 
-      {send ? <SubmitStatus send={send} onRetry={sendRun} /> : null}
+      {send ? <SubmitStatus send={send} onRetry={sendRun} onReload={reload} /> : null}
 
       <div className="run-panel__tools">
         <ButtonLink to={ROUTES.leaderboard} variant="secondary">
@@ -162,7 +170,13 @@ export function RunSummaryScreen({
   );
 }
 
-function SubmitStatus({ send, onRetry }: { send: SendState; onRetry: () => void }) {
+interface SubmitStatusProps {
+  send: SendState;
+  onRetry: () => void;
+  onReload: () => void;
+}
+
+function SubmitStatus({ send, onRetry, onReload }: SubmitStatusProps) {
   switch (send.status) {
     case 'sending':
       return (
@@ -204,7 +218,13 @@ function SubmitStatus({ send, onRetry }: { send: SendState; onRetry: () => void 
     case 'updated':
       return (
         <div className="summary__status" role="alert">
-          <p>The game was updated. Reload the page.</p>
+          <p>
+            <strong>The game was updated.</strong> This run was played on an older version and
+            cannot be submitted. Reload the page to play the new version.
+          </p>
+          <Button variant="primary" onClick={onReload}>
+            Reload
+          </Button>
         </div>
       );
     case 'failed':

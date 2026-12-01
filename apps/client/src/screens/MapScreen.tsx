@@ -4,7 +4,7 @@
 // a tile next to the player, or the direction buttons dispatch `move`, but only for directions
 // `legalActions` allows. Hovering a tile says what it is.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { MouseEvent, ReactNode } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import type { MapNode, RunState } from '@daily-delve/shared';
 import { DeckButton } from '../components/DeckViewer.tsx';
 import { Button } from '../components/ui/Button.tsx';
@@ -63,7 +63,13 @@ export function DungeonCanvas({ state, onTileClick, onTileHover }: DungeonCanvas
       className="map__canvas"
       width={width * TILE}
       height={height * TILE}
-      style={{ aspectRatio: `${width} / ${height}` }}
+      style={
+        {
+          aspectRatio: `${width} / ${height}`,
+          '--map-w': width,
+          '--map-h': height,
+        } as CSSProperties
+      }
       aria-hidden="true"
       onClick={
         onTileClick
@@ -170,6 +176,16 @@ export function MapScreen({ state, place = 'The Sunken Halls', tools, onMove }: 
               <i className="map__swatch map__swatch--bars" /> Bars (Poison)
             </span>
           </figcaption>
+        </figure>
+
+        <aside className="map__side">
+          <p className="map__position" role="status">
+            You stand at <strong>{tileName(state.pos)}</strong>
+            {here ? ` on the ${SITE_LABELS[here.type].toLowerCase()} site ${here.id}` : ''}.
+          </p>
+          <p className="map__hint" aria-live="polite" data-testid="tile-hint">
+            {hint}
+          </p>
           {onMove ? (
             <div className="map__moves" role="group" aria-label="Move">
               {(['N', 'W', 'E', 'S'] as const).map((dir) => (
@@ -187,16 +203,6 @@ export function MapScreen({ state, place = 'The Sunken Halls', tools, onMove }: 
               <p className="map__help">Move with the arrow keys, WASD, or a click on a tile.</p>
             </div>
           ) : null}
-        </figure>
-
-        <aside className="map__side">
-          <p className="map__position" role="status">
-            You stand at <strong>{tileName(state.pos)}</strong>
-            {here ? ` on the ${SITE_LABELS[here.type].toLowerCase()} site ${here.id}` : ''}.
-          </p>
-          <p className="map__hint" aria-live="polite" data-testid="tile-hint">
-            {hint}
-          </p>
           <h2 className="map__sites-title" id="map-sites">
             Sites
           </h2>
