@@ -565,27 +565,27 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
 
 ### P3 Stream D
 
-- [ ] **P3-D1 · Leaderboard on the live API** — Owner: ____ — Needs: P2-D4, P3-B1
+- [x] **P3-D1 · Leaderboard on the live API** — Owner: Justin Morneau — Needs: P2-D4, P3-B1
   - Do: Switch `/leaderboard` from mocks to the API, refresh after a submit, and link to it from the summary screen.
   - Done when: After a local official submit the new row appears without a manual reload.
 
-- [ ] **P3-D2 · Profile on the live API** — Owner: ____ — Needs: P2-D5, P2-B5, P3-B5
+- [x] **P3-D2 · Profile on the live API** — Owner: Justin Morneau — Needs: P2-D5, P2-B5, P3-B5
   - Do: Load history from `GET /api/me/runs` and add a delete button with confirmation on runs that can be deleted.
   - Done when: Tests cover a deleted practice run leaving the list and no delete button on a verified official run.
 
-- [ ] **P3-D3 · Settings: display name and password** — Owner: ____ — Needs: P3-B3, P3-B4
+- [x] **P3-D3 · Settings: display name and password** — Owner: Justin Morneau — Needs: P3-B3, P3-B4
   - Do: Add forms on `/profile` for the display name and for changing the password, showing server errors.
   - Done when: Tests cover both successes and a wrong current password.
 
-- [ ] **P3-D4 · Delete account** — Owner: ____ — Needs: P3-B6
+- [x] **P3-D4 · Delete account** — Owner: Justin Morneau — Needs: P3-B6
   - Do: Add a delete-account action that asks for the password and a typed confirmation, then logs out and goes to `/register`.
   - Done when: A test covers the full flow and a wrong password.
 
-- [ ] **P3-D5 · End-to-end leaderboard test** — Owner: ____ — Needs: P3-D1, P2-D6
+- [x] **P3-D5 · End-to-end leaderboard test** — Owner: Justin Morneau — Needs: P3-D1, P2-D6
   - Do: Two users each submit a bot-played official run; check the leaderboard order against the R5 rule; check the second official attempt is blocked in the UI.
   - Done when: The test passes in all three browsers in CI.
 
-- [ ] **P3-D6 · End-to-end data operations test** — Owner: ____ — Needs: P3-D2, P3-D3, P3-D4
+- [x] **P3-D6 · End-to-end data operations test** — Owner: Justin Morneau — Needs: P3-D2, P3-D3, P3-D4
   - Do: In one test edit a display name and see it on the leaderboard, delete a practice run, then delete the account and fail to log in.
   - Done when: The test passes in CI.
 

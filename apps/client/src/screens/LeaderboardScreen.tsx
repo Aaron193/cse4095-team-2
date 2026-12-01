@@ -1,9 +1,13 @@
 // The leaderboard (task P2-D4; Docs/screens.md, Leaderboard): one page of today's official,
 // verified runs in the server's order. The client never sorts. My row is highlighted, and pinned
 // under the table when it is not on this page.
+//
+// Task P3-D1: it reads the live API, and reloads itself when a run is submitted (in this tab
+// or another), so a new official run appears without a manual reload.
 import { useCallback, useEffect, useState } from 'react';
 import type { LeaderboardEntry, LeaderboardResponse } from '@daily-delve/shared';
 import { getLeaderboard } from '../api/client.ts';
+import { onRunSubmitted } from '../api/runEvents.ts';
 import { Button } from '../components/ui/Button.tsx';
 import { LoadingState } from '../components/ui/LoadingState.tsx';
 import './Tables.css';
@@ -54,9 +58,13 @@ export function LeaderboardScreen({ pageSize = 50 }: LeaderboardScreenProps) {
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
+  // A submitted run may change the board: load it again.
+  useEffect(() => onRunSubmitted(retry), [retry]);
+
   useEffect(() => {
     const controller = new AbortController();
-    setLoad({ status: 'loading' });
+    // A reload keeps the table on screen instead of flashing the loading state.
+    setLoad((current) => (current.status === 'ready' ? current : { status: 'loading' }));
     getLeaderboard({ limit: pageSize, offset }, { signal: controller.signal }).then(
       (board) => setLoad({ status: 'ready', board }),
       () => {

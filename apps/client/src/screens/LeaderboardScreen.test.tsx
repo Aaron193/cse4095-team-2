@@ -5,9 +5,12 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { logInAs } from '../mocks/data.ts';
+import { MemoryRouter } from 'react-router';
+import { fixtureMapRun } from '../game/fixtures/index.ts';
+import { DEMO_USERNAME, logInAs } from '../mocks/data.ts';
 import { server } from '../mocks/server.ts';
 import { LeaderboardScreen, reached, timeOfDay } from './LeaderboardScreen.tsx';
+import { RunSummaryScreen } from './RunSummaryScreen.tsx';
 
 const bodyRows = (table: HTMLElement) => within(table.querySelector('tbody')!).getAllByRole('row');
 
@@ -96,5 +99,57 @@ describe('LeaderboardScreen', () => {
     expect(reached({ outcome: 'lost', nodesCleared: 5 })).toBe('5 sites');
     expect(reached({ outcome: 'lost', nodesCleared: 1 })).toBe('1 site');
     expect(timeOfDay('2026-11-29T09:14:03.000Z')).toBe('09:14');
+  });
+});
+
+// Task P3-D1: after an official submit the new row appears without a manual reload.
+describe('refresh after a submit', () => {
+  it('a run verified on the summary screen shows up on the open leaderboard', async () => {
+    logInAs(DEMO_USERNAME); // delver has no official run today
+    const today = new Date().toISOString().slice(0, 10);
+    const ended = fixtureMapRun((state) => {
+      state.phase = 'ended';
+      state.outcome = 'won';
+      state.nodesCleared = 10;
+    });
+    const { rerender } = render(
+      <MemoryRouter>
+        <LeaderboardScreen />
+      </MemoryRouter>,
+    );
+    const table = await screen.findByRole('table', { name: 'Leaderboard' });
+    expect(bodyRows(table)).toHaveLength(12);
+    expect(screen.queryByText(/\(you\)/)).not.toBeInTheDocument();
+
+    rerender(
+      <MemoryRouter>
+        <LeaderboardScreen />
+        <RunSummaryScreen
+          state={ended}
+          actions={[{ type: 'move', dir: 'E' }]}
+          run={{ date: today, mode: 'official' }}
+        />
+      </MemoryRouter>,
+    );
+    await screen.findByText('Verified.');
+    expect(await screen.findByText(/Delver/, { selector: 'td' })).toHaveTextContent('Delver (you)');
+    expect(bodyRows(screen.getByRole('table', { name: 'Leaderboard' }))).toHaveLength(13);
+  });
+
+  it('the summary links to the leaderboard', async () => {
+    logInAs(DEMO_USERNAME);
+    const ended = fixtureMapRun((state) => {
+      state.phase = 'ended';
+      state.outcome = 'lost';
+    });
+    render(
+      <MemoryRouter>
+        <RunSummaryScreen state={ended} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link', { name: 'Leaderboard' })).toHaveAttribute(
+      'href',
+      '/leaderboard',
+    );
   });
 });

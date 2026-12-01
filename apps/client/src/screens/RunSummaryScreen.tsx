@@ -13,6 +13,7 @@ import type {
   SubmitRunResponse,
 } from '@daily-delve/shared';
 import { ApiClientError, submitRun } from '../api/client.ts';
+import { announceRunSubmitted } from '../api/runEvents.ts';
 import { Button } from '../components/ui/Button.tsx';
 import { ButtonLink } from '../components/ui/ButtonLink.tsx';
 import { clearSubmittedSave } from '../game/save.ts';
@@ -107,6 +108,7 @@ export function RunSummaryScreen({
         inFlight.current = false;
         clearSubmittedSave(submitted);
         setSend({ status: 'verified', rank: response.rank });
+        announceRunSubmitted(); // task P3-D1: open leaderboards reload
       },
       (error: unknown) => {
         inFlight.current = false;
