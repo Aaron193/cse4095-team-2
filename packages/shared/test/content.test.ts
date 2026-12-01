@@ -1,4 +1,4 @@
-// The card and enemy tables (tasks P1-A7 and P2-A8; TODO.md, Reference R3 "Cards" and "Content targets").
+// The card and enemy tables (tasks P1-A7, P2-A8, P3-A2, P3-A3, and P3-A4; TODO.md, Reference R3 "Cards" and "Content targets").
 import { CARDS, ENEMIES } from '@daily-delve/shared';
 import type { CardDef, Effect, Intent, StatusId, Tag } from '@daily-delve/shared';
 import { describe, expect, it } from 'vitest';
@@ -40,8 +40,21 @@ function effectProblem(effect: Effect): string | null {
       return isInt(effect.amount, 1) ? null : 'status amount';
     case 'shatter':
       return isInt(effect.perStack, 1) ? null : 'shatter perStack';
-    case 'power':
-      return null; // Powers are task P3-A1; none in the P1 content.
+    case 'power': {
+      const power = effect.power;
+      if (power.kind === 'damageBonus') {
+        if (!TAGS.includes(power.tag)) return 'damageBonus tag';
+        return isInt(power.amount, 1) ? null : 'damageBonus amount';
+      }
+      if (power.kind !== 'turnStart') return 'power kind';
+      // A turnStart effect resolves with no target, so it must not need one.
+      const inner = power.effect;
+      if (inner.kind === 'power' || inner.kind === 'shatter') return 'turnStart effect kind';
+      if ((inner.kind === 'damage' || inner.kind === 'applyStatus') && inner.target === 'enemy') {
+        return 'turnStart effect target';
+      }
+      return effectProblem(inner);
+    }
     default:
       return `unknown effect kind "${(effect as { kind: string }).kind}"`;
   }
@@ -61,7 +74,9 @@ function numbersOf(effect: Effect): number[] {
     case 'shatter':
       return [effect.perStack];
     case 'power':
-      return [];
+      return effect.power.kind === 'damageBonus'
+        ? [effect.power.amount]
+        : numbersOf(effect.power.effect);
   }
 }
 
@@ -69,13 +84,39 @@ const cards = Object.entries(CARDS);
 const has = (card: CardDef, kind: Effect['kind']) => card.effects.some((e) => e.kind === kind);
 
 describe('CARDS', () => {
-  it('has the twenty cards of the P2 content target, some of them rare', () => {
-    expect(cards).toHaveLength(20);
-    expect(cards.filter(([, card]) => card.rarity === 'rare').length).toBeGreaterThanOrEqual(3);
+  // R3, Content targets, P3 (final).
+  it('has the 28 cards of the final content target', () => {
+    expect(cards).toHaveLength(28);
   });
 
-  it.each(TAGS)('has at least six %s cards', (tag) => {
-    expect(cards.filter(([, card]) => card.tags.includes(tag)).length).toBeGreaterThanOrEqual(6);
+  it.each(TAGS)('has nine cards whose only tag is %s', (tag) => {
+    const only = cards.filter(([, card]) => card.tags.length === 1 && card.tags[0] === tag);
+    expect(only).toHaveLength(9);
+  });
+
+  it('has exactly one card with two tags', () => {
+    expect(cards.filter(([, card]) => card.tags.length === 2)).toHaveLength(1);
+    expect(cards.filter(([, card]) => card.tags.length > 2)).toHaveLength(0);
+  });
+
+  it('has 22 common and 6 rare cards', () => {
+    expect(cards.filter(([, card]) => card.rarity === 'common')).toHaveLength(22);
+    expect(cards.filter(([, card]) => card.rarity === 'rare')).toHaveLength(6);
+  });
+
+  it('has three Powers, one for each tag', () => {
+    const powers = cards.map(([, card]) => card).filter((card) => card.type === 'Power');
+    expect(powers).toHaveLength(3);
+    expect(powers.flatMap((card) => card.tags).sort()).toEqual([...TAGS].sort());
+    const kinds = powers.flatMap((card) =>
+      card.effects.flatMap((e) => (e.kind === 'power' ? [e.power.kind] : [])),
+    );
+    expect(kinds).toContain('turnStart');
+    expect(kinds).toContain('damageBonus');
+  });
+
+  it('has at least two Shatter cards', () => {
+    expect(cards.filter(([, card]) => has(card, 'shatter')).length).toBeGreaterThanOrEqual(2);
   });
 
   describe.each(cards)('%s', (key, card) => {
@@ -115,6 +156,15 @@ describe('CARDS', () => {
 
     it('is an Attack exactly when it deals damage', () => {
       expect(card.type === 'Attack').toBe(has(card, 'damage'));
+    });
+
+    it('is a Power exactly when it has a power effect, and then has only that effect', () => {
+      expect(card.type === 'Power').toBe(has(card, 'power'));
+      if (card.type === 'Power') {
+        expect(card.effects).toHaveLength(1);
+        expect(card.text.startsWith('Power:')).toBe(true);
+        expect(card.exhaust).toBeUndefined();
+      }
     });
   });
 
@@ -168,11 +218,18 @@ function intentProblem(intent: Intent): string | null {
 describe('ENEMIES', () => {
   const enemies = Object.entries(ENEMIES);
 
-  it('has the six normal enemies, one elite, and one boss of the P2 content target', () => {
+  it('has the six normal enemies, three elites, and one boss of the final content target', () => {
     const tiers = enemies.map(([, enemy]) => enemy.tier);
     expect(tiers.filter((tier) => tier === 'normal')).toHaveLength(6);
-    expect(tiers.filter((tier) => tier === 'elite')).toHaveLength(1);
+    expect(tiers.filter((tier) => tier === 'elite')).toHaveLength(3);
     expect(tiers.filter((tier) => tier === 'boss')).toHaveLength(1);
+  });
+
+  it('gives traits only to elites (one each) and a second phase only to the boss', () => {
+    for (const [, enemy] of enemies) {
+      expect(enemy.traits?.length ?? 0).toBe(enemy.tier === 'elite' ? 1 : 0);
+      expect(enemy.phase2 !== undefined).toBe(enemy.tier === 'boss');
+    }
   });
 
   it.each([
@@ -198,6 +255,21 @@ describe('ENEMIES', () => {
       expect(enemy.intents).toHaveLength(3);
       expect(enemy.intents.map(intentProblem)).toEqual([null, null, null]);
       expect(enemy.intents.some((intent) => intent.kind === 'attack')).toBe(true);
+    });
+
+    it('has well-formed traits and second phase, if any', () => {
+      for (const trait of enemy.traits ?? []) {
+        if (trait.kind === 'immune') expect(STATUSES).toContain(trait.status);
+        else if (trait.kind === 'startShield') expect(isInt(trait.amount, 1)).toBe(true);
+        else expect(isInt(trait.everyTurns, 1) && isInt(trait.strength, 1)).toBe(true);
+      }
+      if (enemy.phase2) {
+        expect(isInt(enemy.phase2.atOrBelowHpPercent, 1, 99)).toBe(true);
+        expect(enemy.phase2.intents.length).toBeGreaterThan(0);
+        expect(enemy.phase2.intents.map(intentProblem)).toEqual(
+          enemy.phase2.intents.map(() => null),
+        );
+      }
     });
   });
 

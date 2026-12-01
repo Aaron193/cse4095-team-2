@@ -1,6 +1,7 @@
 // Enemy definitions: data only (R2 rule 9). Task P1-A7: two normal enemies, each with a
 // three-step intent cycle. Task P2-A8: four more normal enemies, a placeholder elite, and a
-// placeholder boss, so full runs are possible. The id also picks the enemy's portrait in the
+// placeholder boss, so full runs are possible. Task P3-A3: three elites with one trait each.
+// Task P3-A4: the boss gets a second phase. The id also picks the enemy's portrait in the
 // client.
 import type { EnemyDef } from '../types.ts';
 
@@ -78,19 +79,47 @@ export const ENEMIES: Record<string, EnemyDef> = {
       { kind: 'debuff', status: 'Chill', amount: 2 },
     ],
   },
-  // Placeholder elite (P3 gives the elites one trait each).
+  // Elites (task P3-A3), one trait each.
+  // Starts every fight behind a wall of stone, so the first turn's damage is mostly wasted.
   'stone-warden': {
     id: 'stone-warden',
     name: 'Stone Warden',
     tier: 'elite',
-    maxHp: 100,
+    maxHp: 90,
     intents: [
       { kind: 'attack', damage: 13, hits: 1 },
       { kind: 'block', amount: 12 },
-      { kind: 'buff', strength: 3 },
+      { kind: 'buff', strength: 2 },
     ],
+    traits: [{ kind: 'startShield', amount: 20 }],
   },
-  // Placeholder boss (P3 gives it a second phase).
+  // A walking swamp: Poison cannot touch it.
+  'mire-hulk': {
+    id: 'mire-hulk',
+    name: 'Mire Hulk',
+    tier: 'elite',
+    maxHp: 95,
+    intents: [
+      { kind: 'attack', damage: 10, hits: 1 },
+      { kind: 'debuff', status: 'Poison', amount: 3 },
+      { kind: 'attack', damage: 5, hits: 2 },
+    ],
+    traits: [{ kind: 'immune', status: 'Poison' }],
+  },
+  // Grows stronger every other turn: a race.
+  'frenzied-ghoul': {
+    id: 'frenzied-ghoul',
+    name: 'Frenzied Ghoul',
+    tier: 'elite',
+    maxHp: 80,
+    intents: [
+      { kind: 'attack', damage: 6, hits: 2 },
+      { kind: 'attack', damage: 9, hits: 1 },
+      { kind: 'debuff', status: 'Burn', amount: 3 },
+    ],
+    traits: [{ kind: 'enrage', everyTurns: 2, strength: 2 }],
+  },
+  // The boss (task P3-A4): at half HP it drops its guard and attacks in earnest.
   'hollow-king': {
     id: 'hollow-king',
     name: 'The Hollow King',
@@ -101,6 +130,14 @@ export const ENEMIES: Record<string, EnemyDef> = {
       { kind: 'block', amount: 15 },
       { kind: 'attack', damage: 18, hits: 1 },
     ],
+    phase2: {
+      atOrBelowHpPercent: 50,
+      intents: [
+        { kind: 'buff', strength: 3 },
+        { kind: 'attack', damage: 6, hits: 3 },
+        { kind: 'attack', damage: 12, hits: 1 },
+      ],
+    },
   },
 };
 
@@ -118,7 +155,11 @@ export const FIGHT_ENCOUNTERS: readonly (readonly string[])[] = [
 ];
 
 /** The encounters an elite site chooses from. */
-export const ELITE_ENCOUNTERS: readonly (readonly string[])[] = [['stone-warden']];
+export const ELITE_ENCOUNTERS: readonly (readonly string[])[] = [
+  ['stone-warden'],
+  ['mire-hulk'],
+  ['frenzied-ghoul'],
+];
 
 /** The encounters the boss site chooses from. */
 export const BOSS_ENCOUNTERS: readonly (readonly string[])[] = [['hollow-king']];

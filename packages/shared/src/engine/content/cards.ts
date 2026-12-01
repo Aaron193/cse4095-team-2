@@ -1,6 +1,8 @@
 // Card definitions: data only (R2 rule 9). Task P1-A7: the first ten cards, one character
 // each. For each tag there is a basic attack, a status applier, and a skill, and Fire has the
 // tag-synergy attack. Task P2-A8: ten more, for twenty (7 Fire, 7 Frost, 6 Poison; 5 rare).
+// Task P3-A2: eight more, for the final 28 of R3: 9 Fire, 9 Frost, 9 Poison, and 1 card with
+// two tags; 22 common and 6 rare; one Power for each tag.
 // The id also picks the card's illustration in the client (CARD_ART).
 import type { CardDef } from '../types.ts';
 
@@ -252,6 +254,111 @@ export const CARDS: Record<string, CardDef> = {
       { kind: 'energy', amount: 1 },
     ],
     text: 'Apply 7 Poison. Gain 1 energy.',
+  },
+
+  // P3-A2: the last eight, with one Power for each tag. Rewards only, like the second ten.
+  flint: {
+    id: 'flint',
+    name: 'Flint, the Ash Runner',
+    type: 'Attack',
+    tags: ['Fire'],
+    rarity: 'common',
+    cost: 1,
+    effects: [
+      { kind: 'damage', amount: 5, target: 'enemy' },
+      { kind: 'applyStatus', status: 'Burn', amount: 2, target: 'enemy' },
+    ],
+    text: 'Deal 5 damage. Apply 2 Burn.',
+  },
+  ignis: {
+    id: 'ignis',
+    name: 'Ignis, the Hearth Spirit',
+    type: 'Power',
+    tags: ['Fire'],
+    rarity: 'common',
+    cost: 1,
+    effects: [{ kind: 'power', power: { kind: 'damageBonus', tag: 'Fire', amount: 2 } }],
+    text: 'Power: your Fire cards deal 2 more damage per hit.',
+  },
+  shard: {
+    id: 'shard',
+    name: 'Shard, the Glass Cutter',
+    type: 'Attack',
+    tags: ['Frost'],
+    rarity: 'common',
+    cost: 1,
+    effects: [
+      { kind: 'damage', amount: 3, target: 'enemy' },
+      { kind: 'shatter', perStack: 4 },
+    ],
+    text: 'Deal 3 damage. Shatter: 4 damage per Chill.',
+  },
+  glacia: {
+    id: 'glacia',
+    name: 'Glacia, the Winter Ward',
+    type: 'Power',
+    tags: ['Frost'],
+    rarity: 'common',
+    cost: 1,
+    effects: [
+      { kind: 'power', power: { kind: 'turnStart', effect: { kind: 'shield', amount: 4 } } },
+    ],
+    text: 'Power: at the start of each turn, gain 4 Shield.',
+  },
+  gloam: {
+    id: 'gloam',
+    name: 'Gloam, the Moth Swarm',
+    type: 'Attack',
+    tags: ['Poison'],
+    rarity: 'common',
+    cost: 0,
+    effects: [{ kind: 'damage', amount: 2, target: 'enemy', hits: 2 }],
+    text: 'Deal 2 damage twice.',
+  },
+  hesk: {
+    id: 'hesk',
+    name: 'Hesk, the Toad Tamer',
+    type: 'Skill',
+    tags: ['Poison'],
+    rarity: 'common',
+    cost: 1,
+    effects: [
+      { kind: 'applyStatus', status: 'Poison', amount: 3, target: 'enemy' },
+      { kind: 'shield', amount: 4 },
+    ],
+    text: 'Apply 3 Poison. Gain 4 Shield.',
+  },
+  morrow: {
+    id: 'morrow',
+    name: 'Morrow, the Rot Gardener',
+    type: 'Power',
+    tags: ['Poison'],
+    rarity: 'rare',
+    cost: 2,
+    effects: [
+      {
+        kind: 'power',
+        power: {
+          kind: 'turnStart',
+          effect: { kind: 'applyStatus', status: 'Poison', amount: 2, target: 'allEnemies' },
+        },
+      },
+    ],
+    text: 'Power: at the start of each turn, apply 2 Poison to all enemies.',
+  },
+  ysra: {
+    id: 'ysra',
+    name: 'Ysra, the Steam Mage',
+    type: 'Attack',
+    tags: ['Fire', 'Frost'],
+    rarity: 'common',
+    cost: 1,
+    effects: [
+      { kind: 'damage', amount: 4, target: 'enemy' },
+      { kind: 'applyStatus', status: 'Burn', amount: 2, target: 'enemy' },
+      { kind: 'applyStatus', status: 'Chill', amount: 2, target: 'enemy' },
+    ],
+    text: 'Deal 4 damage. Apply 2 Burn and 2 Chill.',
   },
 };
 
