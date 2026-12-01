@@ -471,31 +471,31 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
 
 ### P3 Stream A
 
-- [ ] **P3-A1 · Power cards in the engine** — Owner: ____ — Needs: P1-A6
+- [x] **P3-A1 · Power cards in the engine** — Owner: Justin Morneau — Needs: P1-A6
   - Do: Implement effect kind `power` with the two R4 power kinds: `turnStart` (an effect at the start of each turn) and `damageBonus` (an additive bonus on cards with a tag). A played Power leaves the deck for the rest of the fight.
   - Done when: Tests cover each power kind, two copies stacking, and powers ending with the fight.
 
-- [ ] **P3-A2 · Content to twenty-eight cards** — Owner: ____ — Needs: P3-A1, P2-A8
+- [x] **P3-A2 · Content to twenty-eight cards** — Owner: Justin Morneau — Needs: P3-A1, P2-A8
   - Do: Grow `cards.ts` to 28 cards per the R3 content table, with one Power per tag and at least two Shatter cards.
   - Done when: The content test asserts the R3 counts by tag, type, and rarity.
 
-- [ ] **P3-A3 · Elites with traits** — Owner: ____ — Needs: P2-A8
+- [x] **P3-A3 · Elites with traits** — Owner: Justin Morneau — Needs: P2-A8
   - Do: Add engine support for the three R4 traits (`immune`, `startShield`, `enrage`) and write 3 elite enemies, each using one.
   - Done when: Tests cover each trait, and dungeon generation places only elite-tier enemies on elite nodes.
 
-- [ ] **P3-A4 · Boss** — Owner: ____ — Needs: P2-A8
+- [x] **P3-A4 · Boss** — Owner: Justin Morneau — Needs: P2-A8
   - Do: Write 1 boss with a `phase2` intent cycle that starts the first time its HP is at or below the listed percent.
   - Done when: Tests show the phase changes exactly once and that defeating the boss ends the run as won with `nodesCleared` at its maximum.
 
-- [ ] **P3-A5 · Caps audit** — Owner: ____ — Needs: P3-A2
+- [x] **P3-A5 · Caps audit** — Owner: Justin Morneau — Needs: P3-A2
   - Do: Enforce `STATUS_CAP`, `SHIELD_CAP`, `MAX_HAND`, and `ENERGY_CAP` everywhere they apply.
   - Done when: A test with a deliberately degenerate deck never exceeds a cap and every fight ends by `FIGHT_TURN_CAP`.
 
-- [ ] **P3-A6 · Balance pass** — Owner: ____ — Needs: P3-A2, P3-A3, P3-A4, P2-B6
+- [x] **P3-A6 · Balance pass** — Owner: Justin Morneau — Needs: P3-A2, P3-A3, P3-A4, P2-B6
   - Do: Change only numbers in `balance.ts` and the content files until `bot:stats` shows the greedy bot winning 15 to 50 percent of 200 seeds and the random bot under 5 percent.
   - Done when: The pull request shows `bot:stats` output before and after, inside both targets.
 
-- [ ] **P3-A7 · Engine freeze 1.0.0** — Owner: ____ — Needs: P3-A5, P3-A6
+- [x] **P3-A7 · Engine freeze 1.0.0** — Owner: Justin Morneau — Needs: P3-A5, P3-A6
   - Do: Set `ENGINE_VERSION = '1.0.0'`. Regenerate at least 30 fixtures including 5 wins and 5 deaths before the fourth site is cleared. Write `docs/engine-rules.md` describing the final rules and the order of operations.
   - Done when: Golden, API, and cross-browser fixture tests are green on `main` by Mon Nov 30.
 

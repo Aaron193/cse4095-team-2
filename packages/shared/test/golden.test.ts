@@ -26,8 +26,14 @@ const FIXTURES = readdirSync(DIR)
   }));
 
 describe('golden replays', () => {
-  it('has at least 20 fixtures', () => {
-    expect(FIXTURES.length).toBeGreaterThanOrEqual(20);
+  // Task P3-A7: at least 30, with 5 wins and 5 deaths before the fourth site is cleared.
+  it('has at least 30 fixtures, at least 5 won and at least 5 lost before the fourth site', () => {
+    expect(FIXTURES.length).toBeGreaterThanOrEqual(30);
+    const results = FIXTURES.map(({ fixture }) => fixture.expected.result);
+    expect(results.filter((r) => r.outcome === 'won').length).toBeGreaterThanOrEqual(5);
+    expect(
+      results.filter((r) => r.outcome === 'lost' && r.nodesCleared < 4).length,
+    ).toBeGreaterThanOrEqual(5);
   });
 
   it.each(FIXTURES)('$name was recorded with the current ENGINE_VERSION', ({ fixture }) => {
