@@ -24,7 +24,9 @@ export function timeOfDay(iso: string): string {
 }
 
 type Load =
-  { status: 'loading' } | { status: 'ready'; board: LeaderboardResponse } | { status: 'failed' };
+  | { status: 'loading' }
+  | { status: 'ready'; board: LeaderboardResponse; offset: number }
+  | { status: 'failed' };
 
 function Row({ entry, pinned = false }: { entry: LeaderboardEntry; pinned?: boolean }) {
   const classes = ['table__row'];
@@ -63,10 +65,13 @@ export function LeaderboardScreen({ pageSize = 50 }: LeaderboardScreenProps) {
 
   useEffect(() => {
     const controller = new AbortController();
-    // A reload keeps the table on screen instead of flashing the loading state.
-    setLoad((current) => (current.status === 'ready' ? current : { status: 'loading' }));
+    // Reloading the same page keeps its table on screen instead of flashing the loading
+    // state; another page shows the loading state until its rows arrive.
+    setLoad((current) =>
+      current.status === 'ready' && current.offset === offset ? current : { status: 'loading' },
+    );
     getLeaderboard({ limit: pageSize, offset }, { signal: controller.signal }).then(
-      (board) => setLoad({ status: 'ready', board }),
+      (board) => setLoad({ status: 'ready', board, offset }),
       () => {
         if (!controller.signal.aborted) setLoad({ status: 'failed' });
       },
@@ -87,7 +92,8 @@ export function LeaderboardScreen({ pageSize = 50 }: LeaderboardScreenProps) {
   } else {
     const { board } = load;
     const pages = Math.max(1, Math.ceil(board.total / pageSize));
-    const page = Math.floor(offset / pageSize) + 1;
+    // From the offset these rows were loaded for, so the label always matches the rows.
+    const page = Math.floor(load.offset / pageSize) + 1;
     const meOnPage = board.me !== null && board.entries.some((entry) => entry.isMe);
     body =
       board.total === 0 ? (
@@ -127,7 +133,7 @@ export function LeaderboardScreen({ pageSize = 50 }: LeaderboardScreenProps) {
               size="sm"
               variant="secondary"
               disabled={page <= 1}
-              onClick={() => setOffset(Math.max(0, offset - pageSize))}
+              onClick={() => setOffset(Math.max(0, load.offset - pageSize))}
             >
               Previous
             </Button>
@@ -138,7 +144,7 @@ export function LeaderboardScreen({ pageSize = 50 }: LeaderboardScreenProps) {
               size="sm"
               variant="secondary"
               disabled={page >= pages}
-              onClick={() => setOffset(offset + pageSize)}
+              onClick={() => setOffset(load.offset + pageSize)}
             >
               Next
             </Button>

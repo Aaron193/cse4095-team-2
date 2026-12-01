@@ -102,6 +102,35 @@ describe('LeaderboardScreen', () => {
   });
 });
 
+describe('paging while the next page loads', () => {
+  it('never labels the old rows with the new page number', async () => {
+    logInAs('quill');
+    const user = userEvent.setup();
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    render(<LeaderboardScreen pageSize={5} />);
+    await screen.findByText('Page 1 of 3');
+    // Hold the second page's answer until the test lets it go.
+    server.use(
+      http.get(
+        '/api/leaderboard',
+        // Returning nothing hands the request on to the mock API's own handler.
+        async () => {
+          await gate;
+        },
+        { once: true },
+      ),
+    );
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.queryByText('Page 2 of 3')).not.toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: 'Leaderboard' })).not.toBeInTheDocument();
+    release();
+    await screen.findByText('Page 2 of 3');
+    const rows = bodyRows(screen.getByRole('table', { name: 'Leaderboard' }));
+    expect(within(rows[0]!).getAllByRole('cell')[0]).toHaveTextContent('6');
+  });
+});
+
 // Task P3-D1: after an official submit the new row appears without a manual reload.
 describe('refresh after a submit', () => {
   it('a run verified on the summary screen shows up on the open leaderboard', async () => {
