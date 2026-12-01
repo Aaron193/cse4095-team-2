@@ -112,3 +112,31 @@
   border-top: 1px solid var(--color-gold-hairline);
   width: 100%;
 }
+
+/* Task P3-C1: the official run's confirmation. */
+.today__confirm {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 32rem;
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--color-gold-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.today__confirm-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  color: var(--color-gold-bright);
+}
+
+.today__confirm p {
+  margin: 0;
+}
+
+.today__confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+}

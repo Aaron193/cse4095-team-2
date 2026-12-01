@@ -339,3 +339,15 @@
   text-anchor: middle;
   fill: var(--color-text);
 }
+
+/* Task P3-C3: keywords with a glossary entry are underlined and explain themselves on hover. */
+.card__kw--term {
+  color: var(--color-text);
+}
+
+.card__kw--explained {
+  text-decoration: underline dotted;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.18em;
+  cursor: help;
+}

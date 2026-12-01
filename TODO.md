@@ -535,31 +535,31 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
 
 ### P3 Stream C
 
-- [ ] **P3-C1 · Official and practice modes** — Owner: ____ — Needs: P2-C8
+- [x] **P3-C1 · Official and practice modes** — Owner: Justin Morneau — Needs: P2-C8
   - Do: Show an Official or Practice badge for the whole run. Ask for confirmation before an official run starts. Remove the official option once today's official run is submitted.
   - Done when: Tests cover the confirmation, the badge, and the removed option.
 
-- [ ] **P3-C2 · Combo highlighting** — Owner: ____ — Needs: P1-C4
+- [x] **P3-C2 · Combo highlighting** — Owner: Justin Morneau — Needs: P1-C4
   - Do: Make hand cards glow when their `perTagPlayed` tag has been played this turn, and show their current damage including the bonus.
   - Done when: A test with a fixture where a Fire card was played finds the glow and the raised number on the synergy card.
 
-- [ ] **P3-C3 · Keyword tooltips** — Owner: ____ — Needs: P1-C2
+- [x] **P3-C3 · Keyword tooltips** — Owner: Justin Morneau — Needs: P1-C2
   - Do: Add `src/game/glossary.ts` with one-sentence explanations of Burn, Chill, Poison, Shatter, Exhaust, and Shield, matching R3, shown on status badges and on card text.
   - Done when: A test finds the explanation for each of the six terms.
 
-- [ ] **P3-C4 · Game error states** — Owner: ____ — Needs: P2-C9
+- [x] **P3-C4 · Game error states** — Owner: Justin Morneau — Needs: P2-C9
   - Do: Handle a failed dungeon load (retry button), a failed submit (retry, save kept), and 409 `ENGINE_VERSION_MISMATCH` (tell the player to reload; discard the save).
   - Done when: Tests on mocks cover the three cases.
 
-- [ ] **P3-C5 · Layout for the demo screen** — Owner: ____ — Needs: P2-C3
+- [x] **P3-C5 · Layout for the demo screen** — Owner: Justin Morneau — Needs: P2-C3
   - Do: Make the map and combat screens fit 1280×720 and 1920×1080 without scrolling, with a full hand of `MAX_HAND` cards.
   - Done when: Playwright screenshots at both sizes show no scrollbars, and they are attached to the pull request.
 
-- [ ] **P3-C6 · Intent clarity** — Owner: ____ — Needs: P1-C2
+- [x] **P3-C6 · Intent clarity** — Owner: Justin Morneau — Needs: P1-C2
   - Do: Show each enemy's intent as the total it will actually deal after strength and Chill, with hit count, and show the fight's turn number.
   - Done when: A test with a chilled, buffed fixture enemy finds the adjusted number.
 
-- [ ] **P3-C7 · Game screen test sweep** — Owner: ____ — Needs: P2-C4, P2-C6, P2-C9
+- [x] **P3-C7 · Game screen test sweep** — Owner: Justin Morneau — Needs: P2-C4, P2-C6, P2-C9
   - Do: Fill test gaps for the reward, shrine, summary, and map screens.
   - Done when: Each of the four screens has a test for its main action and for one refused or empty case.
 

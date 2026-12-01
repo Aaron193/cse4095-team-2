@@ -28,6 +28,11 @@ export function RewardScreen({ state, onPick }: RewardScreenProps) {
         </div>
       </header>
 
+      {offers.length === 0 ? (
+        <p className="run-panel__sub" role="status">
+          No cards are on offer here.
+        </p>
+      ) : null}
       <ul className="reward__offers" aria-label="Offered cards">
         {offers.map((id, index) => {
           const card = CARDS[id];

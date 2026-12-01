@@ -1,6 +1,9 @@
 // The run flow (task P2-C3; Docs/screens.md): /play shows one game screen, chosen by
 // `state.phase` alone. There is no navigation between them: an action changes the phase and
 // the screen follows.
+//
+// Task P3-C1: every screen of a submitted-later run wears an Official or Practice badge.
+import type { RunMode } from '../game/save.ts';
 import type { Game } from '../game/useGame.ts';
 import { CombatScreen } from './CombatScreen.tsx';
 import { MapScreen } from './MapScreen.tsx';
@@ -8,6 +11,7 @@ import { RewardScreen } from './RewardScreen.tsx';
 import { RunSummaryScreen } from './RunSummaryScreen.tsx';
 import type { RunSubmission } from './RunSummaryScreen.tsx';
 import { ShrineScreen } from './ShrineScreen.tsx';
+import './RunScreen.css';
 
 export interface RunScreenProps {
   game: Game;
@@ -15,7 +19,27 @@ export interface RunScreenProps {
   run?: RunSubmission | null;
 }
 
+/** The run's mode, shown for the whole run. */
+export function ModeBadge({ mode }: { mode: RunMode }) {
+  return (
+    <p className={`run-mode run-mode--${mode}`} data-testid="run-mode">
+      {mode === 'official' ? 'Official run' : 'Practice run'}
+    </p>
+  );
+}
+
 export function RunScreen({ game, run = null }: RunScreenProps) {
+  const screen = <PhaseScreen game={game} run={run} />;
+  if (run === null) return screen;
+  return (
+    <>
+      <ModeBadge mode={run.mode} />
+      {screen}
+    </>
+  );
+}
+
+function PhaseScreen({ game, run }: { game: Game; run: RunSubmission | null }) {
   const { state } = game;
   switch (state.phase) {
     case 'map':

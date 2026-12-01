@@ -25,9 +25,11 @@ Three rules hold on every screen:
 | [Leaderboard](#8-leaderboard)         | `/leaderboard` | always                     | P2-D4, P3-D1          |
 | [Profile](#9-profile)                 | `/profile`     | logged in                  | P2-D5, P3-D2 to P3-D4 |
 
-`/play` and `/profile` send a logged-out visitor to `/login` (task P1-D4). Two more routes
+`/play` and `/profile` send a logged-out visitor to `/login` (task P1-D4). Three more routes
 exist for development and testing and are not in the navigation: `/play/test-fight` (the
-combat screen on `createTestFight`, task P1-C5) and `/selfcheck` (task P2-D2).
+combat screen on `createTestFight`, task P1-C5), `/selfcheck` (task P2-D2), and
+`/layout-check?screen=combat|map` (task P3-C5: a fight with a full hand, and the map, for the
+layout test).
 
 The app shell around every screen (task P1-D4) shows the links Today, Leaderboard, Profile,
 and Log out, and the logged-in `User.displayName`. It restores the session with `GET /api/me`.

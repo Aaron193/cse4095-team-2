@@ -1,11 +1,15 @@
 // Moving through the dungeon (task P2-C2): keys, clicks, and buttons dispatch only the moves
 // legalActions allows, and hovering a closed gate says which tag opens it.
+import { applyAction } from '@daily-delve/shared';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { fixtureMapRun } from '../game/fixtures/index.ts';
 import { describeTile, directionTo, legalMoves, tagCount } from '../game/map/moves.ts';
+import type { GameEngine } from '../game/useGame.ts';
+import { MemoryRouter } from 'react-router';
 import { MapScreen } from './MapScreen.tsx';
+import { PlayScreen } from './PlayScreen.tsx';
 
 // The fixture player stands at (4, 8) in an open room: every direction is free.
 // At (1, 8) the west wall blocks the way.
@@ -134,5 +138,31 @@ describe('the hover hint', () => {
     expect(directionTo(pos, 4, 9)).toBe('S');
     expect(directionTo(pos, 3, 8)).toBe('W');
     expect(directionTo(pos, 5, 9)).toBeNull();
+  });
+});
+
+// Task P3-C7: the map's main action and a refused move, through /play on the real engine.
+describe('moving through /play', () => {
+  function renderPlay(start: () => ReturnType<typeof fixtureMapRun>) {
+    const engine: GameEngine = { start, applyAction };
+    render(
+      <MemoryRouter>
+        <PlayScreen seed="p3-c7" engine={engine} />
+      </MemoryRouter>,
+    );
+  }
+
+  it('a legal move takes the player one tile', async () => {
+    const user = userEvent.setup();
+    renderPlay(open);
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('status')).toHaveTextContent('You stand at (5, 8).');
+  });
+
+  it('a move into a wall is refused and the player stays put', async () => {
+    const user = userEvent.setup();
+    renderPlay(byWestWall);
+    await user.keyboard('{ArrowLeft}');
+    expect(screen.getByRole('status')).toHaveTextContent('You stand at (1, 8).');
   });
 });

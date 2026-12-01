@@ -1,6 +1,6 @@
 // What an enemy is about to do, read from its definition (Docs/screens.md, Combat). This only
-// looks data up: the numbers are the intent's own, before strength and Chill (task P3-C6
-// shows the adjusted total).
+// looks data up: the numbers are the intent's own, before strength and Chill. The combat
+// screen shows the adjusted total from combat-numbers.ts (task P3-C6).
 import { ENEMIES } from '@daily-delve/shared';
 import type { EnemyState, Intent } from '@daily-delve/shared';
 

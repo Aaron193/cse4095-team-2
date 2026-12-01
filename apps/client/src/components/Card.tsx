@@ -14,6 +14,7 @@
 // flavor line are drawn only when those are passed in as props.
 import { useId } from 'react';
 import type { CardDef, Tag } from '@daily-delve/shared';
+import { GLOSSARY, isGlossaryTerm } from '../game/glossary.ts';
 import { CARD_ART } from './art/index.ts';
 import { CARD_PAINTINGS } from './art/paintings.ts';
 import './Card.css';
@@ -39,9 +40,14 @@ const KEYWORD_TAGS: Record<string, Tag> = {
   Shatter: 'Frost',
   Poison: 'Poison',
 };
-const RULES_TOKEN = new RegExp(`(\\d+|\\b(?:${Object.keys(KEYWORD_TAGS).join('|')})\\b)`);
+/** Every word the rules text marks: element keywords and glossary terms (task P3-C3). */
+const RULES_WORDS = [...new Set([...Object.keys(KEYWORD_TAGS), ...Object.keys(GLOSSARY)])];
+const RULES_TOKEN = new RegExp(`(\\d+|\\b(?:${RULES_WORDS.join('|')})\\b)`);
 
-/** Rules text with numbers in gold and keywords in their element's color. */
+/**
+ * Rules text with numbers in gold and keywords in their element's color. A glossary term
+ * (Burn, Chill, Poison, Shatter, Exhaust, Shield) carries its explanation as a tooltip.
+ */
 function RulesText({ text }: { text: string }) {
   const size =
     text.length > 80 ? 'card__text--small' : text.length > 44 ? 'card__text--medium' : '';
@@ -56,9 +62,12 @@ function RulesText({ text }: { text: string }) {
           );
         }
         const tag = KEYWORD_TAGS[part];
-        if (tag) {
+        const explained = isGlossaryTerm(part) ? GLOSSARY[part] : undefined;
+        if (tag || explained) {
+          const classes = ['card__kw', tag ? `card__kw--${tag.toLowerCase()}` : 'card__kw--term'];
+          if (explained) classes.push('card__kw--explained');
           return (
-            <span key={i} className={`card__kw card__kw--${tag.toLowerCase()}`}>
+            <span key={i} className={classes.join(' ')} title={explained}>
               {part}
             </span>
           );

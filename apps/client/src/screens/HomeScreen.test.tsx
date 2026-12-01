@@ -90,6 +90,54 @@ describe("Today's dungeon", () => {
     server.events.removeAllListeners();
   });
 
+  // Task P3-C1: an official run asks first.
+  it('asks for confirmation before an official run starts', async () => {
+    const user = userEvent.setup();
+    logInAs(DEMO_USERNAME);
+    renderToday();
+    await user.click(await screen.findByRole('button', { name: 'Official run' }));
+    const confirm = screen.getByRole('dialog', { name: 'Start your official run?' });
+    expect(confirm).toHaveTextContent('one official run a day');
+    expect(screen.queryByTestId('play-state')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('play-state')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Official run' }));
+    await user.click(screen.getByRole('button', { name: 'Start official run' }));
+    expect(JSON.parse(screen.getByTestId('play-state').textContent!)).toMatchObject({
+      date: utcDay(new Date()),
+      mode: 'official',
+    });
+  });
+
+  it('a practice run starts without a confirmation', async () => {
+    const user = userEvent.setup();
+    logInAs(DEMO_USERNAME);
+    renderToday();
+    await user.click(await screen.findByRole('button', { name: 'Practice run' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(JSON.parse(screen.getByTestId('play-state').textContent!)).toMatchObject({
+      mode: 'practice',
+    });
+  });
+
+  it('once the official run is submitted, offers no way to start another', async () => {
+    logInAs(DEMO_USERNAME);
+    await submitRun({
+      date: utcDay(new Date()),
+      official: true,
+      engineVersion: ENGINE_VERSION,
+      actions: [{ type: 'endTurn' }],
+      claimed: { outcome: 'lost', nodesCleared: 2, score: 200, turns: 9 },
+    });
+    renderToday();
+    await screen.findByRole('region', { name: 'Your official run' });
+    expect(screen.queryByRole('button', { name: /official/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('logged out: both buttons lead to the login screen', async () => {
     renderToday();
     const official = await screen.findByRole('link', { name: 'Official run' });
