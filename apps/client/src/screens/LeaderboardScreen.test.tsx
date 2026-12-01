@@ -5,9 +5,12 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { logInAs } from '../mocks/data.ts';
+import { MemoryRouter } from 'react-router';
+import { fixtureMapRun } from '../game/fixtures/index.ts';
+import { DEMO_USERNAME, logInAs } from '../mocks/data.ts';
 import { server } from '../mocks/server.ts';
 import { LeaderboardScreen, reached, timeOfDay } from './LeaderboardScreen.tsx';
+import { RunSummaryScreen } from './RunSummaryScreen.tsx';
 
 const bodyRows = (table: HTMLElement) => within(table.querySelector('tbody')!).getAllByRole('row');
 
@@ -96,5 +99,86 @@ describe('LeaderboardScreen', () => {
     expect(reached({ outcome: 'lost', nodesCleared: 5 })).toBe('5 sites');
     expect(reached({ outcome: 'lost', nodesCleared: 1 })).toBe('1 site');
     expect(timeOfDay('2026-11-29T09:14:03.000Z')).toBe('09:14');
+  });
+});
+
+describe('paging while the next page loads', () => {
+  it('never labels the old rows with the new page number', async () => {
+    logInAs('quill');
+    const user = userEvent.setup();
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    render(<LeaderboardScreen pageSize={5} />);
+    await screen.findByText('Page 1 of 3');
+    // Hold the second page's answer until the test lets it go.
+    server.use(
+      http.get(
+        '/api/leaderboard',
+        // Returning nothing hands the request on to the mock API's own handler.
+        async () => {
+          await gate;
+        },
+        { once: true },
+      ),
+    );
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.queryByText('Page 2 of 3')).not.toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: 'Leaderboard' })).not.toBeInTheDocument();
+    release();
+    await screen.findByText('Page 2 of 3');
+    const rows = bodyRows(screen.getByRole('table', { name: 'Leaderboard' }));
+    expect(within(rows[0]!).getAllByRole('cell')[0]).toHaveTextContent('6');
+  });
+});
+
+// Task P3-D1: after an official submit the new row appears without a manual reload.
+describe('refresh after a submit', () => {
+  it('a run verified on the summary screen shows up on the open leaderboard', async () => {
+    logInAs(DEMO_USERNAME); // delver has no official run today
+    const today = new Date().toISOString().slice(0, 10);
+    const ended = fixtureMapRun((state) => {
+      state.phase = 'ended';
+      state.outcome = 'won';
+      state.nodesCleared = 10;
+    });
+    const { rerender } = render(
+      <MemoryRouter>
+        <LeaderboardScreen />
+      </MemoryRouter>,
+    );
+    const table = await screen.findByRole('table', { name: 'Leaderboard' });
+    expect(bodyRows(table)).toHaveLength(12);
+    expect(screen.queryByText(/\(you\)/)).not.toBeInTheDocument();
+
+    rerender(
+      <MemoryRouter>
+        <LeaderboardScreen />
+        <RunSummaryScreen
+          state={ended}
+          actions={[{ type: 'move', dir: 'E' }]}
+          run={{ date: today, mode: 'official' }}
+        />
+      </MemoryRouter>,
+    );
+    await screen.findByText('Verified.');
+    expect(await screen.findByText(/Delver/, { selector: 'td' })).toHaveTextContent('Delver (you)');
+    expect(bodyRows(screen.getByRole('table', { name: 'Leaderboard' }))).toHaveLength(13);
+  });
+
+  it('the summary links to the leaderboard', async () => {
+    logInAs(DEMO_USERNAME);
+    const ended = fixtureMapRun((state) => {
+      state.phase = 'ended';
+      state.outcome = 'lost';
+    });
+    render(
+      <MemoryRouter>
+        <RunSummaryScreen state={ended} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link', { name: 'Leaderboard' })).toHaveAttribute(
+      'href',
+      '/leaderboard',
+    );
   });
 });

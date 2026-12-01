@@ -1,21 +1,94 @@
 // The profile (task P2-D5; Docs/screens.md, Profile): who the player is, and their run history
-// from `GET /api/me/runs`, newest first, a page at a time. Renaming, password changes, deleting
-// runs, and deleting the account are tasks P3-D2 to P3-D4.
+// from `GET /api/me/runs`, newest first, a page at a time.
+//
+// Task P3-D2: every run but a verified official one has a Delete button, which asks first and
+// then calls `DELETE /api/runs/:id`. Task P3-D3: forms for the display name and the password.
+// Task P3-D4: deleting the account.
 import { useCallback, useEffect, useState } from 'react';
 import type { RunListResponse, RunSummary } from '@daily-delve/shared';
-import { getMyRuns } from '../api/client.ts';
+import { deleteRun, getMyRuns } from '../api/client.ts';
 import { useAuth } from '../auth/AuthContext.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import { ButtonLink } from '../components/ui/ButtonLink.tsx';
 import { LoadingState } from '../components/ui/LoadingState.tsx';
 import { ROUTES } from '../routes.ts';
+import { DeleteAccount } from './profile/DeleteAccount.tsx';
+import { DisplayNameForm } from './profile/DisplayNameForm.tsx';
+import { PasswordForm } from './profile/PasswordForm.tsx';
 import './Tables.css';
+import './profile/Profile.css';
 
 /** "Won", "Lost", or "Rejected" for a run that did not verify. */
 export function resultOf(run: Pick<RunSummary, 'outcome'>): string {
   if (run.outcome === 'won') return 'Won';
   if (run.outcome === 'lost') return 'Lost';
   return 'Rejected';
+}
+
+/** R5: a player may delete any of their runs except a verified official one. */
+export function canDelete(run: Pick<RunSummary, 'official' | 'verified'>): boolean {
+  return !(run.official && run.verified);
+}
+
+function modeOf(run: Pick<RunSummary, 'official'>): string {
+  return run.official ? 'official' : 'practice';
+}
+
+/** The Delete button of one run, which asks before it deletes. */
+function DeleteRunButton({ run, onDeleted }: { run: RunSummary; onDeleted: () => void }) {
+  const [asking, setAsking] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const label = `${modeOf(run)} run of ${run.date}`;
+
+  const confirm = async () => {
+    setDeleting(true);
+    setFailed(null);
+    try {
+      await deleteRun(run.id);
+      onDeleted();
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      setFailed(
+        code === 'CANNOT_DELETE_OFFICIAL'
+          ? 'A verified official run cannot be deleted.'
+          : code === 'NOT_FOUND'
+            ? 'This run is already gone.'
+            : 'The run could not be deleted. Try again.',
+      );
+      setDeleting(false);
+      if (code === 'NOT_FOUND') onDeleted();
+    }
+  };
+
+  if (!asking) {
+    return (
+      <Button
+        size="sm"
+        variant="ghost"
+        aria-label={`Delete ${label}`}
+        onClick={() => setAsking(true)}
+      >
+        Delete
+      </Button>
+    );
+  }
+  return (
+    <div className="profile__confirm" role="group" aria-label={`Delete ${label}?`}>
+      <span>Delete this run?</span>
+      <Button size="sm" variant="primary" loading={deleting} onClick={confirm}>
+        Yes, delete
+      </Button>
+      <Button size="sm" variant="ghost" disabled={deleting} onClick={() => setAsking(false)}>
+        Keep
+      </Button>
+      {failed ? (
+        <span className="profile__form-error" role="alert">
+          {failed}
+        </span>
+      ) : null}
+    </div>
+  );
 }
 
 type Load =
@@ -39,7 +112,14 @@ export function ProfileScreen({ pageSize = 20 }: ProfileScreenProps) {
     const controller = new AbortController();
     setLoad({ status: 'loading' });
     getMyRuns({ limit: pageSize, offset }, { signal: controller.signal }).then(
-      (list) => setLoad({ status: 'ready', list }),
+      (list) => {
+        // Deleting the last run of a page that is not the first: step back a page.
+        if (list.runs.length === 0 && list.total > 0 && offset > 0) {
+          setOffset(Math.max(0, offset - pageSize));
+          return;
+        }
+        setLoad({ status: 'ready', list });
+      },
       () => {
         if (!controller.signal.aborted) setLoad({ status: 'failed' });
       },
@@ -83,6 +163,9 @@ export function ProfileScreen({ pageSize = 20 }: ProfileScreenProps) {
                 <th scope="col">Result</th>
                 <th scope="col">Score</th>
                 <th scope="col">Verified</th>
+                <th scope="col">
+                  <span className="visually-hidden">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -98,6 +181,9 @@ export function ProfileScreen({ pageSize = 20 }: ProfileScreenProps) {
                   </td>
                   <td className="table__num">{run.score}</td>
                   <td>{run.verified ? 'Yes' : 'No'}</td>
+                  <td className="profile__actions">
+                    {canDelete(run) ? <DeleteRunButton run={run} onDeleted={retry} /> : null}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -148,6 +234,15 @@ export function ProfileScreen({ pageSize = 20 }: ProfileScreenProps) {
           Run history{load.status === 'ready' ? ` (${load.list.total})` : ''}
         </h2>
         {history}
+      </section>
+      <section
+        className="table-screen__section profile__settings"
+        aria-labelledby="profile-settings"
+      >
+        <h2 id="profile-settings">Settings</h2>
+        <DisplayNameForm user={user} />
+        <PasswordForm />
+        <DeleteAccount user={user} />
       </section>
     </section>
   );

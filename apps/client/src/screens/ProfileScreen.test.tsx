@@ -49,12 +49,12 @@ describe('ProfileScreen', () => {
         .getAllByRole('cell')
         .map((c) => c.textContent);
     // Today: a won practice run, then (earlier) a rejected practice run.
-    expect(cells(0).slice(1)).toEqual(['Practice', 'Won', '1738', 'Yes']);
-    expect(cells(1).slice(1)).toEqual(['Practice', 'Rejected (RESULT_MISMATCH)', '0', 'No']);
+    expect(cells(0).slice(1, 5)).toEqual(['Practice', 'Won', '1738', 'Yes']);
+    expect(cells(1).slice(1, 5)).toEqual(['Practice', 'Rejected (RESULT_MISMATCH)', '0', 'No']);
     // Yesterday: an official loss, then a practice loss.
-    expect(cells(2).slice(1)).toEqual(['Official', 'Lost', '890', 'Yes']);
-    expect(cells(3).slice(1)).toEqual(['Practice', 'Lost', '430', 'Yes']);
-    expect(cells(4).slice(1)).toEqual(['Official', 'Won', '1743', 'Yes']);
+    expect(cells(2).slice(1, 5)).toEqual(['Official', 'Lost', '890', 'Yes']);
+    expect(cells(3).slice(1, 5)).toEqual(['Practice', 'Lost', '430', 'Yes']);
+    expect(cells(4).slice(1, 5)).toEqual(['Official', 'Won', '1743', 'Yes']);
     const dates = rows.map((row) => within(row).getAllByRole('cell')[0]!.textContent!);
     expect([...dates].sort().reverse()).toEqual(dates);
   });

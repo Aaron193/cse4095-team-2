@@ -1,9 +1,13 @@
 // The leaderboard (task P2-D4; Docs/screens.md, Leaderboard): one page of today's official,
 // verified runs in the server's order. The client never sorts. My row is highlighted, and pinned
 // under the table when it is not on this page.
+//
+// Task P3-D1: it reads the live API, and reloads itself when a run is submitted (in this tab
+// or another), so a new official run appears without a manual reload.
 import { useCallback, useEffect, useState } from 'react';
 import type { LeaderboardEntry, LeaderboardResponse } from '@daily-delve/shared';
 import { getLeaderboard } from '../api/client.ts';
+import { onRunSubmitted } from '../api/runEvents.ts';
 import { Button } from '../components/ui/Button.tsx';
 import { LoadingState } from '../components/ui/LoadingState.tsx';
 import './Tables.css';
@@ -20,7 +24,9 @@ export function timeOfDay(iso: string): string {
 }
 
 type Load =
-  { status: 'loading' } | { status: 'ready'; board: LeaderboardResponse } | { status: 'failed' };
+  | { status: 'loading' }
+  | { status: 'ready'; board: LeaderboardResponse; offset: number }
+  | { status: 'failed' };
 
 function Row({ entry, pinned = false }: { entry: LeaderboardEntry; pinned?: boolean }) {
   const classes = ['table__row'];
@@ -54,11 +60,18 @@ export function LeaderboardScreen({ pageSize = 50 }: LeaderboardScreenProps) {
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
+  // A submitted run may change the board: load it again.
+  useEffect(() => onRunSubmitted(retry), [retry]);
+
   useEffect(() => {
     const controller = new AbortController();
-    setLoad({ status: 'loading' });
+    // Reloading the same page keeps its table on screen instead of flashing the loading
+    // state; another page shows the loading state until its rows arrive.
+    setLoad((current) =>
+      current.status === 'ready' && current.offset === offset ? current : { status: 'loading' },
+    );
     getLeaderboard({ limit: pageSize, offset }, { signal: controller.signal }).then(
-      (board) => setLoad({ status: 'ready', board }),
+      (board) => setLoad({ status: 'ready', board, offset }),
       () => {
         if (!controller.signal.aborted) setLoad({ status: 'failed' });
       },
@@ -79,7 +92,8 @@ export function LeaderboardScreen({ pageSize = 50 }: LeaderboardScreenProps) {
   } else {
     const { board } = load;
     const pages = Math.max(1, Math.ceil(board.total / pageSize));
-    const page = Math.floor(offset / pageSize) + 1;
+    // From the offset these rows were loaded for, so the label always matches the rows.
+    const page = Math.floor(load.offset / pageSize) + 1;
     const meOnPage = board.me !== null && board.entries.some((entry) => entry.isMe);
     body =
       board.total === 0 ? (
@@ -119,7 +133,7 @@ export function LeaderboardScreen({ pageSize = 50 }: LeaderboardScreenProps) {
               size="sm"
               variant="secondary"
               disabled={page <= 1}
-              onClick={() => setOffset(Math.max(0, offset - pageSize))}
+              onClick={() => setOffset(Math.max(0, load.offset - pageSize))}
             >
               Previous
             </Button>
@@ -130,7 +144,7 @@ export function LeaderboardScreen({ pageSize = 50 }: LeaderboardScreenProps) {
               size="sm"
               variant="secondary"
               disabled={page >= pages}
-              onClick={() => setOffset(offset + pageSize)}
+              onClick={() => setOffset(load.offset + pageSize)}
             >
               Next
             </Button>
