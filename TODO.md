@@ -666,8 +666,8 @@ No new features from Dec 1. Balance numbers may change until Thu Dec 3. From Fri
   - Done when: It opens from the Today and combat screens, and a test finds each of the four topics.
 
 - [ ] **P4-C4 · Complete game art** — Owner: Codex — Needs: P3-A4, P3-C5
-  - Do: Illustrate the remaining cards and combat enemies, and replace the dungeon map sprites carried over from the prototype.
-  - Done when: All shipped card and enemy IDs resolve to dedicated art and the map has distinct sprites for the Delver and each site type.
+  - Do: Illustrate the remaining cards and combat enemies, replace the inherited map sprites, and show the current art at `/art-demo`.
+  - Done when: All shipped card and enemy IDs resolve to dedicated art, the map has distinct sprites, and the demo displays every card and sprite.
 
 ### P4 Stream D
 
