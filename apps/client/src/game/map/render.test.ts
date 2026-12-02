@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { fixtureMapRun } from '../fixtures/index.ts';
 import { drawDungeon, siteAt, TILE, tileKind } from './render.ts';
-import { spritePixels } from './sprites.ts';
+import { spritePixels, type SpriteName } from './sprites.ts';
 
 /** A stand-in 2D context: records each filled square and the alpha it was drawn with. */
 function recordingContext() {
@@ -51,6 +51,20 @@ describe('siteAt', () => {
 });
 
 describe('drawDungeon', () => {
+  it('gives the Delver and each site type a distinct sprite within one tile', () => {
+    const names: SpriteName[] = ['player', 'fight', 'elite', 'shrine', 'boss'];
+    const sprites = names.map(spritePixels);
+    expect(new Set(sprites.map((pixels) => JSON.stringify(pixels))).size).toBe(names.length);
+    for (const pixels of sprites) {
+      expect(pixels.length).toBeGreaterThan(0);
+      expect(
+        pixels.every(
+          ([x, y, color]) => x >= 0 && y >= 0 && x < TILE && y < TILE && color !== '#ff00ff',
+        ),
+      ).toBe(true);
+    }
+  });
+
   it('fills every tile and draws the player on its tile', () => {
     const state = fixtureMapRun();
     const { ctx, fills } = recordingContext();
