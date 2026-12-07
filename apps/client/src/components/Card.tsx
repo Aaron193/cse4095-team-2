@@ -49,8 +49,10 @@ const RULES_TOKEN = new RegExp(`(\\d+|\\b(?:${RULES_WORDS.join('|')})\\b)`);
  * (Burn, Chill, Poison, Shatter, Exhaust, Shield) carries its explanation as a tooltip.
  */
 function RulesText({ text }: { text: string }) {
+  // Task P4-C1: three steps of size, all larger than before; the smallest is the minimum
+  // for effect text (Card.css). The panel grew to fit them.
   const size =
-    text.length > 80 ? 'card__text--small' : text.length > 44 ? 'card__text--medium' : '';
+    text.length > 52 ? 'card__text--small' : text.length > 30 ? 'card__text--medium' : '';
   return (
     <p className={`card__text ${size}`.trim()}>
       {text.split(RULES_TOKEN).map((part, i) => {
@@ -157,6 +159,12 @@ function hexPoints(radius: number): string {
 }
 
 const GEM_OUTER = hexPoints(56);
+/**
+ * Task P4-C1: the rules panel starts higher (it was at 1004) so card text can be larger and
+ * still fit; the type ribbon moves up with it. The art behind keeps its full-bleed box.
+ */
+const PANEL_TOP = 912;
+const RULES_TOP = PANEL_TOP + 26;
 const GEM_INNER = hexPoints(38);
 
 export interface CardProps {
@@ -187,10 +195,10 @@ export function Card({ card, flavor, hp }: CardProps) {
 
   const typeWords = [card.type, ...card.tags, card.rarity].map((word) => word.toUpperCase());
   const typeLine = typeWords.join(' · ');
-  // The ribbon holds about 24 characters at full size; squeeze longer lines to fit.
-  const squeeze = typeLine.length > 24 ? { textLength: 500, lengthAdjust: 'spacingAndGlyphs' } : {};
+  // The ribbon holds about 21 characters at full size; squeeze longer lines to fit.
+  const squeeze = typeLine.length > 21 ? { textLength: 500, lengthAdjust: 'spacingAndGlyphs' } : {};
 
-  const rulesBottom = flavor ? 1196 : 1326;
+  const rulesBottom = flavor ? 1196 : 1330;
   const Art = CARD_ART[card.id];
   const painting = Art ? undefined : CARD_PAINTINGS[card.id];
 
@@ -325,15 +333,22 @@ export function Card({ card, flavor, hp }: CardProps) {
         <rect
           className="card__panel"
           x="62"
-          y="1004"
+          y={PANEL_TOP}
           width="876"
-          height="348"
+          height={1352 - PANEL_TOP}
           rx="10"
           fill={url('panel')}
           stroke={url('gold')}
         />
-        <rect className="card__panel-inner" x="72" y="1014" width="856" height="328" rx="6" />
-        <foreignObject x="96" y="1036" width="808" height={rulesBottom - 1036}>
+        <rect
+          className="card__panel-inner"
+          x="72"
+          y={PANEL_TOP + 10}
+          width="856"
+          height={1332 - PANEL_TOP}
+          rx="6"
+        />
+        <foreignObject x="84" y={RULES_TOP} width="832" height={rulesBottom - RULES_TOP}>
           <div className="card__rules">
             <RulesText text={card.text} />
           </div>
@@ -368,21 +383,26 @@ export function Card({ card, flavor, hp }: CardProps) {
         )}
 
         {/* Type ribbon, over the top edge of the rules panel. */}
-        <path className="card__ribbon-tail" d="M232 972 H190 L212 996 L190 1020 H232 Z" />
-        <path className="card__ribbon-tail" d="M768 972 H810 L788 996 L810 1020 H768 Z" />
-        <path
-          className="card__ribbon"
-          fill={url('ribbon')}
-          d="M246 960 H754 L768 990 L754 1020 H246 L232 990 Z"
-        />
-        <text className="card__ribbon-text" x="500" y="999" {...squeeze}>
-          {typeWords.map((word, i) => (
-            <tspan key={word} className={i >= 1 && i <= card.tags.length ? 'card__tag' : undefined}>
-              {i > 0 ? ' · ' : ''}
-              {word}
-            </tspan>
-          ))}
-        </text>
+        <g transform={`translate(0 ${PANEL_TOP - 1004})`}>
+          <path className="card__ribbon-tail" d="M232 972 H190 L212 996 L190 1020 H232 Z" />
+          <path className="card__ribbon-tail" d="M768 972 H810 L788 996 L810 1020 H768 Z" />
+          <path
+            className="card__ribbon"
+            fill={url('ribbon')}
+            d="M246 960 H754 L768 990 L754 1020 H246 L232 990 Z"
+          />
+          <text className="card__ribbon-text" x="500" y="999" {...squeeze}>
+            {typeWords.map((word, i) => (
+              <tspan
+                key={word}
+                className={i >= 1 && i <= card.tags.length ? 'card__tag' : undefined}
+              >
+                {i > 0 ? ' · ' : ''}
+                {word}
+              </tspan>
+            ))}
+          </text>
+        </g>
       </svg>
     </article>
   );

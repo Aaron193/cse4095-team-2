@@ -62,6 +62,9 @@ export function AppHeader() {
           <NavLink className="app-header__link" to={ROUTES.leaderboard}>
             Leaderboard
           </NavLink>
+          <NavLink className="app-header__link" to={ROUTES.howToPlay}>
+            How to play
+          </NavLink>
           {user ? (
             <NavLink className="app-header__link" to={ROUTES.profile}>
               Profile

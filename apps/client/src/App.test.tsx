@@ -135,13 +135,13 @@ describe('Session restore after a reload', () => {
     expect(within(header()).getByText('Delver')).toBeInTheDocument();
     expect(within(header()).getByRole('button', { name: 'Log out' })).toBeInTheDocument();
     expect(within(header()).queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument();
-    expect(navLinks()).toEqual(['Today', 'Leaderboard', 'Profile']);
+    expect(navLinks()).toEqual(['Today', 'Leaderboard', 'How to play', 'Profile']);
   });
 
   it('is logged out when GET /api/me answers 401', async () => {
     renderAt('/');
     expect(await within(header()).findByRole('link', { name: 'Log in' })).toBeInTheDocument();
-    expect(navLinks()).toEqual(['Today', 'Leaderboard']);
+    expect(navLinks()).toEqual(['Today', 'Leaderboard', 'How to play']);
   });
 
   it('sends a logged-in player away from /login', async () => {
@@ -205,7 +205,7 @@ describe('Header', () => {
     expect(sessionUser()).toBeUndefined();
     expect(within(header()).queryByText('Delver')).not.toBeInTheDocument();
     expect(within(header()).getByRole('link', { name: 'Log in' })).toBeInTheDocument();
-    expect(navLinks()).toEqual(['Today', 'Leaderboard']);
+    expect(navLinks()).toEqual(['Today', 'Leaderboard', 'How to play']);
   });
 
   it('logs out from a page anyone can see, too', async () => {

@@ -152,6 +152,17 @@
   outline: var(--focus-ring);
 }
 
+/* Phones: with How to play (task P4-C3) the links need tighter spacing to stay on one row. */
+@media (max-width: 29.99rem) {
+  .app-header__nav {
+    column-gap: var(--space-4);
+  }
+
+  .app-header__link {
+    letter-spacing: var(--tracking-caps);
+  }
+}
+
 /* Very narrow phones: a smaller brand and tighter spacing, so each row still fits. */
 @media (max-width: 22.49rem) {
   .app-header__bar {
