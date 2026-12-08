@@ -1,4 +1,5 @@
 // The app shell and its routes (tasks P0-C1 and P1-D4), against the mock API (src/mocks).
+import { CARDS, ENEMIES } from '@daily-delve/shared';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http } from 'msw';
@@ -54,6 +55,34 @@ describe('App routes', () => {
   ])('%s renders the %s screen for anyone', async (path, name) => {
     renderAt(path);
     expect(await findHeading(name)).toBeInTheDocument();
+  });
+
+  it('/art-demo displays every card and sprite without a session', async () => {
+    renderAt('/art-demo');
+    expect(await findHeading('Art Demo')).toBeInTheDocument();
+
+    const map = screen.getByRole('region', { name: 'Map sprites' });
+    expect([...map.querySelectorAll('figcaption')].map((caption) => caption.textContent)).toEqual([
+      'The Delver',
+      'Fight',
+      'Elite',
+      'Shrine',
+      'Boss',
+    ]);
+    expect(map.querySelectorAll('canvas')).toHaveLength(5);
+
+    const combat = screen.getByRole('region', { name: 'Combat sprites' });
+    expect(
+      [...combat.querySelectorAll('figcaption')].map((caption) => caption.textContent),
+    ).toEqual(['The Delver', ...Object.values(ENEMIES).map(({ name }) => name)]);
+    expect(combat.querySelectorAll('img[src]')).toHaveLength(Object.keys(ENEMIES).length + 1);
+
+    const cards = screen.getByRole('region', { name: 'Cards' });
+    expect(
+      within(cards)
+        .getAllByRole('article')
+        .map((card) => card.getAttribute('aria-label')),
+    ).toEqual(Object.values(CARDS).map(({ name }) => name));
   });
 
   it.each([

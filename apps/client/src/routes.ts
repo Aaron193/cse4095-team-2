@@ -14,4 +14,5 @@ export const ROUTES = {
   selfcheck: '/selfcheck',
   /** The demo screens at their most crowded, for the layout test (task P3-C5). Not in the navigation. */
   layoutCheck: '/layout-check',
+  artDemo: '/art-demo',
 } as const;

@@ -665,6 +665,10 @@ No new features from Dec 1. Balance numbers may change until Thu Dec 3. From Fri
   - Do: Add a one-screen help modal: turn order, the three tags and statuses, scoring, official and practice runs.
   - Done when: It opens from the Today and combat screens, and a test finds each of the four topics.
 
+- [ ] **P4-C4 · Complete game art** — Owner: Codex — Needs: P3-A4, P3-C5
+  - Do: Illustrate the remaining cards and combat enemies, replace the inherited map sprites, and show the current art at `/art-demo`.
+  - Done when: All shipped card and enemy IDs resolve to dedicated art, the map has distinct sprites, and the demo displays every card and sprite.
+
 ### P4 Stream D
 
 - [ ] **P4-D1 · Demo script** — Owner: ____ — Needs: P3-T1

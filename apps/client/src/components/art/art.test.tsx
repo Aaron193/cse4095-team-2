@@ -1,9 +1,18 @@
+import { CARDS, ENEMIES } from '@daily-delve/shared';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { CARD_ART } from './index.ts';
 import { seeded } from './kit.tsx';
+import { CARD_PAINTINGS } from './paintings.ts';
+import { ENEMY_PORTRAITS } from './portraits.ts';
 
 describe('card art', () => {
+  it('registers exactly one illustration for every card', () => {
+    const illustrated = [...Object.keys(CARD_ART), ...Object.keys(CARD_PAINTINGS)];
+    expect(illustrated.sort()).toEqual(Object.keys(CARDS).sort());
+    expect(new Set(Object.values(CARD_PAINTINGS)).size).toBe(Object.keys(CARD_PAINTINGS).length);
+  });
+
   it.each(Object.keys(CARD_ART))('%s draws a lit scene with no image files', (cardId) => {
     const Art = CARD_ART[cardId]!;
     const { container } = render(
@@ -42,6 +51,13 @@ describe('card art', () => {
     const ids = [...container.querySelectorAll('[id]')].map((node) => node.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.every((id) => id.startsWith('one-art-') || id.startsWith('two-art-'))).toBe(true);
+  });
+});
+
+describe('enemy art', () => {
+  it('registers a distinct portrait for every combat enemy', () => {
+    expect(Object.keys(ENEMY_PORTRAITS).sort()).toEqual(Object.keys(ENEMIES).sort());
+    expect(new Set(Object.values(ENEMY_PORTRAITS)).size).toBe(Object.keys(ENEMIES).length);
   });
 });
 
