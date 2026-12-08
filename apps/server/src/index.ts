@@ -5,6 +5,7 @@ import { createApp } from './app.ts';
 import { findClientBuild } from './client.ts';
 import { loadConfig } from './config.ts';
 import { createDbFromEnv, runMigrations } from './db/knex.ts';
+import { claudeFlavorSource } from './services/flavor.ts';
 
 const port = Number(process.env.PORT ?? 3000);
 
@@ -15,7 +16,10 @@ const db = createDbFromEnv();
 await runMigrations(db);
 
 const clientDir = findClientBuild();
-const app = createApp({ db, now: () => new Date(), config, clientDir });
+// Task O4-B1: each new day's flavor comes from Claude when an API key is set; otherwise every
+// day gets the fixed fallback name.
+const flavor = process.env.ANTHROPIC_API_KEY ? claudeFlavorSource() : null;
+const app = createApp({ db, now: () => new Date(), config, clientDir, flavor });
 app.listen(port, () => {
   const serving = clientDir ? 'the app and the API' : 'the API (no client build)';
   console.log(`Daily Delve is serving ${serving} on http://localhost:${port}`);

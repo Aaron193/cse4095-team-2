@@ -1,7 +1,7 @@
 // Task P1-B6: getOrCreateDungeon and GET /api/dungeons/today (TODO.md, Reference R5).
 import type { Express } from 'express';
 import type { Knex } from 'knex';
-import { ENGINE_VERSION, dailyModifiers } from '@daily-delve/shared';
+import { ENGINE_VERSION, FALLBACK_FLAVOR, dailyModifiers } from '@daily-delve/shared';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { AppContext } from '../src/context.ts';
@@ -74,6 +74,7 @@ describe('GET /api/dungeons/today', () => {
       seed: SEED_2026_11_12,
       engineVersion: ENGINE_VERSION,
       modifiers: MODS_2026_11_12,
+      flavor: FALLBACK_FLAVOR,
       officialRun: null,
     });
   });
@@ -94,6 +95,7 @@ describe('GET /api/dungeons/today', () => {
         date: '2026-11-12',
         seed: SEED_2026_11_12,
         modifiers: JSON.stringify(MODS_2026_11_12),
+        flavor: JSON.stringify(FALLBACK_FLAVOR),
         created_at: FIXED_NOW.toISOString(),
       },
     ]);
@@ -142,6 +144,7 @@ describe('getOrCreateDungeon', () => {
       date: '2026-11-13',
       seed: SEED_2026_11_13,
       modifiers: MODS_2026_11_13,
+      flavor: FALLBACK_FLAVOR,
       createdAt: FIXED_NOW.toISOString(),
     });
     expect(await getOrCreateDungeon(ctx(), '2026-11-13')).toEqual(created);

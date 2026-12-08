@@ -8,7 +8,8 @@ import type { LeaderboardEntry, LeaderboardResponse } from '@daily-delve/shared'
 import type { AppContext } from '../context.ts';
 import { officialRank, officialSlot } from './runs.ts';
 import { mapRun } from '../db/rows.ts';
-import type { RunRow } from '../db/rows.ts';
+import type { DailyDungeonRow, RunRow } from '../db/rows.ts';
+import { readFlavor } from './flavor.ts';
 
 /** The R5 leaderboard order, for knex's orderBy. */
 export const LEADERBOARD_ORDER = [
@@ -73,8 +74,13 @@ export async function getLeaderboard(
     if (mine) me = toEntry(mine, await officialRank(ctx, mapRun(mine)), userId);
   }
 
+  // Task O4-B1: the day's flavor, without creating the day (a past or unplayed day has the
+  // fallback).
+  const day = await db<DailyDungeonRow>('daily_dungeons').where({ date }).first('flavor');
+
   return {
     date,
+    flavor: readFlavor(day?.flavor),
     total: Number(counted[0]?.count ?? 0),
     entries: rows.map((row, i) => toEntry(row, offset + i + 1, userId)),
     me,

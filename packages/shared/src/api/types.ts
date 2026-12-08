@@ -79,12 +79,26 @@ export interface RunSummary {
   submittedAt: string;
 }
 
+/** A day's dungeon name and theme line (task O4-B1): display text only. */
+export interface DungeonFlavor {
+  name: string;
+  theme: string;
+}
+
+/** The flavor of a day whose model answer could not be used, or that has none (task O4-B1). */
+export const FALLBACK_FLAVOR: Readonly<DungeonFlavor> = Object.freeze({
+  name: 'The Daily Delve',
+  theme: 'Every dawn the stair winds down somewhere new.',
+});
+
 export interface TodayResponse {
   date: string;
   seed: string;
   engineVersion: string;
   /** The day's modifier ids (task O3-B1): pass them to createRun. */
   modifiers: string[];
+  /** The day's name and theme (task O4-B1), or the fixed fallback. */
+  flavor: DungeonFlavor;
   /** null when logged out or not yet submitted */
   officialRun: RunSummary | null;
 }
@@ -129,6 +143,8 @@ export interface LeaderboardEntry {
 
 export interface LeaderboardResponse {
   date: string;
+  /** The day's name and theme (task O4-B1), or the fixed fallback. */
+  flavor: DungeonFlavor;
   total: number;
   entries: LeaderboardEntry[];
   /** caller's row, even when off this page */

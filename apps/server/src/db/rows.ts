@@ -1,7 +1,8 @@
 // Row types and one row-mapping function per table (TODO.md, Reference R6).
 // SQLite returns booleans as 0 and 1 and Postgres as true and false, so rows are always
 // read through these functions and never used raw.
-import type { Action, RunSummary, User } from '@daily-delve/shared';
+import type { Action, DungeonFlavor, RunSummary, User } from '@daily-delve/shared';
+import { readFlavor } from '../services/flavor.ts';
 
 type DbBoolean = boolean | 0 | 1;
 
@@ -32,6 +33,8 @@ export interface DailyDungeonRow {
   seed: string;
   /** The day's modifier ids as a JSON array (task O3-B1). */
   modifiers?: string;
+  /** The day's flavor as JSON { name, theme }, or null (task O4-B1). */
+  flavor?: string | null;
   created_at: string;
 }
 
@@ -39,12 +42,19 @@ export interface DailyDungeon {
   date: string;
   seed: string;
   modifiers: string[];
+  flavor: DungeonFlavor;
   createdAt: string;
 }
 
 export function mapDailyDungeon(row: DailyDungeonRow): DailyDungeon {
   const modifiers = row.modifiers ? (JSON.parse(row.modifiers) as string[]) : [];
-  return { date: row.date, seed: row.seed, modifiers, createdAt: row.created_at };
+  return {
+    date: row.date,
+    seed: row.seed,
+    modifiers,
+    flavor: readFlavor(row.flavor),
+    createdAt: row.created_at,
+  };
 }
 
 export interface RunRow {

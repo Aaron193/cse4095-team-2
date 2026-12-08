@@ -23,6 +23,7 @@ export function dungeonsRouter(ctx: AppContext): Router {
         seed: dungeon.seed,
         engineVersion: ENGINE_VERSION,
         modifiers: dungeon.modifiers,
+        flavor: dungeon.flavor,
         officialRun: official ? toRunSummary(official) : null,
       };
       res.json(body);

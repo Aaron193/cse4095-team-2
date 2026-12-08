@@ -7,6 +7,7 @@ import { createApp } from '../src/app.ts';
 import type { AppConfig } from '../src/config.ts';
 import { createDb, MEMORY_SQLITE, runMigrations } from '../src/db/knex.ts';
 import { SESSION_COOKIE } from '../src/middleware/session.ts';
+import type { FlavorSource } from '../src/services/flavor.ts';
 
 /**
  * A fresh, migrated database for one test. Uses Postgres when DATABASE_URL is set
@@ -54,6 +55,8 @@ export interface TestAppOptions {
   now?: () => Date;
   /** Changes to testConfig. */
   config?: Partial<AppConfig>;
+  /** Where new days' flavor comes from (task O4-B1). Left out: the fallback. */
+  flavor?: FlavorSource | null;
 }
 
 /** The real app on `db`, with testConfig and the fixed clock unless told otherwise. */
@@ -62,6 +65,7 @@ export function createTestApp(db: Knex, options: TestAppOptions = {}): Express {
     db,
     now: options.now ?? fixedNow,
     config: { ...testConfig, ...options.config },
+    flavor: options.flavor ?? null,
   });
 }
 

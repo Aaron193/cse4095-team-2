@@ -1,8 +1,9 @@
 // Request, response, and error types for the REST API (TODO.md, Reference R5).
-export { ERROR_CODES } from './types.ts';
+export { ERROR_CODES, FALLBACK_FLAVOR } from './types.ts';
 export type {
   ApiError,
   DeleteMeRequest,
+  DungeonFlavor,
   ErrorCode,
   Health,
   LeaderboardEntry,

@@ -6,6 +6,7 @@ import { dailyModifiers } from '@daily-delve/shared';
 import type { Knex } from 'knex';
 import type { AppContext } from '../context.ts';
 import { mapDailyDungeon } from '../db/rows.ts';
+import { makeFlavor } from './flavor.ts';
 import type { DailyDungeon, DailyDungeonRow } from '../db/rows.ts';
 
 /** The UTC day of `at` as "YYYY-MM-DD" (R5: days are UTC dates). */
@@ -29,7 +30,7 @@ async function findDungeon(db: Knex, date: string): Promise<DailyDungeon | null>
  * row wins, and every request then reads that row.
  */
 export async function getOrCreateDungeon(
-  { db, now, config }: AppContext,
+  { db, now, config, flavor }: AppContext,
   date: string,
 ): Promise<DailyDungeon> {
   const existing = await findDungeon(db, date);
@@ -40,6 +41,8 @@ export async function getOrCreateDungeon(
     date,
     seed,
     modifiers: JSON.stringify(dailyModifiers(seed)),
+    // Task O4-B1: asked only for a day not yet stored. Only the date is sent; never the seed.
+    flavor: JSON.stringify(await makeFlavor(flavor, date, now())),
     created_at: now().toISOString(),
   };
   await db('daily_dungeons').insert(row).onConflict('date').ignore();

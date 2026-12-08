@@ -57,12 +57,14 @@ const run: RunSummary = {
   submittedAt: '2026-11-12T01:00:00.000Z',
 };
 const rejectedRun: RunSummary = { ...run, verified: false, rejectReason: 'x', outcome: null };
+const flavor = { name: 'The Sunken Forge', theme: 'Steam hisses where the river met the fire.' };
 const today: TodayResponse[] = [
   {
     date: '2026-11-12',
     seed: 'a3f9c2d4e5b60718',
     engineVersion: ENGINE_VERSION,
     modifiers: [],
+    flavor,
     officialRun: null,
   },
   {
@@ -70,6 +72,7 @@ const today: TodayResponse[] = [
     seed: 'a3f9c2d4e5b60718',
     engineVersion: ENGINE_VERSION,
     modifiers: ['hot-and-cold', 'iron-hides'],
+    flavor,
     officialRun: run,
   },
 ];
@@ -96,8 +99,8 @@ const entry: LeaderboardEntry = {
   isMe: true,
 };
 const board: LeaderboardResponse[] = [
-  { date: '2026-11-12', total: 1, entries: [entry], me: entry },
-  { date: '2026-11-12', total: 0, entries: [], me: null },
+  { date: '2026-11-12', flavor, total: 1, entries: [entry], me: entry },
+  { date: '2026-11-12', flavor, total: 0, entries: [], me: null },
 ];
 
 describe('API contract (R5)', () => {

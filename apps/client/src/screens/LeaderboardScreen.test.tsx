@@ -1,5 +1,6 @@
 // The leaderboard on the mock API (task P2-D4): a full page, the empty state, and my row
 // highlighted, or pinned when it is off the page. The mock seeds twelve official runs today.
+import { FALLBACK_FLAVOR } from '@daily-delve/shared';
 import type { LeaderboardResponse } from '@daily-delve/shared';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -74,6 +75,7 @@ describe('LeaderboardScreen', () => {
       http.get('/api/leaderboard', () =>
         HttpResponse.json<LeaderboardResponse>({
           date: '2026-11-29',
+          flavor: FALLBACK_FLAVOR,
           total: 0,
           entries: [],
           me: null,

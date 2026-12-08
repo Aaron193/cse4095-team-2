@@ -8,6 +8,7 @@ import { clientRouter } from './client.ts';
 import { resolveConfig } from './config.ts';
 import type { AppConfig } from './config.ts';
 import type { AppContext } from './context.ts';
+import type { FlavorSource } from './services/flavor.ts';
 import { errorHandler, notFoundHandler } from './middleware/errors.ts';
 import { authRateLimit, jsonBody, securityHeaders } from './middleware/security.ts';
 import { sessionMiddleware } from './middleware/session.ts';
@@ -25,6 +26,8 @@ export interface AppDeps {
   now: () => Date;
   /** Missing fields fall back to the development defaults in src/config.ts. */
   config?: Partial<AppConfig>;
+  /** Where each new day's flavor comes from (task O4-B1). Left out: the fixed fallback. */
+  flavor?: FlavorSource | null;
   /**
    * A client build (apps/client/dist) to serve at every non-/api path, as in production.
    * Left out in development, where Vite serves the client, and in API tests.
@@ -33,7 +36,12 @@ export interface AppDeps {
 }
 
 export function createApp(deps: AppDeps): Express {
-  const ctx: AppContext = { db: deps.db, now: deps.now, config: resolveConfig(deps.config) };
+  const ctx: AppContext = {
+    db: deps.db,
+    now: deps.now,
+    config: resolveConfig(deps.config),
+    flavor: deps.flavor ?? null,
+  };
 
   const app = express();
   app.disable('x-powered-by');

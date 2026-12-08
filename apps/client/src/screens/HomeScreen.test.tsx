@@ -1,5 +1,5 @@
 // Today's dungeon (task P2-C8), against the mock API (src/mocks).
-import { ENGINE_VERSION, MODIFIERS } from '@daily-delve/shared';
+import { ENGINE_VERSION, FALLBACK_FLAVOR, MODIFIERS } from '@daily-delve/shared';
 import type { TodayResponse } from '@daily-delve/shared';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -58,6 +58,7 @@ describe("Today's dungeon", () => {
             seed: 'modifier-day',
             engineVersion: ENGINE_VERSION,
             modifiers,
+            flavor: FALLBACK_FLAVOR,
             officialRun: null,
           }),
         { once: true },

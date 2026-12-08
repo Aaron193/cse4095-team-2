@@ -753,7 +753,7 @@ starting it if it will not fit one small pull request.
 
 ## O4 AI flavor text
 
-- [ ] **O4-B1 · Generate and store flavor** — Owner: ____ — Needs: P3-T1
+- [x] **O4-B1 · Generate and store flavor** — Owner: Tyler Kazlauskas — Needs: P3-T1
   - Do: Add a `flavor` column to `daily_dungeons`. When a day is created, ask a model for a dungeon name and theme line, validate against a strict JSON schema, and fall back to a fixed name on any failure. Flavor never reaches the engine.
   - Done when: Tests cover a valid response, an invalid response using the fallback, and that the seed and verification are unaffected.
 
@@ -839,7 +839,7 @@ requests.
 - In production one Express process serves the built client and the API from one origin.
 - Tools: TypeScript (strict), Vitest, supertest, Testing Library, MSW, Playwright, zod, Knex with `better-sqlite3` and `pg`, `express-session`, bcryptjs, helmet, express-rate-limit.
 - Commands, from the repo root: `npm install`, `npm run dev`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm start`. One workspace: add `-w apps/server`, `-w apps/client`, or `-w packages/shared`.
-- Environment variables (server): `DATABASE_URL` (unset means SQLite), `SESSION_SECRET`, `SEED_SECRET`, `PORT` (default 3000), `NODE_ENV`.
+- Environment variables (server): `DATABASE_URL` (unset means SQLite), `SESSION_SECRET`, `SEED_SECRET`, `PORT` (default 3000), `NODE_ENV`, and optional `ANTHROPIC_API_KEY` (O4-B1: unset means every day gets the fallback flavor).
 
 ## R2 Determinism rules for `packages/shared/src/engine`
 
@@ -1154,6 +1154,7 @@ interface RunSummary {
 interface TodayResponse {
   date: string; seed: string; engineVersion: string;
   modifiers: string[];                       // O3-B1: the day's modifier ids, for createRun
+  flavor: DungeonFlavor;                     // O4-B1: the day's name and theme, or the fallback
   officialRun: RunSummary | null;            // null when logged out or not yet submitted
 }
 
@@ -1173,8 +1174,12 @@ interface LeaderboardEntry {
   nodesCleared: number; score: number; turns: number;
   submittedAt: string; isMe: boolean;
 }
+interface DungeonFlavor { name: string; theme: string }   // O4-B1: display text only
+// FALLBACK_FLAVOR (exported): { name: 'The Daily Delve', theme: 'Every dawn the stair winds down somewhere new.' }
+
 interface LeaderboardResponse {
   date: string; total: number;
+  flavor: DungeonFlavor;                     // O4-B1: the day's, or the fallback
   entries: LeaderboardEntry[];
   me: LeaderboardEntry | null;               // caller's row, even when off this page
 }
@@ -1214,9 +1219,8 @@ per table, because SQLite returns 0 and 1.
 | `date` | text | primary key, `YYYY-MM-DD` |
 | `seed` | text | |
 | `modifiers` | text | O3-B1: JSON array of modifier ids, `dailyModifiers(seed)`; default `'[]'` |
+| `flavor` | text | O4-B1: JSON `{ name, theme }` from the model, checked by a strict schema; null or invalid reads as the fallback |
 | `created_at` | text | |
-
-Optional features later add a `flavor` column.
 
 **runs**
 
