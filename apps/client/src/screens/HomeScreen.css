@@ -17,6 +17,16 @@
   color: var(--color-gold-bright);
 }
 
+.today__help {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.today__help a {
+  color: var(--color-gold-bright);
+  font-weight: 700;
+}
+
 .today__date {
   margin: 0;
   font-family: var(--font-display);

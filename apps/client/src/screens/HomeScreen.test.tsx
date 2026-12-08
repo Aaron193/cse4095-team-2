@@ -111,6 +111,14 @@ describe("Today's dungeon", () => {
     expect(screen.queryByRole('list', { name: "Today's modifiers" })).not.toBeInTheDocument();
   });
 
+  it('links to How to play (task P4-C3)', async () => {
+    renderToday();
+    expect(screen.getByRole('link', { name: 'Learn how to play' })).toHaveAttribute(
+      'href',
+      '/how-to-play',
+    );
+  });
+
   it('before the official run: offers Official run and Practice run', async () => {
     logInAs(DEMO_USERNAME);
     renderToday();

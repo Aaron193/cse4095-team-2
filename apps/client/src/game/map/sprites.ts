@@ -1,24 +1,20 @@
-// 8x8 pixel sprites, drawn at 2x onto 16px tiles (task P2-C1). Ported from the grid-dungeon
-// prototype (prototypes/dungeon-puzzle/src/client/sprites.ts), keeping only what the MVP map
-// shows: the player, one sprite per site type, and (task O6-A2) the roamers and the crate.
-// Each sprite is 8 rows separated by '/', one character per pixel; '.' is transparent and
-// every other character is a palette key.
+// 8x8 pixel sprites, drawn at 2x onto 16px tiles. Each sprite is 8 rows separated by '/',
+// one character per pixel. A dot is transparent and every other character is a palette key.
+// Tasks O1-A2, O2-A1, and O6-A2 add the merchant, forge, roamer, and crate sprites.
 import type { MapNode } from '@daily-delve/shared';
 
 const PAL: Record<string, string> = {
   k: '#15121c',
   w: '#ffffff',
   h: '#e8c170',
-  c: '#3d6bb8',
-  d: '#243a6b',
-  g: '#5ac54f',
-  G: '#2f8a3a',
-  s: '#b8c0d0',
-  S: '#6a7288',
-  r: '#e04a2a',
+  c: '#8170c5',
+  d: '#514176',
+  s: '#d5e3ec',
+  S: '#7e91ad',
+  r: '#df6a68',
   y: '#ffe060',
   Y: '#c89a20',
-  v: '#7a4ab8',
+  v: '#a478cc',
   i: '#9fe8ff',
   I: '#4aa0d0',
   p: '#8a5fb8',
@@ -30,20 +26,21 @@ const PAL: Record<string, string> = {
 export type SpriteName = 'player' | MapNode['type'] | 'slime' | 'bat' | 'crate';
 
 const ART: Record<SpriteName, string> = {
-  player: '..cccc../.cccccc./.chhhhc./.chkhkc./..hhhh../.cccccc./.cdccdc./..d..d..',
-  // A slime for an ordinary fight.
-  fight: '......../......../..gggg../.gggggg./gwkggwkg/gggggggg/GggggggG/.GGGGGG.',
-  // A crested knight for an elite.
-  elite: '...r..../..ssss../.sskkss./.ssssss./SssssssS/.sSSSSs./.ss..ss./.SS..SS.',
+  // The Delver's purple hood and lantern.
+  player: '.ccc..../cccdc.../cdkkc.y./dchhc.yY/.dddd.Y./cccdcyY./.cdcc.../.d.d....',
+  // Crossed blades for any ordinary encounter.
+  fight: 'ss....ss/.ss..ss./..ssss../...ss.../..S..S../.yY..Yy./.Yy..yY./Y......Y',
+  // A silver shield with a red center for an elite encounter.
+  elite: '..sSSs../.sSSSSs./.sSrrSs./.sSrrSs./.sSSSSs./..sSSs../...ss.../........',
   // A glowing font for a shrine.
   shrine: '...ii.../..iwwi../...ii.../.YyyyyY./..YyyY../...Yy.../..YyyY../.YYYYYY.',
+  // The Hollow King's cracked crown and dark visor.
+  boss: '.y.y..y./.YyyyYY./..vkkv../.vkyykv./.vvkkvv./vvvkkvvv/.vv..vv./........',
   // A bulging coin purse for a merchant (task O1-A2).
   merchant: '...kk.../..kyyk../...yy.../.yyyyyy./yyyYYyyy/yyYyyYyy/yyyYYyyy/.YYYYYY.',
   // An anvil with a spark for a forge (task O2-A1).
   forge: '....y.../...yry../....y.../.SSSSSS./SssssssS/..SssS../.SSSSSS./SSSSSSSS',
-  // The crowned warden for the boss.
-  boss: '.y.yy.y./.yyyyyy./.vkvvkv./.vvvvvv./vvvyyvvv/.vvvvvv./.vv..vv./.kk..kk.',
-  // Task O6-A2: the roamers and the crate. A roaming slime is paler than a fight site's.
+  // Task O6-A2: the roamers and the crate.
   slime: '......../......../..iiii../.iiiiii./iwkiiwki/iiiiiiii/IiiiiiiI/.IIIIII.',
   bat: '......../p......p/pp.pp.pp/pppppppp/pPrpprPp/.PppppP./..p..p../........',
   crate: 'MMMMMMMM/MmmMMmmM/MmMmmMmM/MMmmmmMM/MMmmmmMM/MmMmmMmM/MmmMMmmM/MMMMMMMM',

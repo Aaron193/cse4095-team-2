@@ -1,4 +1,5 @@
 // The app shell and its routes (tasks P0-C1 and P1-D4), against the mock API (src/mocks).
+import { CARDS, ENEMIES } from '@daily-delve/shared';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http } from 'msw';
@@ -54,6 +55,39 @@ describe('App routes', () => {
   ])('%s renders the %s screen for anyone', async (path, name) => {
     renderAt(path);
     expect(await findHeading(name)).toBeInTheDocument();
+  });
+
+  it('/art-demo displays every card and sprite without a session', async () => {
+    renderAt('/art-demo');
+    expect(await findHeading('Art Demo')).toBeInTheDocument();
+
+    const map = screen.getByRole('region', { name: 'Map sprites' });
+    expect([...map.querySelectorAll('figcaption')].map((caption) => caption.textContent)).toEqual([
+      'The Delver',
+      'Fight',
+      'Elite',
+      'Shrine',
+      'Boss',
+      'Merchant',
+      'Forge',
+      'Slime (roaming)',
+      'Bat (roaming)',
+      'Crate',
+    ]);
+    expect(map.querySelectorAll('canvas')).toHaveLength(10);
+
+    const combat = screen.getByRole('region', { name: 'Combat sprites' });
+    expect(
+      [...combat.querySelectorAll('figcaption')].map((caption) => caption.textContent),
+    ).toEqual(['The Delver', ...Object.values(ENEMIES).map(({ name }) => name)]);
+    expect(combat.querySelectorAll('img[src]')).toHaveLength(Object.keys(ENEMIES).length + 1);
+
+    const cards = screen.getByRole('region', { name: 'Cards' });
+    expect(
+      within(cards)
+        .getAllByRole('article')
+        .map((card) => card.getAttribute('aria-label')),
+    ).toEqual(Object.values(CARDS).map(({ name }) => name));
   });
 
   it.each([
@@ -135,13 +169,13 @@ describe('Session restore after a reload', () => {
     expect(within(header()).getByText('Delver')).toBeInTheDocument();
     expect(within(header()).getByRole('button', { name: 'Log out' })).toBeInTheDocument();
     expect(within(header()).queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument();
-    expect(navLinks()).toEqual(['Today', 'Leaderboard', 'Profile']);
+    expect(navLinks()).toEqual(['Today', 'Leaderboard', 'How to play', 'Profile']);
   });
 
   it('is logged out when GET /api/me answers 401', async () => {
     renderAt('/');
     expect(await within(header()).findByRole('link', { name: 'Log in' })).toBeInTheDocument();
-    expect(navLinks()).toEqual(['Today', 'Leaderboard']);
+    expect(navLinks()).toEqual(['Today', 'Leaderboard', 'How to play']);
   });
 
   it('sends a logged-in player away from /login', async () => {
@@ -205,7 +239,7 @@ describe('Header', () => {
     expect(sessionUser()).toBeUndefined();
     expect(within(header()).queryByText('Delver')).not.toBeInTheDocument();
     expect(within(header()).getByRole('link', { name: 'Log in' })).toBeInTheDocument();
-    expect(navLinks()).toEqual(['Today', 'Leaderboard']);
+    expect(navLinks()).toEqual(['Today', 'Leaderboard', 'How to play']);
   });
 
   it('logs out from a page anyone can see, too', async () => {

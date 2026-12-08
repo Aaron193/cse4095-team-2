@@ -3,7 +3,9 @@ import { AuthProvider } from './auth/AuthContext.tsx';
 import { RequireAuth } from './auth/RequireAuth.tsx';
 import { AppHeader } from './components/AppHeader.tsx';
 import { ROUTES } from './routes.ts';
+import { ArtDemoScreen } from './screens/ArtDemoScreen.tsx';
 import { HomeScreen } from './screens/HomeScreen.tsx';
+import { HowToPlayScreen } from './screens/HowToPlayScreen.tsx';
 import { LayoutCheckScreen } from './screens/LayoutCheckScreen.tsx';
 import { LeaderboardScreen } from './screens/LeaderboardScreen.tsx';
 import { LoginScreen } from './screens/LoginScreen.tsx';
@@ -26,8 +28,10 @@ export function App() {
             <Route path={ROUTES.login} element={<LoginScreen />} />
             <Route path={ROUTES.register} element={<RegisterScreen />} />
             <Route path={ROUTES.leaderboard} element={<LeaderboardScreen />} />
+            <Route path={ROUTES.howToPlay} element={<HowToPlayScreen />} />
             <Route path={ROUTES.selfcheck} element={<SelfCheckScreen />} />
             <Route path={ROUTES.layoutCheck} element={<LayoutCheckScreen />} />
+            <Route path={ROUTES.artDemo} element={<ArtDemoScreen />} />
 
             {/* Logged-in players only. A logged-out visitor goes to /login and comes back. */}
             <Route element={<RequireAuth />}>

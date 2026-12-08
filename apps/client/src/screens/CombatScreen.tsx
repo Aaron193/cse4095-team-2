@@ -1,16 +1,20 @@
 // The combat screen (task P1-C5; Docs/screens.md, Combat). It draws a game whose state is in
 // combat and turns clicks into actions for the game store. What can be played, and on whom,
 // comes from legalActions; the screen never works out a result itself.
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { CARDS, legalActions } from '@daily-delve/shared';
-import { splitName } from '../components/Card.tsx';
+import type { Action } from '@daily-delve/shared';
+import { Card, splitName } from '../components/Card.tsx';
 import { DeckButton } from '../components/DeckViewer.tsx';
 import { Enemy } from '../components/Enemy.tsx';
 import { Hand } from '../components/Hand.tsx';
 import { ModifierList } from '../components/ModifierList.tsx';
+import { HowToPlayDialog } from '../components/HowToPlay.tsx';
+import { Button } from '../components/ui/Button.tsx';
 import { PlayerPanel } from '../components/PlayerPanel.tsx';
 import type { Game } from '../game/useGame.ts';
+import { prefersReducedMotion } from '../game/motion.ts';
 import { useCardPlay } from '../game/useCardPlay.ts';
 import './CombatScreen.css';
 
@@ -51,6 +55,83 @@ function Embers() {
   );
 }
 
+/**
+ * Task P4-C2: a copy of a played card that flies from its place in the hand to its target (or
+ * up into the room, for a card with no target) and fades. Visual only: the play has already
+ * been dispatched, and the flight is drawn from the hand and enemy boxes on screen.
+ */
+interface Flight {
+  id: number;
+  cardId: string;
+  left: number;
+  top: number;
+  width: number;
+  dx: number;
+  dy: number;
+}
+
+function measureFlight(
+  root: HTMLElement | null,
+  action: Extract<Action, { type: 'playCard' }>,
+  cardId: string,
+): Omit<Flight, 'id'> | null {
+  if (!root) return null;
+  const slot = root.querySelectorAll('.hand__slot')[action.handIndex];
+  if (!slot) return null;
+  const box = root.getBoundingClientRect();
+  const from = slot.getBoundingClientRect();
+  const enemy =
+    action.target === undefined
+      ? undefined
+      : root.querySelectorAll('.combat__enemies > .enemy')[action.target];
+  const to = enemy?.getBoundingClientRect();
+  const toX = to ? to.left + to.width / 2 : box.left + box.width / 2;
+  const toY = to ? to.top + to.height * 0.45 : box.top + box.height * 0.4;
+  return {
+    cardId,
+    left: from.left - box.left,
+    top: from.top - box.top,
+    width: from.width,
+    dx: toX - (from.left + from.width / 2),
+    dy: toY - (from.top + from.height / 2),
+  };
+}
+
+function Flights({
+  flights,
+  onDone,
+}: {
+  flights: readonly Flight[];
+  onDone: (id: number) => void;
+}) {
+  return (
+    <div className="combat__flights" aria-hidden="true">
+      {flights.map((flight) => {
+        const card = CARDS[flight.cardId];
+        if (!card) return null;
+        const style = {
+          left: `${flight.left}px`,
+          top: `${flight.top}px`,
+          '--card-width': `${flight.width}px`,
+          '--dx': `${flight.dx}px`,
+          '--dy': `${flight.dy}px`,
+        } as CSSProperties;
+        return (
+          <div
+            key={flight.id}
+            className="combat__flight"
+            data-testid="card-flight"
+            style={style}
+            onAnimationEnd={() => onDone(flight.id)}
+          >
+            <Card card={card} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export interface CombatScreenProps {
   game: Game;
   /** The place shown at the top of the screen. */
@@ -69,8 +150,32 @@ export function CombatScreen({
 }: CombatScreenProps) {
   const { state, dispatch } = game;
   const actions = useMemo(() => legalActions(state), [state]);
-  const play = useCardPlay(actions, dispatch);
+
+  // Task P4-C2: a played card flies to its target. Off under reduced motion.
+  const root = useRef<HTMLDivElement>(null);
+  const [flights, setFlights] = useState<Flight[]>([]);
+  const nextFlight = useRef(0);
+  const hand = state.combat?.hand;
+  const playAndFly = useCallback(
+    (action: Action) => {
+      const cardId = action.type === 'playCard' ? hand?.[action.handIndex] : undefined;
+      if (action.type === 'playCard' && cardId && !prefersReducedMotion()) {
+        const flight = measureFlight(root.current, action, cardId);
+        if (flight) setFlights((list) => [...list, { ...flight, id: nextFlight.current++ }]);
+      }
+      dispatch(action);
+    },
+    [dispatch, hand],
+  );
+  const landed = useCallback(
+    (id: number) => setFlights((list) => list.filter((flight) => flight.id !== id)),
+    [],
+  );
+  const play = useCardPlay(actions, playAndFly);
   const { selected, cancel } = play;
+  // Task P4-C3: How to play opens over the fight, so the run is never left.
+  const [helpOpen, setHelpOpen] = useState(false);
+  const closeHelp = useCallback(() => setHelpOpen(false), []);
 
   // Escape puts a selected card back.
   useEffect(() => {
@@ -92,6 +197,7 @@ export function CombatScreen({
 
   return (
     <div
+      ref={root}
       className={classes.join(' ')}
       onClick={(event) => {
         // A click on the empty stage puts a selected card back.
@@ -109,6 +215,19 @@ export function CombatScreen({
           </p>
           <DeckButton deck={state.deck} />
           <ModifierList modifiers={state.modifiers} variant="compact" />
+          <Button
+            size="sm"
+            variant="ghost"
+            className="combat__help"
+            aria-label="How to play"
+            onClick={() => setHelpOpen(true)}
+          >
+            {/* A phone shows only the "?"; the button's name stays "How to play". */}
+            <span className="combat__help-long">How to play</span>
+            <span className="combat__help-short" aria-hidden="true">
+              ?
+            </span>
+          </Button>
         </div>
         <div className="combat__place">
           <h1 className="combat__place-name">{place}</h1>
@@ -170,6 +289,8 @@ export function CombatScreen({
           run={state}
         />
       </div>
+      <Flights flights={flights} onDone={landed} />
+      {helpOpen ? <HowToPlayDialog onClose={closeHelp} /> : null}
     </div>
   );
 }

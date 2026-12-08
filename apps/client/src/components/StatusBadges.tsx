@@ -32,9 +32,11 @@ export function StatusBadges({ statuses, strength = 0 }: StatusBadgesProps) {
         const Icon = STATUS_ICONS[status];
         const label = `${status} ${statuses[status]}`;
         return (
+          // Task P4-C2: the key carries the value, so a status that ticks (Burn halving, Poison
+          // falling, Chill gained) redraws its badge and plays the flash in StatusBadges.css.
           <li
-            key={status}
-            className={`badge badge--${status.toLowerCase()}`}
+            key={`${status}-${statuses[status]}`}
+            className={`badge badge--${status.toLowerCase()} badge--tick`}
             aria-label={label}
             aria-description={GLOSSARY[status]}
             title={`${label}: ${GLOSSARY[status]}`}

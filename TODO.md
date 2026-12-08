@@ -653,17 +653,21 @@ No new features from Dec 1. Balance numbers may change until Thu Dec 3. From Fri
 
 ### P4 Stream C
 
-- [ ] **P4-C1 · Game screen fixes from the bug bash** — Owner: ____ — Needs: P4-T1
+- [x] **P4-C1 · Game screen fixes from the bug bash** — Owner: Justin Morneau — Needs: P4-T1
   - Do: Fix game-screen issues labeled `demo-blocker`, then `polish` as time allows.
   - Done when: No game-screen `demo-blocker` is open.
 
-- [ ] **P4-C2 · Visual feedback** — Owner: ____ — Needs: P3-C5
+- [x] **P4-C2 · Visual feedback** — Owner: Justin Morneau — Needs: P3-C5
   - Do: Add CSS-only feedback: a damage number, a card-play transition, a flash when a status ticks. Respect `prefers-reduced-motion`. Animations never change or delay engine state.
   - Done when: The save-and-resume test still passes and a test confirms animations are off under reduced motion.
 
-- [ ] **P4-C3 · How to play** — Owner: ____ — Needs: P3-C3
+- [x] **P4-C3 · How to play** — Owner: Justin Morneau — Needs: P3-C3
   - Do: Add a one-screen help modal: turn order, the three tags and statuses, scoring, official and practice runs.
   - Done when: It opens from the Today and combat screens, and a test finds each of the four topics.
+
+- [ ] **P4-C4 · Complete game art** — Owner: Codex — Needs: P3-A4, P3-C5
+  - Do: Illustrate the remaining cards and combat enemies, replace the inherited map sprites, and show the current art at `/art-demo`.
+  - Done when: All shipped card and enemy IDs resolve to dedicated art, the map has distinct sprites, and the demo displays every card and sprite.
 
 ### P4 Stream D
 

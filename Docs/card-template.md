@@ -105,19 +105,17 @@ Three characters are drawn as SVG scenes, one per tag, and they set the style fo
 | `halvard`   | `HalvardArt.tsx`  | Bearded gatekeeper behind an ice tower shield, on a frozen rampart              | The frost crystal on his staff |
 | `bog-witch` | `BogWitchArt.tsx` | Hunched witch in a crooked hat stirring a cauldron in a swamp                   | The cauldron, from below       |
 
-The other seven starter cards are [painted](#painted-characters). A card whose id is in
+The other starter cards and all reward-only cards are [painted](#painted-characters). A card whose id is in
 neither `CARD_ART` nor `CARD_PAINTINGS` still draws: it gets a placeholder (its tag's symbol in
 a glow) until its character exists. That keeps a new card from blocking on its art, but a
 placeholder is not finished art.
 
 ### Painted characters
 
-`brother-ash`, `bryn`, `nix`, `pyra`, `rook`, `sera`, and `vex` use a painting instead of an
-SVG scene. Each painting was made with an image model, given a full-size render of `KipArt` as
-the style reference and a prompt that follows the rules below (one character, a full scene,
-the tag's color as the key light, the character's feet above y≈930). `Card.tsx` places it as
-an `<image>` in the art window with `preserveAspectRatio="xMidYMid slice"`, under the same
-vignette and frame as an SVG scene.
+The seven starter paintings (`brother-ash`, `bryn`, `nix`, `pyra`, `rook`, `sera`, and
+`vex`) used a full-size render of `KipArt` as a style reference. The same art window holds
+the 18 reward-only paintings. `Card.tsx` renders each painting as an `<image>` with
+`preserveAspectRatio="xMidYMid slice"` under the card's vignette and frame.
 
 To add or replace one: save a 2:3 image as `src/assets/cards/<id>.webp` (640×960, quality
 about 85, under 150 KB), import it in `src/components/art/paintings.ts` under the card's id,

@@ -27,11 +27,24 @@
   color: var(--color-gold-bright);
 }
 
-@media (width < 60rem) {
+/* Task P4-C3: the header gained a How to play link, so the badge is centred in the header only
+   where the links leave room for it (they end about 45rem in, logged in); elsewhere it sits
+   just under the header, at the right. */
+@media (width < 100rem) {
   .run-mode {
     top: calc(var(--header-height) + var(--space-2));
     right: var(--space-4);
     left: auto;
     transform: none;
+  }
+}
+
+/* Phones: the header's links take a second row, where a fixed badge would cover them. The
+   badge sits in the page instead, centred over the screen. */
+@media (width < 48rem) {
+  .run-mode {
+    position: static;
+    width: fit-content;
+    margin: var(--space-2) auto 0;
   }
 }

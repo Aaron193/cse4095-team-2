@@ -112,8 +112,9 @@ describe('Card', () => {
       </>,
     );
     expect(rules(screen.getByRole('article', { name: KIP.name })).className).toBe('card__text');
+    // Task P4-C1: text is larger, so a 57-character line now takes the smallest step.
     expect(rules(screen.getByRole('article', { name: BOG_WITCH.name }))).toHaveClass(
-      'card__text--medium',
+      'card__text--small',
     );
   });
 
