@@ -30,6 +30,10 @@ const everyAction: Action[] = [
   { type: 'pickReward', choice: null },
   { type: 'shrine', choice: 'heal' },
   { type: 'shrine', choice: 'remove', deckIndex: 4 },
+  { type: 'buyCard', index: 2 },
+  { type: 'buyCharm', index: 0 },
+  { type: 'rerollShop' },
+  { type: 'leaveShop' },
 ];
 
 function validPayload(): SubmitRunRequest {
@@ -127,6 +131,20 @@ describe('submitRunBody', () => {
           (b.actions as unknown[])[10] = { type: 'shrine', choice: 'remove' };
         },
         'actions.10.deckIndex',
+      ],
+      [
+        'a purchase without a stock index (O1-B1)',
+        (b) => {
+          (b.actions as unknown[])[11] = { type: 'buyCard' };
+        },
+        'actions.11.index',
+      ],
+      [
+        'a negative charm index (O1-B1)',
+        (b) => {
+          (b.actions as unknown[])[12] = { type: 'buyCharm', index: -1 };
+        },
+        'actions.12.index',
       ],
       [
         'a bad move direction',

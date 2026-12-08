@@ -71,9 +71,10 @@ const SAMPLE: RunState = {
     rng: { a: 2654435769, b: 1013904242, c: 3668340011, d: 2773480762 },
   },
   rewardOffers: null,
+  shop: null,
   stats: { turns: 2, comboTriggers: 1, steps: 0 },
 };
-const SAMPLE_HASH = '19919e495d85fb80';
+const SAMPLE_HASH = '2636a1af677c4eec';
 
 /** A copy of `value` with every object's keys inserted in reverse order. */
 function reverseKeys(value: unknown): unknown {

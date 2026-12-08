@@ -64,6 +64,8 @@ export function scriptedAction(state: RunState): Action {
       return { type: 'pickReward', choice: 0 };
     case 'shrine':
       return { type: 'shrine', choice: 'heal' };
+    case 'shop':
+      return { type: 'leaveShop' };
     case 'ended':
       throw new Error('The run has ended');
   }

@@ -2,7 +2,7 @@
 // numbers. Two policies:
 // - `random` picks uniformly among the legal actions in a fight, a reward, or a shrine;
 // - `greedy` plays the costliest card it can on the weakest enemy, takes a rare reward when one
-//   is offered, and heals at shrines when hurt.
+//   is offered, heals at shrines when hurt, and at a merchant buys a charm, else a rare card.
 // On the map both walk the shortest gate-free path to the nearest uncleared site; `greedy`
 // heads for the nearest shrine instead while below half HP. The boss can always be reached
 // without a gate (R3), so every run ends well inside MAX_ACTIONS.
@@ -114,6 +114,19 @@ function greedyShrine(state: RunState, legal: Action[]): Action {
   return weak ?? { type: 'shrine', choice: 'heal' };
 }
 
+/**
+ * At a merchant (task O1-A4): the first charm it can buy, else the first rare card it can buy,
+ * else leave. The greedy bot never rerolls.
+ */
+function greedyShop(state: RunState, legal: Action[]): Action {
+  const charm = legal.find((a) => a.type === 'buyCharm');
+  if (charm) return charm;
+  const rare = legal.find(
+    (a) => a.type === 'buyCard' && CARDS[state.shop!.cards[a.index]!.id]?.rarity === 'rare',
+  );
+  return rare ?? { type: 'leaveShop' };
+}
+
 /** The bot's next action in `state`. */
 export function chooseAction(state: RunState, policy: Policy, rng: RngState): Action {
   const legal = legalActions(state);
@@ -122,6 +135,7 @@ export function chooseAction(state: RunState, policy: Policy, rng: RngState): Ac
   if (policy === 'random') return legal[nextInt(rng, legal.length)]!;
   if (state.phase === 'combat') return greedyCombat(state, legal);
   if (state.phase === 'reward') return greedyReward(state);
+  if (state.phase === 'shop') return greedyShop(state, legal);
   return greedyShrine(state, legal);
 }
 

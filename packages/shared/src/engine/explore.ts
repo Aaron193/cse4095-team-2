@@ -5,6 +5,7 @@
 // applyAction (run.ts) makes that copy first (R2 rule 6). The dungeon itself is never written:
 // cleared sites are listed in `cleared` and opened gates in `openedGates`.
 import { startCombat } from './combat.ts';
+import { openShop } from './shop.ts';
 import { GATE_TAG_CARDS } from './content/balance.ts';
 import { cardDef } from './defs.ts';
 import type { Defs } from './defs.ts';
@@ -83,6 +84,7 @@ export function move(state: RunState, dir: unknown, defs: Defs): EngineError | n
   const site = siteAt(state, target.x, target.y);
   if (!site || state.cleared.includes(site.id)) return null;
   if (site.type === 'shrine') state.phase = 'shrine';
+  else if (site.type === 'merchant') openShop(state, site.id);
   else startCombat(state, site.id, defs);
   return null;
 }

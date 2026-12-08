@@ -29,6 +29,7 @@ export function newRun(seed: string, dungeon: Dungeon): RunState {
     deck: STARTER_DECK.slice(),
     combat: null,
     rewardOffers: null,
+    shop: null,
     stats: { turns: 0, comboTriggers: 0, steps: 0 },
   };
 }
@@ -91,6 +92,15 @@ export function cloneRun(state: RunState): RunState {
     deck: state.deck.slice(),
     combat: state.combat ? copyCombat(state.combat) : null,
     rewardOffers: state.rewardOffers ? state.rewardOffers.slice() : null,
+    shop: state.shop
+      ? {
+          nodeId: state.shop.nodeId,
+          cards: state.shop.cards.map((item) => ({ ...item })),
+          charms: state.shop.charms.map((item) => ({ ...item })),
+          rerolls: state.shop.rerolls,
+          rng: { a: state.shop.rng.a, b: state.shop.rng.b, c: state.shop.rng.c, d: state.shop.rng.d },
+        }
+      : null,
     stats: {
       turns: state.stats.turns,
       comboTriggers: state.stats.comboTriggers,

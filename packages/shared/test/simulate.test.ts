@@ -96,7 +96,7 @@ describe('legalActions in every phase', () => {
         if (!result.ok) throw new Error(`${state.phase}: ${JSON.stringify(action)} was refused`);
       }
     }
-    expect([...seen].sort()).toEqual(['combat', 'ended', 'map', 'reward', 'shrine']);
+    expect([...seen].sort()).toEqual(['combat', 'ended', 'map', 'reward', 'shop', 'shrine']);
   });
 
   it('is empty only once the run has ended', () => {
@@ -111,6 +111,7 @@ describe('legalActions in every phase', () => {
       combat: ['playCard', 'endTurn'],
       reward: ['pickReward'],
       shrine: ['shrine'],
+      shop: ['buyCard', 'buyCharm', 'rerollShop', 'leaveShop'],
       ended: [],
     };
     for (const state of scripted.states) {

@@ -13,7 +13,13 @@ describe('MapScreen', () => {
     const items = within(list).getAllByRole('listitem');
     expect(items).toHaveLength(state.dungeon.nodes.length);
 
-    const types = { fight: 'Fight', elite: 'Elite', shrine: 'Shrine', boss: 'Boss' };
+    const types = {
+      fight: 'Fight',
+      elite: 'Elite',
+      shrine: 'Shrine',
+      boss: 'Boss',
+      merchant: 'Merchant',
+    };
     for (const node of state.dungeon.nodes) {
       const cleared = state.cleared.includes(node.id);
       const item = within(list).getByRole('listitem', {

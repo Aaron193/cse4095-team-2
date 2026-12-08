@@ -32,6 +32,8 @@ const ART: Record<SpriteName, string> = {
   elite: '...r..../..ssss../.sskkss./.ssssss./SssssssS/.sSSSSs./.ss..ss./.SS..SS.',
   // A glowing font for a shrine.
   shrine: '...ii.../..iwwi../...ii.../.YyyyyY./..YyyY../...Yy.../..YyyY../.YYYYYY.',
+  // A bulging coin purse for a merchant (task O1-A2).
+  merchant: '...kk.../..kyyk../...yy.../.yyyyyy./yyyYYyyy/yyYyyYyy/yyyYYyyy/.YYYYYY.',
   // The crowned warden for the boss.
   boss: '.y.yy.y./.yyyyyy./.vkvvkv./.vvvvvv./vvvyyvvv/.vvvvvv./.vv..vv./.kk..kk.',
 };

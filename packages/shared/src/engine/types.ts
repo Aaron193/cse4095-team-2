@@ -140,7 +140,7 @@ export interface MapNode {
   /** Its tile. */
   x: number;
   y: number;
-  type: 'fight' | 'elite' | 'shrine' | 'boss';
+  type: 'fight' | 'elite' | 'shrine' | 'boss' | 'merchant';
 }
 
 export interface Dungeon {
@@ -187,10 +187,28 @@ export interface CombatState {
   rng: RngState;
 }
 
+/** One item a merchant stocks (task O1-A2). */
+export interface ShopItem {
+  id: string;
+  price: number;
+  sold: boolean;
+}
+
+/** The merchant the player is at (task O1-A2). */
+export interface ShopState {
+  nodeId: string;
+  cards: ShopItem[];
+  charms: ShopItem[];
+  /** Rerolls bought here so far. */
+  rerolls: number;
+  /** The `shop:<nodeId>` stream: the opening stock, then each reroll in turn. */
+  rng: RngState;
+}
+
 export interface RunState {
   engineVersion: string;
   seed: string;
-  phase: 'map' | 'combat' | 'reward' | 'shrine' | 'ended';
+  phase: 'map' | 'combat' | 'reward' | 'shrine' | 'shop' | 'ended';
   outcome: 'won' | 'lost' | null;
   dungeon: Dungeon;
   /** The player's tile. */
@@ -209,6 +227,8 @@ export interface RunState {
   deck: string[];
   combat: CombatState | null;
   rewardOffers: string[] | null;
+  /** The open merchant, in phase `shop` only (task O1-A2). */
+  shop: ShopState | null;
   stats: { turns: number; comboTriggers: number; steps: number };
 }
 
@@ -221,7 +241,12 @@ export type Action =
   /** `choice` is an offer index; `null` skips. */
   | { type: 'pickReward'; choice: number | null }
   | { type: 'shrine'; choice: 'heal' }
-  | { type: 'shrine'; choice: 'remove'; deckIndex: number };
+  | { type: 'shrine'; choice: 'remove'; deckIndex: number }
+  /** At a merchant (task O1-A4): `index` is the item's place in the stock. */
+  | { type: 'buyCard'; index: number }
+  | { type: 'buyCharm'; index: number }
+  | { type: 'rerollShop' }
+  | { type: 'leaveShop' };
 
 export interface RunResult {
   outcome: 'won' | 'lost';

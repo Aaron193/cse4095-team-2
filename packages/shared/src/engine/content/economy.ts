@@ -14,3 +14,14 @@ export const CHARM_SLOTS = 3;
 export const SCORE_GOLD_PERCENT = 100;
 /** ...up to this many points, so an economy build cannot dominate the leaderboard. */
 export const SCORE_GOLD_CAP = 100;
+
+// The charm shop (tasks O1-A2 and O1-A4).
+/** Cards a merchant stocks. */
+export const SHOP_CARDS = 3;
+/** Charms a merchant stocks. */
+export const SHOP_CHARMS = 2;
+/** Base gold price of a card at a merchant, by rarity. */
+export const CARD_PRICE_COMMON = 8;
+export const CARD_PRICE_RARE = 14;
+/** The cost of each reroll at one merchant, in order: 2, then 3, then 4, then no more. */
+export const REROLL_COSTS: readonly number[] = [2, 3, 4];

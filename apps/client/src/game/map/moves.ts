@@ -72,7 +72,13 @@ const GATES: Partial<Record<TileKind, { name: string; tag: Tag }>> = {
   bars: { name: 'Bars', tag: 'Poison' },
 };
 
-const SITE_NAMES = { fight: 'Fight', elite: 'Elite', shrine: 'Shrine', boss: 'Boss' } as const;
+const SITE_NAMES = {
+  fight: 'Fight',
+  elite: 'Elite',
+  shrine: 'Shrine',
+  boss: 'Boss',
+  merchant: 'Merchant',
+} as const;
 
 /** What the tile at (x, y) is, in words, for the hover hint. */
 export function describeTile(state: RunState, x: number, y: number): string {

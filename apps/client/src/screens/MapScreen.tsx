@@ -25,6 +25,7 @@ export const SITE_LABELS: Record<MapNode['type'], string> = {
   elite: 'Elite',
   shrine: 'Shrine',
   boss: 'Boss',
+  merchant: 'Merchant',
 };
 
 /** "(4, 8)": a tile, as x then y, counted from the top-left corner. */

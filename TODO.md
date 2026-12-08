@@ -699,7 +699,7 @@ starting it if it will not fit one small pull request.
   - Do: Add `gold` to the run state. Fights and elites grant gold from `balance.ts`. Leftover gold adds to the score at a capped rate.
   - Done when: Tests cover gold gain and the score cap, and fixtures are regenerated.
 
-- [ ] **O1-A2 · Merchant nodes and seeded stock** — Owner: ____ — Needs: O1-A1
+- [x] **O1-A2 · Merchant nodes and seeded stock** — Owner: Tyler Kazlauskas — Needs: O1-A1
   - Do: Add node type `merchant` to map generation (1 or 2 per map). Opening stock and each reroll come from stream `shop:<nodeId>`, so the nth reroll is the same for every player. Reroll cost rises 2, 3, 4.
   - Done when: Tests show identical stock and rerolls for one seed, and that rerolling changes no combat or reward outcome.
 
@@ -707,11 +707,11 @@ starting it if it will not fit one small pull request.
   - Do: Add `content/charms.ts` with six charms from the design document that need only MVP systems (Iron Locket, Quick Fuse, Heavy Heart, Glass Charm, Magpie Ring, Haggler's Tongue), as data with hooks `onFightStart`, `onCardPlayed`, `onDamageTaken`, `onGoldGained`, `onShopOpen`, `onShopReroll`. Three slots, no duplicates.
   - Done when: Each charm has a test for its effect and for its drawback.
 
-- [ ] **O1-A4 · Shop actions** — Owner: ____ — Needs: O1-A2, O1-A3
+- [x] **O1-A4 · Shop actions** — Owner: Tyler Kazlauskas — Needs: O1-A2, O1-A3
   - Do: Add actions `buyCard`, `buyCharm`, `rerollShop`, `leaveShop` to `applyAction`, `legalActions`, and the bot.
   - Done when: Tests cover each action and each refusal (not enough gold, slots full), and the property tests pass.
 
-- [ ] **O1-B1 · Verify shop runs** — Owner: ____ — Needs: O1-A4
+- [x] **O1-B1 · Verify shop runs** — Owner: Tyler Kazlauskas — Needs: O1-A4
   - Do: Extend the run payload schema with the shop actions and add tamper tests (buy without gold, buy a charm not in stock).
   - Done when: Bot runs through a merchant verify through the API and both tampered runs are rejected.
 
@@ -846,7 +846,7 @@ requests.
 1. The folder imports nothing from outside itself and has no npm dependencies.
 2. Forbidden: `Date`, `Math.random`, `performance`, timers, `async`, promises, `fetch`, `process`, `window`, `document`, `Intl`, any `toLocale…` or `localeCompare` call, and module-level mutable variables. Allowed `Math` functions: `floor`, `ceil`, `trunc`, `min`, `max`, `abs`, `imul`.
 3. Every game number is an integer. Any division is followed at once by `Math.floor`. Percentages are `Math.floor(value * percent / 100)`.
-4. All randomness comes from `rng.ts`. A stream is `createRng(seed, streamName)`. Stream names: `map` (the grid, its sites, and its gates), `encounters:<nodeId>`, `rewards:<nodeId>`, `shuffle:<nodeId>`. A stream is advanced only by its own system, so one choice never shifts another system's outcomes. A stream's state is plain numbers stored inside the game state.
+4. All randomness comes from `rng.ts`. A stream is `createRng(seed, streamName)`. Stream names: `map` (the grid, its sites, and its gates), `encounters:<nodeId>`, `rewards:<nodeId>`, `shuffle:<nodeId>`, and for optional features `shop:<nodeId>` (O1: a merchant's opening stock, then each reroll in turn). A stream is advanced only by its own system, so one choice never shifts another system's outcomes. A stream's state is plain numbers stored inside the game state.
 5. Game state is plain JSON data: objects, arrays, strings, integers, booleans, `null`. No `Map`, `Set`, class instances, functions, or `undefined` values.
 6. `applyAction` never changes its input. It copies the state, changes the copy, and returns it. Tests deep-freeze inputs.
 7. Number changes apply in one order, in `calc.ts` only: additive, then multiplicative, then caps and the floor of 0.
@@ -879,7 +879,7 @@ Design detail comes from the game design document only where the proposal includ
 - Sites: moving onto an uncleared fight, elite, or boss site starts that fight; onto an uncleared shrine opens the shrine. A cleared site is plain floor. A lost fight ends the run, so a site is never left half done.
 - Gates: brambles open for Fire, water for Frost, bars for Poison, by the rule in decision 9. An opened gate is floor for the rest of the run.
 - Guarantees, checked by the generator's tests: with every gate closed the boss can be reached from the start; on every such route the player crosses at least `MIN_ROUTE_FIGHTS` fight sites, which stand in doorways; the boss stands in the only doorway of its room.
-- Counts: 1 boss, 6 to 9 fights, 1 or 2 elites, 2 or 3 shrines. Every elite and at least one shrine is in a side room or behind a gate.
+- Counts: 1 boss, 6 to 9 fights, 1 or 2 elites, 2 or 3 shrines, and (O1) 1 or 2 merchants inside rooms. Every elite and at least one shrine is in a side room or behind a gate.
 
 `nodesCleared` counts sites cleared, from 0 to the number of nodes. On a win it is set to the number of nodes, so every cleared run ranks above every lost one.
 
@@ -906,6 +906,8 @@ The fight is won the moment every enemy is at 0 HP. If the player reaches 0 HP a
 **Attack damage, per hit:** base, plus additive changes (tag bonus, power bonus, enemy strength, minus Chill), then multiplicative changes (none in the MVP), then the floor of 0, then Shield absorbs, then HP.
 
 **Rewards.** After a fight or elite the player picks one of three seeded cards or skips. Elite offers include at least one rare.
+
+**Merchant (O1).** Moving onto an uncleared merchant opens its shop: 3 cards (8 gold, 14 for a rare) and 2 charms (each at its own price), drawn from `shop:<nodeId>`. A reroll replaces the whole stock with the stream's next draw and costs 2, then 3, then 4 gold; there is no fourth. Charms already held still appear but cannot be bought. A run holds at most 3 charms, no duplicates. Leaving clears the site (it counts in `nodesCleared`). Gold: 10 per fight, 25 per elite (`content/economy.ts`).
 
 **Shrine.** Heal `SHRINE_HEAL_PERCENT` of max HP (rounded down, not above max), or remove one card (not below `MIN_DECK_SIZE`).
 
@@ -1017,7 +1019,7 @@ interface CharmDef {
 interface MapNode {                 // a site on the grid
   id: string;                       // "n4", numbered in reading order
   x: number; y: number;             // its tile
-  type: 'fight' | 'elite' | 'shrine' | 'boss';
+  type: 'fight' | 'elite' | 'shrine' | 'boss' | 'merchant';   // merchant: O1-A2
 }
 interface Dungeon {
   seed: string;
@@ -1045,9 +1047,13 @@ interface CombatState {
   skillsPlayedThisTurn: number;     // O1-A3
   rng: RngState;
 }
+interface ShopItem { id: string; price: number; sold: boolean }      // O1-A2
+interface ShopState {                                                 // O1-A2
+  nodeId: string; cards: ShopItem[]; charms: ShopItem[]; rerolls: number; rng: RngState;
+}
 interface RunState {
   engineVersion: string; seed: string;
-  phase: 'map' | 'combat' | 'reward' | 'shrine' | 'ended';
+  phase: 'map' | 'combat' | 'reward' | 'shrine' | 'shop' | 'ended';
   outcome: 'won' | 'lost' | null;
   dungeon: Dungeon;
   pos: { x: number; y: number };
@@ -1059,6 +1065,7 @@ interface RunState {
   hp: number; maxHp: number; deck: string[];
   combat: CombatState | null;
   rewardOffers: string[] | null;
+  shop: ShopState | null;           // O1-A2: the open merchant, in phase 'shop'
   stats: { turns: number; comboTriggers: number; steps: number };
 }
 
@@ -1068,7 +1075,11 @@ type Action =
   | { type: 'endTurn' }
   | { type: 'pickReward'; choice: number | null }              // offer index, null = skip
   | { type: 'shrine'; choice: 'heal' }
-  | { type: 'shrine'; choice: 'remove'; deckIndex: number };
+  | { type: 'shrine'; choice: 'remove'; deckIndex: number }
+  | { type: 'buyCard'; index: number }                          // O1-A4: index into the stock
+  | { type: 'buyCharm'; index: number }
+  | { type: 'rerollShop' }
+  | { type: 'leaveShop' };
 
 interface RunResult { outcome: 'won' | 'lost'; nodesCleared: number; score: number; turns: number }
 

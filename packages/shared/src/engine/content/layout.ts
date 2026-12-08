@@ -24,3 +24,7 @@ export const PILLAR_PERCENT = 30;
 
 /** How many cards a fight or elite reward offers (R3, Rewards). */
 export const REWARD_OFFER_SIZE = 3;
+
+/** Merchant sites per map (task O1-A2). */
+export const MERCHANTS_MIN = 1;
+export const MERCHANTS_MAX = 2;

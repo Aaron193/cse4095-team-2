@@ -24,6 +24,8 @@ import {
   ROOM_PITCH_X,
   ROOM_PITCH_Y,
   ROOM_ROWS,
+  MERCHANTS_MAX,
+  MERCHANTS_MIN,
   SHRINES_MAX,
   SHRINES_MIN,
   SIDE_GATE_PERCENT,
@@ -319,6 +321,10 @@ export function generateMap(seed: string): GridMap {
     if (door) placeAt(door.x, door.y, 'fight');
     else placeInRoom(pick(rng, anyRoom), 'fight');
   }
+
+  // Task O1-A2: one or two merchants, inside rooms other than the boss's.
+  const merchants = between(rng, MERCHANTS_MIN, MERCHANTS_MAX);
+  for (let i = 0; i < merchants; i++) placeInRoom(pick(rng, anyRoom), 'merchant');
 
   // Reading order: top row first, left to right. Tiles are distinct, so no two compare equal.
   sites.sort((p, q) => (p.y !== q.y ? p.y - q.y : p.x - q.x));

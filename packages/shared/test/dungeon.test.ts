@@ -6,6 +6,9 @@ import { generateMap } from '../src/engine/map.ts';
 const SEEDS = Array.from({ length: 100 }, (_, i) => `dungeon-seed-${i}`);
 const DUNGEONS = SEEDS.map((seed) => generateDungeon(seed));
 
+/** Sites with no fight: no encounter and no reward. */
+const PEACEFUL: string[] = ['shrine', 'merchant'];
+
 describe('generateDungeon', () => {
   it('gives a deep-equal dungeon for the same seed', () => {
     expect(generateDungeon('2026-11-20')).toEqual(generateDungeon('2026-11-20'));
@@ -25,10 +28,10 @@ describe('generateDungeon', () => {
 
   it('over 100 seeds, gives every fight, elite, and boss an encounter of the right tier', () => {
     for (const dungeon of DUNGEONS) {
-      const fought = dungeon.nodes.filter((n) => n.type !== 'shrine').map((n) => n.id);
+      const fought = dungeon.nodes.filter((n) => !PEACEFUL.includes(n.type)).map((n) => n.id);
       expect(Object.keys(dungeon.encounters).sort()).toEqual(fought.sort());
       for (const node of dungeon.nodes) {
-        if (node.type === 'shrine') continue;
+        if (PEACEFUL.includes(node.type)) continue;
         const ids = dungeon.encounters[node.id]!;
         expect(ids.length).toBeGreaterThan(0);
         const tier = node.type === 'fight' ? 'normal' : node.type;

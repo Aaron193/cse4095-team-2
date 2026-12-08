@@ -382,6 +382,7 @@ export function makeRun(overrides: Partial<RunState> = {}): RunState {
     ],
     combat: null,
     rewardOffers: null,
+    shop: null,
     stats: { turns: 0, comboTriggers: 0, steps: 0 },
     ...overrides,
   };

@@ -1,11 +1,14 @@
 {
-  "engineVersion": "1.2.0",
+  "engineVersion": "1.3.0",
   "seed": "fixture-08",
   "actions": [
+    {"type":"move","dir":"E"},
+    {"type":"move","dir":"E"},
+    {"type":"move","dir":"E"},
+    {"type":"move","dir":"S"},
+    {"type":"leaveShop"},
     {"type":"move","dir":"N"},
-    {"type":"move","dir":"E"},
-    {"type":"move","dir":"E"},
-    {"type":"move","dir":"E"},
+    {"type":"move","dir":"N"},
     {"type":"move","dir":"E"},
     {"type":"playCard","handIndex":1},
     {"type":"playCard","handIndex":3},
@@ -155,11 +158,11 @@
     {"type":"endTurn"}
   ],
   "expected": {
-    "hash": "5614bbbc8a7854d9",
+    "hash": "51f5d42dd0e9e8d0",
     "result": {
       "outcome": "won",
-      "nodesCleared": 11,
-      "score": 1722,
+      "nodesCleared": 12,
+      "score": 1822,
       "turns": 21
     }
   }

@@ -62,6 +62,7 @@ export function fixtureMapRun(change?: (state: RunState) => void): RunState {
     deck: [...FIXTURE_DECK],
     combat: null,
     rewardOffers: null,
+    shop: null,
     stats: { turns: 4, comboTriggers: 1, steps: 9 },
   };
   change?.(state);
@@ -99,6 +100,7 @@ export function fixtureRun(change?: (state: RunState) => void): RunState {
     deck: [...FIXTURE_DECK],
     combat: fixtureCombat(),
     rewardOffers: null,
+    shop: null,
     stats: { turns: 3, comboTriggers: 1, steps: 0 },
   };
   change?.(state);

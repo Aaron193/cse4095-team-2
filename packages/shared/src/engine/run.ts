@@ -10,6 +10,7 @@ import { summarize } from './score.ts';
 import { pickReward, rewardActions, shrineActions, useShrine } from './sites.ts';
 import type { Defs } from './defs.ts';
 import { createRng, pick } from './rng.ts';
+import { buyCard, buyCharm, leaveShop, rerollShop, shopActions } from './shop.ts';
 import { cloneRun, newRun } from './state.ts';
 import type { Action, ApplyResult, EngineError, RunState, SimResult } from './types.ts';
 
@@ -61,6 +62,8 @@ export function legalActionsWith(state: RunState, defs: Defs): Action[] {
       return rewardActions(state);
     case 'shrine':
       return shrineActions(state);
+    case 'shop':
+      return shopActions(state);
   }
 }
 
@@ -101,6 +104,18 @@ function dispatch(state: RunState, action: Action, defs: Defs): EngineError | nu
     case 'shrine':
       if (state.phase !== 'shrine') return wrongPhase(action.type, state);
       return useShrine(state, action);
+    case 'buyCard':
+      if (state.phase !== 'shop') return wrongPhase(action.type, state);
+      return buyCard(state, action.index);
+    case 'buyCharm':
+      if (state.phase !== 'shop') return wrongPhase(action.type, state);
+      return buyCharm(state, action.index);
+    case 'rerollShop':
+      if (state.phase !== 'shop') return wrongPhase(action.type, state);
+      return rerollShop(state);
+    case 'leaveShop':
+      if (state.phase !== 'shop') return wrongPhase(action.type, state);
+      return leaveShop(state);
     default:
       return refuse(`Unknown action type "${String((action as { type?: unknown }).type)}"`);
   }

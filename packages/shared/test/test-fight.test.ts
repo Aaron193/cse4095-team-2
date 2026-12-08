@@ -34,6 +34,7 @@ describe('createTestFight', () => {
       cleared: [],
       openedGates: [],
       rewardOffers: null,
+      shop: null,
       stats: { turns: 1, comboTriggers: 0, steps: 0 },
     });
     expect(state.deck).toEqual(STARTER_DECK);
