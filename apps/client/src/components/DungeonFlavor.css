@@ -1,0 +1,18 @@
+/* The day's dungeon name and theme (task O4-C1). */
+.flavor {
+  margin: 0;
+}
+
+.flavor__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: var(--tracking-caps-wide);
+  color: var(--color-gold-bright, #ffe060);
+}
+
+.flavor__theme {
+  margin: 0.15em 0 0;
+  font-style: italic;
+  color: var(--color-text-muted, #ccc);
+}

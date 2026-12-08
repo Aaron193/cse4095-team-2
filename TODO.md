@@ -757,7 +757,7 @@ starting it if it will not fit one small pull request.
   - Do: Add a `flavor` column to `daily_dungeons`. When a day is created, ask a model for a dungeon name and theme line, validate against a strict JSON schema, and fall back to a fixed name on any failure. Flavor never reaches the engine.
   - Done when: Tests cover a valid response, an invalid response using the fallback, and that the seed and verification are unaffected.
 
-- [ ] **O4-C1 · Show flavor** — Owner: ____ — Needs: O4-B1
+- [x] **O4-C1 · Show flavor** — Owner: Tyler Kazlauskas — Needs: O4-B1
   - Do: Show the dungeon name and theme on the Today screen and the leaderboard header.
   - Done when: Component tests cover a day with flavor and a day with the fallback.
 

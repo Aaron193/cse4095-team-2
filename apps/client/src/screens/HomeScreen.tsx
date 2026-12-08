@@ -9,6 +9,7 @@ import type { Dungeon, RunSummary, TodayResponse } from '@daily-delve/shared';
 import { getToday } from '../api/client.ts';
 import { useAuth } from '../auth/AuthContext.tsx';
 import { DeterminismCheck } from '../components/DeterminismCheck.tsx';
+import { DungeonFlavor } from '../components/DungeonFlavor.tsx';
 import { ModifierList } from '../components/ModifierList.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import { ButtonLink } from '../components/ui/ButtonLink.tsx';
@@ -126,6 +127,7 @@ export function HomeScreen({ preview = generateDungeon }: HomeScreenProps) {
         <p className="today__date">
           <time dateTime={today.date}>{today.date}</time>
         </p>
+        <DungeonFlavor flavor={today.flavor} />
         <ModifierList modifiers={today.modifiers} />
         <MapPreview seed={today.seed} preview={preview} />
         {official ? <OfficialResult run={official} /> : null}

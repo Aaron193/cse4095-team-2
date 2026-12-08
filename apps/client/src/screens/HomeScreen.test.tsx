@@ -10,6 +10,7 @@ import { submitRun } from '../api/client.ts';
 import { AuthProvider } from '../auth/AuthContext.tsx';
 import { fixtureDungeon } from '../game/fixtures/index.ts';
 import { DEMO_USERNAME, logInAs, utcDay } from '../mocks/data.ts';
+import { MOCK_FLAVOR } from '../mocks/handlers.ts';
 import { server } from '../mocks/server.ts';
 import { HomeScreen } from './HomeScreen.tsx';
 
@@ -72,6 +73,35 @@ describe("Today's dungeon", () => {
     }
     await user.click(screen.getByRole('button', { name: 'Practice run' }));
     expect(JSON.parse(screen.getByTestId('play-state').textContent!)).toMatchObject({ modifiers });
+  });
+
+  it("shows the day's dungeon name and theme (task O4-C1)", async () => {
+    renderToday();
+    const flavor = await screen.findByTestId('dungeon-flavor');
+    expect(flavor).toHaveTextContent(MOCK_FLAVOR.name);
+    expect(flavor).toHaveTextContent(MOCK_FLAVOR.theme);
+  });
+
+  it('shows the fallback name on a day the model gave none (task O4-C1)', async () => {
+    server.use(
+      http.get(
+        '/api/dungeons/today',
+        () =>
+          HttpResponse.json<TodayResponse>({
+            date: utcDay(new Date()),
+            seed: 'fallback-day',
+            engineVersion: ENGINE_VERSION,
+            modifiers: [],
+            flavor: FALLBACK_FLAVOR,
+            officialRun: null,
+          }),
+        { once: true },
+      ),
+    );
+    renderToday();
+    const flavor = await screen.findByTestId('dungeon-flavor');
+    expect(flavor).toHaveTextContent(FALLBACK_FLAVOR.name);
+    expect(flavor).toHaveTextContent(FALLBACK_FLAVOR.theme);
   });
 
   it('shows no modifier list on a day without modifiers', async () => {

@@ -16,6 +16,12 @@
   color: var(--color-gold-bright);
 }
 
+/* The title and, on the leaderboard, the day's dungeon name (task O4-C1). */
+.table-screen__header {
+  display: grid;
+  gap: var(--space-2);
+}
+
 .table-screen__section {
   display: grid;
   gap: var(--space-3);
