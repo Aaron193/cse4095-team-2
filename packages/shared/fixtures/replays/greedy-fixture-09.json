@@ -1,5 +1,5 @@
 {
-  "engineVersion": "1.1.0",
+  "engineVersion": "1.2.0",
   "seed": "fixture-09",
   "actions": [
     {"type":"move","dir":"S"},
@@ -134,7 +134,7 @@
     {"type":"playCard","handIndex":0,"target":0}
   ],
   "expected": {
-    "hash": "30461426e4fb02a9",
+    "hash": "035938660f03e073",
     "result": {
       "outcome": "won",
       "nodesCleared": 10,

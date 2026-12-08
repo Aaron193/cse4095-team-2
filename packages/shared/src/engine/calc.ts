@@ -78,6 +78,20 @@ export function decayByOne(stacks: number): number {
   return Math.max(0, stacks - 1);
 }
 
+/**
+ * A non-damage number through the same pipeline as damage (task O1-A3): additive changes, then
+ * percent changes, then the cap, never below `floor`. Charm and modifier hooks use it for costs,
+ * gold, prices, and max HP.
+ */
+export function adjust(input: DamageInput, floor = 0): number {
+  return Math.max(floor, computeDamage(input));
+}
+
+/** `value` less `amount`, but never below `floor` (and never raised to it). */
+export function lowerTo(value: number, amount: number, floor: number): number {
+  return value <= floor ? value : Math.max(floor, value - Math.max(0, amount));
+}
+
 /** `percent` of `value`, rounded down (R2 rule 3). */
 export function percentOf(value: number, percent: number): number {
   return Math.floor((value * percent) / 100);

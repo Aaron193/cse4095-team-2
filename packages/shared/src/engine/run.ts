@@ -1,6 +1,6 @@
 // The run: the public entry points that turn a seed and a list of actions into game states
 // (TODO.md, Reference R4).
-import { activeCombat, combatActions, endTurn, playCard, startCombat } from './combat.ts';
+import { combatActions, endTurn, playCard, startCombat } from './combat.ts';
 import { TEST_FIGHT_ENEMIES } from './content/enemies.ts';
 import { MAX_ACTIONS } from './content/balance.ts';
 import { DEFS } from './defs.ts';
@@ -54,7 +54,7 @@ export function legalActionsWith(state: RunState, defs: Defs): Action[] {
     case 'ended':
       return [];
     case 'combat':
-      return combatActions(activeCombat(state), defs);
+      return combatActions(state, defs);
     case 'map':
       return mapActions(state, defs);
     case 'reward':

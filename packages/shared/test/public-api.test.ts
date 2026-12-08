@@ -120,6 +120,7 @@ const combat: CombatState = {
   enemies: [enemy],
   player: { shield: 0, statuses, powers: [power] },
   tagsPlayedThisTurn: { Fire: 0, Frost: 0, Poison: 0 },
+  skillsPlayedThisTurn: 0,
   rng,
 };
 const state: RunState = {
@@ -133,6 +134,7 @@ const state: RunState = {
   openedGates: [10],
   nodesCleared: 1,
   gold: 0,
+  charms: [],
   hp: 60,
   maxHp: 60,
   deck: ['sample', 'sample', 'sample', 'sample'],
@@ -163,8 +165,8 @@ const simResults: SimResult[] = [
 ];
 
 describe('engine public API (R4)', () => {
-  it('exports ENGINE_VERSION 1.1.0', () => {
-    expect(ENGINE_VERSION).toBe('1.1.0');
+  it('exports ENGINE_VERSION 1.2.0', () => {
+    expect(ENGINE_VERSION).toBe('1.2.0');
   });
 
   it('exports the content tables', () => {
@@ -230,6 +232,7 @@ describe('engine public API (R4)', () => {
       | 'openedGates'
       | 'nodesCleared'
       | 'gold'
+      | 'charms'
       | 'hp'
       | 'maxHp'
       | 'deck'

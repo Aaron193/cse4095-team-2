@@ -703,7 +703,7 @@ starting it if it will not fit one small pull request.
   - Do: Add node type `merchant` to map generation (1 or 2 per map). Opening stock and each reroll come from stream `shop:<nodeId>`, so the nth reroll is the same for every player. Reroll cost rises 2, 3, 4.
   - Done when: Tests show identical stock and rerolls for one seed, and that rerolling changes no combat or reward outcome.
 
-- [ ] **O1-A3 · Charms and hooks** — Owner: ____ — Needs: O1-A1
+- [x] **O1-A3 · Charms and hooks** — Owner: Tyler Kazlauskas — Needs: O1-A1
   - Do: Add `content/charms.ts` with six charms from the design document that need only MVP systems (Iron Locket, Quick Fuse, Heavy Heart, Glass Charm, Magpie Ring, Haggler's Tongue), as data with hooks `onFightStart`, `onCardPlayed`, `onDamageTaken`, `onGoldGained`, `onShopOpen`, `onShopReroll`. Three slots, no duplicates.
   - Done when: Each charm has a test for its effect and for its drawback.
 
@@ -952,6 +952,8 @@ export function summarize(state: RunState): RunResult;
 export function hashState(state: RunState): string;
 export const CARDS: Record<string, CardDef>;
 export const ENEMIES: Record<string, EnemyDef>;
+export const CHARMS: Record<string, CharmDef>;                     // O1-A3
+export function cardCost(state: RunState, card: CardDef): number;   // O1-A3: cost after hooks
 
 type Tag = 'Fire' | 'Frost' | 'Poison';
 type StatusId = 'Burn' | 'Chill' | 'Poison';
@@ -994,6 +996,24 @@ interface EnemyDef {
   phase2?: { atOrBelowHpPercent: number; intents: Intent[] };
 }
 
+// O1-A3, O3-A1: charms and daily modifiers are data with hooks; each number is a change added
+// to the rule's own number, summed across every active charm and modifier.
+interface Hooks {
+  onFightStart?: { firstTurnDraw?: number; firstTurnEnergy?: number; loseHp?: number;
+                   eliteHpPercent?: number };
+  onTurnStart?: { enemyShield?: number };
+  onCardPlayed?: { attackDamage?: number; damagePercent?: number; firstSkillCost?: number;
+                   tagCost?: { Fire?: number; Frost?: number; Poison?: number } };
+  onDamageTaken?: { percent?: number };
+  onGoldGained?: { percent?: number };
+  onShopOpen?: { cardPrice?: number };
+  onShopReroll?: { cost?: number };
+}
+interface CharmDef {
+  id: string; name: string; price: number; maxHp?: number; hooks: Hooks;
+  text: string; drawback: string;
+}
+
 interface MapNode {                 // a site on the grid
   id: string;                       // "n4", numbered in reading order
   x: number; y: number;             // its tile
@@ -1022,6 +1042,7 @@ interface CombatState {
   enemies: EnemyState[];
   player: { shield: number; statuses: Statuses; powers: PowerDef[] };
   tagsPlayedThisTurn: { Fire: number; Frost: number; Poison: number };
+  skillsPlayedThisTurn: number;     // O1-A3
   rng: RngState;
 }
 interface RunState {
@@ -1034,6 +1055,7 @@ interface RunState {
   openedGates: number[];            // tile indexes (y * width + x), in the order opened
   nodesCleared: number;
   gold: number;                     // O1: from fights and elites (content/economy.ts)
+  charms: string[];                 // O1-A3: at most CHARM_SLOTS (3), no duplicates
   hp: number; maxHp: number; deck: string[];
   combat: CombatState | null;
   rewardOffers: string[] | null;

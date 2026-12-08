@@ -30,6 +30,7 @@ const SAMPLE: RunState = {
   openedGates: [],
   nodesCleared: 0,
   gold: 0,
+  charms: [],
   hp: 48,
   maxHp: 60,
   deck: [
@@ -66,12 +67,13 @@ const SAMPLE: RunState = {
     ],
     player: { shield: 0, statuses: { Burn: 0, Chill: 1, Poison: 0 }, powers: [] },
     tagsPlayedThisTurn: { Fire: 0, Frost: 0, Poison: 0 },
+    skillsPlayedThisTurn: 0,
     rng: { a: 2654435769, b: 1013904242, c: 3668340011, d: 2773480762 },
   },
   rewardOffers: null,
   stats: { turns: 2, comboTriggers: 1, steps: 0 },
 };
-const SAMPLE_HASH = '2a086df4a8280333';
+const SAMPLE_HASH = '19919e495d85fb80';
 
 /** A copy of `value` with every object's keys inserted in reverse order. */
 function reverseKeys(value: unknown): unknown {

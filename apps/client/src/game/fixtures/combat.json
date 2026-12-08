@@ -34,5 +34,6 @@
     "powers": []
   },
   "tagsPlayedThisTurn": { "Fire": 0, "Frost": 0, "Poison": 0 },
+  "skillsPlayedThisTurn": 0,
   "rng": { "a": 1831565813, "b": 2654435769, "c": 3266489909, "d": 668265263 }
 }

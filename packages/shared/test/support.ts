@@ -365,6 +365,7 @@ export function makeRun(overrides: Partial<RunState> = {}): RunState {
     openedGates: [],
     nodesCleared: 0,
     gold: 0,
+    charms: [],
     hp: 60,
     maxHp: 60,
     deck: [

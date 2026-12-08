@@ -63,6 +63,76 @@ export interface EnemyDef {
   phase2?: { atOrBelowHpPercent: number; intents: Intent[] };
 }
 
+/**
+ * Hooks (task O1-A3): what a charm, or a daily modifier (O3), changes and when. Every number is
+ * a change added to the rule's own number; several sources add up. Data only: the rules that
+ * read each hook live in the rule code that owns that moment of the game.
+ */
+export interface Hooks {
+  /** A fight starts. */
+  onFightStart?: {
+    /** Cards drawn on turn 1, added to HAND_SIZE. */
+    firstTurnDraw?: number;
+    /** Energy on turn 1, added to ENERGY_PER_TURN. */
+    firstTurnEnergy?: number;
+    /** HP lost as the fight starts, never below 1. */
+    loseHp?: number;
+    /** Percent added to the max HP (and HP) of each enemy at an elite site. */
+    eliteHpPercent?: number;
+  };
+  /** A player turn starts. */
+  onTurnStart?: {
+    /** Shield each living enemy gains. */
+    enemyShield?: number;
+  };
+  /** A card is played (and, for costs, could be played). */
+  onCardPlayed?: {
+    /** Added to each hit of an Attack card. */
+    attackDamage?: number;
+    /** Percent added to each hit of the player's damage effects. */
+    damagePercent?: number;
+    /** Added to the cost of the first Skill played each turn. */
+    firstSkillCost?: number;
+    /** Added to the cost of a card with this tag (once per tag the card has). */
+    tagCost?: { Fire?: number; Frost?: number; Poison?: number };
+  };
+  /** The player takes attack damage. */
+  onDamageTaken?: {
+    /** Percent added to each enemy attack hit on the player. */
+    percent?: number;
+  };
+  /** The player gains gold. */
+  onGoldGained?: {
+    /** Percent added to each gold gain, rounded down. */
+    percent?: number;
+  };
+  /** A merchant opens its stock. */
+  onShopOpen?: {
+    /** Added to the price of every card in stock. */
+    cardPrice?: number;
+  };
+  /** The player rerolls the merchant's stock. */
+  onShopReroll?: {
+    /** Added to the reroll cost (never below 0). */
+    cost?: number;
+  };
+}
+
+/** A charm (task O1-A3): a passive, run-long modifier bought at a merchant. */
+export interface CharmDef {
+  id: string;
+  name: string;
+  /** Gold price at a merchant. */
+  price: number;
+  /** Max HP gained (and healed) when the charm is taken. */
+  maxHp?: number;
+  hooks: Hooks;
+  /** The upside, for players. */
+  text: string;
+  /** The downside, for players. */
+  drawback: string;
+}
+
 /** A site on the grid: one floor tile holding a fight, an elite, a shrine, or the boss. */
 export interface MapNode {
   /** "n<index>", numbered in reading order (top row first, left to right), for example "n4". */
@@ -112,6 +182,8 @@ export interface CombatState {
   enemies: EnemyState[];
   player: { shield: number; statuses: Statuses; powers: PowerDef[] };
   tagsPlayedThisTurn: { Fire: number; Frost: number; Poison: number };
+  /** Skill cards played this turn (task O1-A3: Heavy Heart's first Skill each turn). */
+  skillsPlayedThisTurn: number;
   rng: RngState;
 }
 
@@ -130,6 +202,8 @@ export interface RunState {
   nodesCleared: number;
   /** Gold held (task O1-A1). Leftover gold adds to the score at a capped rate. */
   gold: number;
+  /** Charm ids held, in the order taken: at most CHARM_SLOTS, no duplicates (task O1-A3). */
+  charms: string[];
   hp: number;
   maxHp: number;
   deck: string[];

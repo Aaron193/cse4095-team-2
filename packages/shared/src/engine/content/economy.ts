@@ -7,6 +7,9 @@ export const GOLD_PER_FIGHT = 10;
 export const GOLD_PER_ELITE = 25;
 /** The most gold a run can hold. */
 export const GOLD_CAP = 999;
+/** How many charms a run can hold (task O1-A3). */
+export const CHARM_SLOTS = 3;
+
 /** Leftover gold adds this percent of itself to the score, rounded down... */
 export const SCORE_GOLD_PERCENT = 100;
 /** ...up to this many points, so an economy build cannot dominate the leaderboard. */

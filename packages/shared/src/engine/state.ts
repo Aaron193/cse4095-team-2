@@ -23,6 +23,7 @@ export function newRun(seed: string, dungeon: Dungeon): RunState {
     openedGates: [],
     nodesCleared: 0,
     gold: 0,
+    charms: [],
     hp: PLAYER_MAX_HP,
     maxHp: PLAYER_MAX_HP,
     deck: STARTER_DECK.slice(),
@@ -66,6 +67,7 @@ function copyCombat(combat: CombatState): CombatState {
       Frost: combat.tagsPlayedThisTurn.Frost,
       Poison: combat.tagsPlayedThisTurn.Poison,
     },
+    skillsPlayedThisTurn: combat.skillsPlayedThisTurn,
     rng: { a: combat.rng.a, b: combat.rng.b, c: combat.rng.c, d: combat.rng.d },
   };
 }
@@ -83,6 +85,7 @@ export function cloneRun(state: RunState): RunState {
     openedGates: state.openedGates.slice(),
     nodesCleared: state.nodesCleared,
     gold: state.gold,
+    charms: state.charms.slice(),
     hp: state.hp,
     maxHp: state.maxHp,
     deck: state.deck.slice(),
