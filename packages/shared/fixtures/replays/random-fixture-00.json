@@ -1,10 +1,10 @@
 {
-  "engineVersion": "1.8.0",
+  "engineVersion": "1.9.0",
   "seed": "fixture-00",
   "actions": [
+    {"type":"move","dir":"E"},
+    {"type":"move","dir":"E"},
     {"type":"move","dir":"N"},
-    {"type":"move","dir":"E"},
-    {"type":"move","dir":"E"},
     {"type":"playCard","handIndex":0,"target":1},
     {"type":"endTurn"},
     {"type":"playCard","handIndex":0,"target":1},
@@ -87,7 +87,7 @@
     {"type":"endTurn"}
   ],
   "expected": {
-    "hash": "70b1a8408512705e",
+    "hash": "c04047b4c1385982",
     "result": {
       "outcome": "lost",
       "nodesCleared": 4,

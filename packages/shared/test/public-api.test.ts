@@ -171,7 +171,7 @@ const simResults: SimResult[] = [
 
 describe('engine public API (R4)', () => {
   it('exports ENGINE_VERSION 1.8.0', () => {
-    expect(ENGINE_VERSION).toBe('1.8.0');
+    expect(ENGINE_VERSION).toBe('1.9.0');
   });
 
   it('exports the content tables', () => {

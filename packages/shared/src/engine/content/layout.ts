@@ -15,6 +15,9 @@ export const ELITES_MAX = 2;
 export const SHRINES_MIN = 2;
 export const SHRINES_MAX = 3;
 
+/** Route A walks drawn, at most, before one leaves room for route B (task O6-A3). */
+export const ROUTE_ATTEMPTS = 50;
+
 /** Chance, in percent, that a side room's doorway is a gate. */
 export const SIDE_GATE_PERCENT = 50;
 /** Chance, in percent, that an extra fight (one beyond the route's) stands in a doorway. */

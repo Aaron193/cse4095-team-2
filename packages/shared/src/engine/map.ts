@@ -24,6 +24,7 @@ import {
   ROOM_PITCH_X,
   ROOM_PITCH_Y,
   ROOM_ROWS,
+  ROUTE_ATTEMPTS,
   FORGES_MAX,
   FORGES_MIN,
   MERCHANTS_MAX,
@@ -168,16 +169,22 @@ export function generateMap(seed: string): GridMap {
   const startRoom = startRow * ROOM_COLS + startCol;
   const bossRoom = (ROOM_ROWS - 1 - startRow) * ROOM_COLS + (ROOM_COLS - 1 - startCol);
 
-  const routeA = shortestWalk(rng, startRoom, bossRoom);
-  const beforeBoss = routeA[routeA.length - 2] as number;
   const edgesOf = (path: readonly number[]): number[] =>
     path.slice(1).map((room, i) => edgeKey(path[i] as number, room));
 
-  // Route B: start room to the room before the boss, around route A's middle rooms.
-  const blocked: boolean[] = new Array<boolean>(ROOM_COUNT).fill(false);
-  for (const room of routeA.slice(1, -2)) blocked[room] = true;
-  blocked[bossRoom] = true;
-  const routeB = detour(rng, startRoom, beforeBoss, blocked, edgesOf(routeA));
+  // Route B: start room to the room before the boss, around route A's middle rooms. Some
+  // route A walks leave no way around, so route A is drawn again until route B exists
+  // (task O6-A3: every dungeon has two routes to the boss).
+  let routeA: number[] = [];
+  let routeB: number[] | null = null;
+  for (let attempt = 0; attempt < ROUTE_ATTEMPTS && routeB === null; attempt++) {
+    routeA = shortestWalk(rng, startRoom, bossRoom);
+    const blocked: boolean[] = new Array<boolean>(ROOM_COUNT).fill(false);
+    for (const room of routeA.slice(1, -2)) blocked[room] = true;
+    blocked[bossRoom] = true;
+    const beforeBoss = routeA[routeA.length - 2] as number;
+    routeB = detour(rng, startRoom, beforeBoss, blocked, edgesOf(routeA));
+  }
 
   const doors: Door[] = [];
   const connected: boolean[] = new Array<boolean>(ROOM_COUNT).fill(false);

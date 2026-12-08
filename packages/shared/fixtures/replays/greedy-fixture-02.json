@@ -1,5 +1,5 @@
 {
-  "engineVersion": "1.8.0",
+  "engineVersion": "1.9.0",
   "seed": "fixture-02",
   "actions": [
     {"type":"move","dir":"E"},
@@ -24,8 +24,8 @@
     {"type":"pickReward","choice":0},
     {"type":"move","dir":"S"},
     {"type":"move","dir":"S"},
-    {"type":"move","dir":"W"},
     {"type":"move","dir":"S"},
+    {"type":"move","dir":"W"},
     {"type":"move","dir":"W"},
     {"type":"leaveShop"},
     {"type":"move","dir":"W"},
@@ -66,12 +66,6 @@
     {"type":"endTurn"},
     {"type":"pickReward","choice":1},
     {"type":"move","dir":"S"},
-    {"type":"playCard","handIndex":0,"target":0},
-    {"type":"playCard","handIndex":0,"target":0},
-    {"type":"playCard","handIndex":0,"target":0},
-    {"type":"playCard","handIndex":1},
-    {"type":"playCard","handIndex":0,"target":0},
-    {"type":"endTurn"},
     {"type":"move","dir":"E"},
     {"type":"move","dir":"E"},
     {"type":"move","dir":"E"},
@@ -168,14 +162,15 @@
     {"type":"playCard","handIndex":3},
     {"type":"playCard","handIndex":3},
     {"type":"playCard","handIndex":0,"target":0},
-    {"type":"endTurn"}
+    {"type":"endTurn"},
+    {"type":"playCard","handIndex":0}
   ],
   "expected": {
-    "hash": "312e948e8824b7ce",
+    "hash": "98567a3cc31252a3",
     "result": {
-      "outcome": "lost",
-      "nodesCleared": 8,
-      "score": 910,
+      "outcome": "won",
+      "nodesCleared": 17,
+      "score": 2342,
       "turns": 21
     }
   }

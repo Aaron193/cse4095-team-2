@@ -12,9 +12,10 @@
 // map: the clock goes up, the roamers act, then the hazards hurt. Hazards never take the player
 // below 1 HP.
 //
-// Placement uses the `hazards` stream. Every wall-like hazard (vent, pit, crate) is placed only
-// where every site stays reachable from the start with the gates open, and the boss stays
-// reachable with every gate closed, so a hazard never seals the dungeon.
+// Placement uses the `hazards` stream. A wall-like hazard (vent, pit, crate) never stands on or
+// in front of a doorway, and is placed only where its room's floor stays in one piece, every
+// site stays reachable from the start with the gates open, and the boss stays reachable with
+// every gate closed. So a hazard never seals the dungeon or cuts one of its routes.
 import { startCombat } from './combat.ts';
 import {
   BATS,
@@ -105,6 +106,30 @@ function sealsNothing(map: GridMap, rows: string[][], walls: ReadonlySet<number>
   return !boss || flood(width, height, start, open(false)).has(boss.y * width + boss.x);
 }
 
+/**
+ * Whether the floor of the room holding tile `key` is still in one piece, so every doorway of
+ * the room still reaches every other (task O6-A3: a hazard must not cut a route).
+ */
+function roomWhole(map: GridMap, rows: string[][], walls: ReadonlySet<number>, key: number) {
+  const { width } = map;
+  const left = Math.floor((key % width) / ROOM_PITCH_X) * ROOM_PITCH_X;
+  const top = Math.floor(Math.floor(key / width) / ROOM_PITCH_Y) * ROOM_PITCH_Y;
+  const inRoom = (x: number, y: number) =>
+    x > left && y > top && x < left + ROOM_PITCH_X && y < top + ROOM_PITCH_Y;
+  const open = (x: number, y: number): boolean => {
+    const tile = (rows[y] as string[])[x] as string;
+    return (
+      inRoom(x, y) && tile !== WALL && tile !== VENT && tile !== PIT && !walls.has(y * width + x)
+    );
+  };
+  const tiles: { x: number; y: number }[] = [];
+  for (let y = top + 1; y < top + ROOM_PITCH_Y; y++) {
+    for (let x = left + 1; x < left + ROOM_PITCH_X; x++) if (open(x, y)) tiles.push({ x, y });
+  }
+  const first = tiles[0];
+  return !first || flood(width, map.height, first, open).size === tiles.length;
+}
+
 /** The hazard tiles, crates, and roamers for a grid, from the `hazards` stream of its seed. */
 export function placeHazards(map: GridMap): {
   tiles: string[];
@@ -124,6 +149,21 @@ export function placeHazards(map: GridMap): {
     const x = key % width;
     return !used.has(key) && room(x, (key - x) / width);
   };
+  // A wall-like hazard (vent, pit, crate) also keeps off the tiles in front of a doorway.
+  const doorway = (x: number, y: number): boolean => {
+    const tile = (rows[y] as string[] | undefined)?.[x];
+    return (
+      tile !== undefined && tile !== WALL && (x % ROOM_PITCH_X === 0 || y % ROOM_PITCH_Y === 0)
+    );
+  };
+  const clear = (key: number): boolean => {
+    if (!free(key)) return false;
+    const x = key % width;
+    const y = (key - x) / width;
+    return !STEPS.some(([, dx, dy]) => doorway(x + dx, y + dy));
+  };
+  const keepsWays = (key: number): boolean =>
+    sealsNothing(map, rows, crates) && roomWhole(map, rows, crates, key);
   const candidates = (): number[] => {
     const out: number[] = [];
     for (let key = 0; key < width * map.height; key++) if (free(key)) out.push(key);
@@ -137,9 +177,9 @@ export function placeHazards(map: GridMap): {
 
   // Gas vents: walls that hurt the eight tiles around them.
   for (let n = between(rng, VENTS_MIN, VENTS_MAX); n > 0; n--) {
-    for (const key of shuffle(rng, candidates())) {
+    for (const key of shuffle(rng, candidates().filter(clear))) {
       set(key, VENT);
-      if (sealsNothing(map, rows, crates)) break;
+      if (keepsWays(key)) break;
       set(key, FLOOR);
       used.delete(key);
     }
@@ -148,14 +188,14 @@ export function placeHazards(map: GridMap): {
   // Pits, each with a crate beside it and a floor tile behind the crate to push from.
   for (let n = between(rng, PITS_MIN, PITS_MAX); n > 0; n--) {
     let placed = false;
-    for (const pit of shuffle(rng, candidates())) {
+    for (const pit of shuffle(rng, candidates().filter(clear))) {
       for (const [, dx, dy] of shuffle(rng, STEPS)) {
         const crate = pit - dx - dy * width;
         const behind = crate - dx - dy * width;
-        if (!free(crate) || !free(behind)) continue;
+        if (!clear(crate) || !free(behind)) continue;
         set(pit, PIT);
         crates.add(crate);
-        if (sealsNothing(map, rows, crates)) {
+        if (keepsWays(pit)) {
           used.add(crate);
           used.add(behind);
           placed = true;
