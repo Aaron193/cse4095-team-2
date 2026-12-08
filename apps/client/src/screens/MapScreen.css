@@ -133,9 +133,10 @@
 }
 
 .map__side {
-  display: grid;
-  /* The site list takes the room left and scrolls inside the panel, never the page. */
-  grid-template-rows: auto auto auto auto auto minmax(0, 1fr);
+  /* The site list takes the room left and scrolls inside the panel, never the page. A flex
+     column, not fixed grid rows, so it holds however many of the optional blocks render. */
+  display: flex;
+  flex-direction: column;
   max-height: calc(100dvh - var(--header-height, 4rem) - 9rem);
   gap: var(--space-3);
   padding: var(--space-4);
