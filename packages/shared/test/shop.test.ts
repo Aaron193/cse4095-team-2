@@ -92,7 +92,8 @@ describe('seeded stock (O1-A2)', () => {
 
   it('changes no combat or reward outcome', () => {
     let rerolled = atMerchant(50);
-    for (let i = 0; i < REROLL_COSTS.length; i++) rerolled = apply(rerolled, { type: 'rerollShop' });
+    for (let i = 0; i < REROLL_COSTS.length; i++)
+      rerolled = apply(rerolled, { type: 'rerollShop' });
     rerolled = apply(rerolled, { type: 'leaveShop' });
     const plain = apply(atMerchant(50), { type: 'leaveShop' });
 

@@ -33,7 +33,9 @@ const FIXTURES = readdirSync(DIR)
 const TODAY = '2026-11-12'; // FIXED_NOW's date
 
 /** A bot run that buys something at a merchant. */
-const BUYER = FIXTURES.find((f) => f.actions.some((a) => a.type === 'buyCard' || a.type === 'buyCharm'));
+const BUYER = FIXTURES.find((f) =>
+  f.actions.some((a) => a.type === 'buyCard' || a.type === 'buyCharm'),
+);
 
 /**
  * A merchant visit where, just before leaving, an unsold card costs more than the gold held:

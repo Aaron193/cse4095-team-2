@@ -37,13 +37,11 @@ export function shopStream(nodeId: string): string {
 function stockUp(state: RunState, shop: ShopState): void {
   const cards = shuffle(shop.rng, Object.keys(CARDS)).slice(0, SHOP_CARDS);
   const charms = shuffle(shop.rng, Object.keys(CHARMS)).slice(0, SHOP_CHARMS);
-  shop.cards = cards.map(
-    (id): ShopItem => ({
-      id,
-      price: shopCardPrice(state, CARDS[id]?.rarity === 'rare' ? CARD_PRICE_RARE : CARD_PRICE_COMMON),
-      sold: false,
-    }),
-  );
+  shop.cards = cards.map((id): ShopItem => ({
+    id,
+    price: shopCardPrice(state, CARDS[id]?.rarity === 'rare' ? CARD_PRICE_RARE : CARD_PRICE_COMMON),
+    sold: false,
+  }));
   shop.charms = charms.map((id): ShopItem => ({ id, price: CHARMS[id]?.price ?? 0, sold: false }));
 }
 
@@ -75,7 +73,8 @@ export function nextRerollCost(state: RunState): number | null {
 
 /** The item at `index`, or why it cannot be bought. */
 function buyable(state: RunState, items: ShopItem[], index: unknown): ShopItem | EngineError {
-  if (!isIndex(index, items.length)) return illegal(`There is nothing in stock at ${String(index)}`);
+  if (!isIndex(index, items.length))
+    return illegal(`There is nothing in stock at ${String(index)}`);
   const item = items[index] as ShopItem;
   if (item.sold) return illegal('That item is already sold');
   if (item.price > state.gold) {
@@ -110,7 +109,8 @@ export function rerollShop(state: RunState): EngineError | null {
   const shop = activeShop(state);
   const cost = nextRerollCost(state);
   if (cost === null) return illegal('This merchant has no rerolls left');
-  if (cost > state.gold) return illegal(`A reroll costs ${cost} gold and only ${state.gold} is left`);
+  if (cost > state.gold)
+    return illegal(`A reroll costs ${cost} gold and only ${state.gold} is left`);
   state.gold -= cost;
   shop.rerolls += 1;
   stockUp(state, shop);

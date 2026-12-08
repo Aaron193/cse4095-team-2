@@ -1,0 +1,45 @@
+/* The charm bar (task O1-C1): small gem chips under the HP display. */
+.charm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1, 0.25rem);
+  margin: var(--space-1, 0.25rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.charm {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.1em 0.5em;
+  border: 1px solid var(--color-gold, #c89a20);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 35%);
+  font-size: 0.75rem;
+  color: var(--color-text, #eee);
+}
+
+.charm__gem {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--color-gold-bright, #ffe060);
+}
+
+.charm--glow {
+  box-shadow: 0 0 0.6em var(--color-gold-bright, #ffe060);
+  animation: charm-glow 0.9s ease-out;
+}
+
+@keyframes charm-glow {
+  from {
+    box-shadow: 0 0 1.4em var(--color-gold-bright, #ffe060);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .charm--glow {
+    animation: none;
+  }
+}

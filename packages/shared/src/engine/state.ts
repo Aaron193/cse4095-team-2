@@ -98,7 +98,12 @@ export function cloneRun(state: RunState): RunState {
           cards: state.shop.cards.map((item) => ({ ...item })),
           charms: state.shop.charms.map((item) => ({ ...item })),
           rerolls: state.shop.rerolls,
-          rng: { a: state.shop.rng.a, b: state.shop.rng.b, c: state.shop.rng.c, d: state.shop.rng.d },
+          rng: {
+            a: state.shop.rng.a,
+            b: state.shop.rng.b,
+            c: state.shop.rng.c,
+            d: state.shop.rng.d,
+          },
         }
       : null,
     stats: {

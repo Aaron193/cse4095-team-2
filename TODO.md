@@ -715,7 +715,7 @@ starting it if it will not fit one small pull request.
   - Do: Extend the run payload schema with the shop actions and add tamper tests (buy without gold, buy a charm not in stock).
   - Done when: Bot runs through a merchant verify through the API and both tampered runs are rejected.
 
-- [ ] **O1-C1 · Merchant screen and charm bar** — Owner: ____ — Needs: O1-A4
+- [x] **O1-C1 · Merchant screen and charm bar** — Owner: Tyler Kazlauskas — Needs: O1-A4
   - Do: Add the merchant screen (stock, prices, reroll with its cost, leave) and a charm bar under the HP display that glows when a charm triggers.
   - Done when: Component tests cover a purchase, a reroll, and a disabled purchase.
 
@@ -955,6 +955,7 @@ export function hashState(state: RunState): string;
 export const CARDS: Record<string, CardDef>;
 export const ENEMIES: Record<string, EnemyDef>;
 export const CHARMS: Record<string, CharmDef>;                     // O1-A3
+export function nextRerollCost(state: RunState): number | null;     // O1-C1: null = none left
 export function cardCost(state: RunState, card: CardDef): number;   // O1-A3: cost after hooks
 
 type Tag = 'Fire' | 'Frost' | 'Poison';

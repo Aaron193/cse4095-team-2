@@ -56,9 +56,16 @@ export interface CombatScreenProps {
   place?: string;
   /** The line under it. */
   subtitle?: string;
+  /** Charms that just triggered (task O1-C1). */
+  glowing?: readonly string[];
 }
 
-export function CombatScreen({ game, place = 'The Sunken Halls', subtitle }: CombatScreenProps) {
+export function CombatScreen({
+  game,
+  place = 'The Sunken Halls',
+  subtitle,
+  glowing = [],
+}: CombatScreenProps) {
   const { state, dispatch } = game;
   const actions = useMemo(() => legalActions(state), [state]);
   const play = useCardPlay(actions, dispatch);
@@ -135,6 +142,8 @@ export function CombatScreen({ game, place = 'The Sunken Halls', subtitle }: Com
         dispatch={dispatch}
         canEndTurn={inFight}
         suggestEndTurn={inFight && play.plays.size === 0}
+        charms={state.charms}
+        glowingCharms={glowing}
       />
 
       <div className="combat__enemies">

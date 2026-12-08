@@ -135,7 +135,11 @@ export function startCombat(state: RunState, nodeId: string, defs: Defs): void {
       enemy.hp = enemy.maxHp;
     }
   }
-  state.hp = lowerTo(state.hp, hookTotal(state, (h) => h.onFightStart?.loseHp), 1);
+  state.hp = lowerTo(
+    state.hp,
+    hookTotal(state, (h) => h.onFightStart?.loseHp),
+    1,
+  );
   startTurn(state, defs);
 }
 
@@ -179,7 +183,8 @@ export function startTurn(state: RunState, defs: Defs): void {
  */
 export function cardCost(state: RunState, card: CardDef): number {
   const changes: number[] = [];
-  for (const tag of card.tags) changes.push(hookTotal(state, (h) => h.onCardPlayed?.tagCost?.[tag]));
+  for (const tag of card.tags)
+    changes.push(hookTotal(state, (h) => h.onCardPlayed?.tagCost?.[tag]));
   if (card.type === 'Skill' && (state.combat?.skillsPlayedThisTurn ?? 0) === 0) {
     changes.push(hookTotal(state, (h) => h.onCardPlayed?.firstSkillCost));
   }
@@ -398,7 +403,12 @@ function dealCardDamage(
   const percent = hookTotal(state, (h) => h.onCardPlayed?.damagePercent);
   const amount = computeDamage({
     base: effect.amount,
-    add: [bonus, powerBonus(combat.player.powers, card), attackBonus, -combat.player.statuses.Chill],
+    add: [
+      bonus,
+      powerBonus(combat.player.powers, card),
+      attackBonus,
+      -combat.player.statuses.Chill,
+    ],
     percent: percent === 0 ? [] : [100 + percent],
   });
   const hits = effect.hits ?? 1;

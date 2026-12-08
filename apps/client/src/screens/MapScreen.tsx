@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import type { MapNode, RunState } from '@daily-delve/shared';
+import { CharmBar } from '../components/CharmBar.tsx';
 import { DeckButton } from '../components/DeckViewer.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import {
@@ -96,9 +97,17 @@ export interface MapScreenProps {
   tools?: ReactNode;
   /** Moves the player. Left out, the map is read-only. */
   onMove?: (dir: Direction) => void;
+  /** Charms that just triggered (task O1-C1). */
+  glowing?: readonly string[];
 }
 
-export function MapScreen({ state, place = 'The Sunken Halls', tools, onMove }: MapScreenProps) {
+export function MapScreen({
+  state,
+  place = 'The Sunken Halls',
+  tools,
+  onMove,
+  glowing,
+}: MapScreenProps) {
   const { dungeon } = state;
   const here = dungeon.nodes.find((node) => node.x === state.pos.x && node.y === state.pos.y);
   const moves = useMemo(() => legalMoves(state), [state]);
@@ -140,6 +149,10 @@ export function MapScreen({ state, place = 'The Sunken Halls', tools, onMove }: 
             </dd>
           </div>
           <div className="map__stat">
+            <dt>Gold</dt>
+            <dd>{state.gold}</dd>
+          </div>
+          <div className="map__stat">
             <dt>Sites</dt>
             <dd>
               {state.nodesCleared} / {dungeon.nodes.length}
@@ -150,6 +163,7 @@ export function MapScreen({ state, place = 'The Sunken Halls', tools, onMove }: 
             <dd>{state.stats.steps}</dd>
           </div>
         </dl>
+        <CharmBar charms={state.charms} glowing={glowing} />
         <div className="map__tools">
           {tools}
           <DeckButton deck={state.deck} />

@@ -10,6 +10,7 @@ export { CARDS } from './content/cards.ts';
 export { ENEMIES } from './content/enemies.ts';
 export { CHARMS } from './content/charms.ts';
 export { cardCost } from './combat.ts';
+export { nextRerollCost } from './shop.ts';
 
 export { createRng, nextInt, nextU32, pick, shuffle } from './rng.ts';
 
@@ -31,6 +32,8 @@ export type {
   RngState,
   RunResult,
   RunState,
+  ShopItem,
+  ShopState,
   SimResult,
   StatusId,
   Statuses,

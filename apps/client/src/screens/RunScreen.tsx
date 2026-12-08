@@ -5,8 +5,10 @@
 // Task P3-C1: every screen of a submitted-later run wears an Official or Practice badge.
 import type { RunMode } from '../game/save.ts';
 import type { Game } from '../game/useGame.ts';
+import { useCharmGlow } from '../game/useCharmGlow.ts';
 import { CombatScreen } from './CombatScreen.tsx';
 import { MapScreen } from './MapScreen.tsx';
+import { MerchantScreen } from './MerchantScreen.tsx';
 import { RewardScreen } from './RewardScreen.tsx';
 import { RunSummaryScreen } from './RunSummaryScreen.tsx';
 import type { RunSubmission } from './RunSummaryScreen.tsx';
@@ -41,11 +43,20 @@ export function RunScreen({ game, run = null }: RunScreenProps) {
 
 function PhaseScreen({ game, run }: { game: Game; run: RunSubmission | null }) {
   const { state } = game;
+  const glowing = useCharmGlow(game);
   switch (state.phase) {
     case 'map':
-      return <MapScreen state={state} onMove={(dir) => game.dispatch({ type: 'move', dir })} />;
+      return (
+        <MapScreen
+          state={state}
+          glowing={glowing}
+          onMove={(dir) => game.dispatch({ type: 'move', dir })}
+        />
+      );
     case 'combat':
-      return <CombatScreen game={game} />;
+      return <CombatScreen game={game} glowing={glowing} />;
+    case 'shop':
+      return <MerchantScreen state={state} glowing={glowing} onAction={game.dispatch} />;
     case 'reward':
       return (
         <RewardScreen
