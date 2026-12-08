@@ -7,6 +7,7 @@ import type { RunMode } from '../game/save.ts';
 import type { Game } from '../game/useGame.ts';
 import { useCharmGlow } from '../game/useCharmGlow.ts';
 import { CombatScreen } from './CombatScreen.tsx';
+import { ForgeScreen } from './ForgeScreen.tsx';
 import { MapScreen } from './MapScreen.tsx';
 import { MerchantScreen } from './MerchantScreen.tsx';
 import { RewardScreen } from './RewardScreen.tsx';
@@ -57,6 +58,8 @@ function PhaseScreen({ game, run }: { game: Game; run: RunSubmission | null }) {
       return <CombatScreen game={game} glowing={glowing} />;
     case 'shop':
       return <MerchantScreen state={state} glowing={glowing} onAction={game.dispatch} />;
+    case 'forge':
+      return <ForgeScreen state={state} onAction={game.dispatch} />;
     case 'reward':
       return (
         <RewardScreen

@@ -733,7 +733,7 @@ starting it if it will not fit one small pull request.
   - Do: Extend the payload schema with `fuse` and add a tamper test (fusing a card not in the deck).
   - Done when: A bot run with a fusion verifies and the tampered run is rejected.
 
-- [ ] **O2-C1 · Forge screen** — Owner: ____ — Needs: O2-A1
+- [x] **O2-C1 · Forge screen** — Owner: Tyler Kazlauskas — Needs: O2-A1
   - Do: Add a screen to pick two cards, preview the result, and confirm.
   - Done when: Component tests cover a fusion and a pair with no recipe.
 

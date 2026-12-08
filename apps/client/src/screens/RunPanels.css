@@ -160,3 +160,17 @@
 .merchant__charm p {
   margin: 0;
 }
+
+/* Forge (task O2-C1): the deck as buttons, then the fusion preview. */
+.forge__preview {
+  --card-width: clamp(9rem, 22vw, 12rem);
+
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  min-height: 3rem;
+}
+
+.forge__preview p {
+  margin: 0;
+}
