@@ -120,6 +120,15 @@ export interface Hooks {
   };
 }
 
+/** A daily modifier (task O3-A1): a rule change every player of one day shares. */
+export interface ModifierDef {
+  id: string;
+  name: string;
+  hooks: Hooks;
+  /** The effect, as shown to the player. */
+  text: string;
+}
+
 /** A charm (task O1-A3): a passive, run-long modifier bought at a merchant. */
 export interface CharmDef {
   id: string;
@@ -224,6 +233,8 @@ export interface RunState {
   gold: number;
   /** Charm ids held, in the order taken: at most CHARM_SLOTS, no duplicates (task O1-A3). */
   charms: string[];
+  /** The day's modifier ids, fixed for the whole run (task O3-A1). */
+  modifiers: string[];
   hp: number;
   maxHp: number;
   deck: string[];

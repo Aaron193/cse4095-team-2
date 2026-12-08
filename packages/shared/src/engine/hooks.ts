@@ -3,7 +3,8 @@
 // active source; the totals are plain integer sums, so the order sources were taken in never
 // matters. The numbers are then applied through calc.ts like every other change (R2 rule 7).
 import { CHARMS } from './content/charms.ts';
-import type { CharmDef, Hooks, RunState } from './types.ts';
+import { MAX_MODIFIERS, MODIFIERS } from './content/modifiers.ts';
+import type { CharmDef, Hooks, ModifierDef, RunState } from './types.ts';
 
 /** The definition of a charm id. A missing id is a content bug, never a player mistake. */
 export function charmDef(id: string): CharmDef {
@@ -12,14 +13,31 @@ export function charmDef(id: string): CharmDef {
   return def;
 }
 
-/** The hooks of every active source: the run's charms, in the order taken. */
-export function activeHooks(state: Pick<RunState, 'charms'>): Hooks[] {
-  return state.charms.map((id) => charmDef(id).hooks);
+/** The definition of a modifier id. A missing id is a content bug, never a player mistake. */
+export function modifierDef(id: string): ModifierDef {
+  const def = MODIFIERS[id];
+  if (!def) throw new Error(`Unknown modifier id "${id}"`);
+  return def;
+}
+
+/** Throws unless `ids` is a valid modifier list for one day: known, distinct, and few enough. */
+export function checkModifiers(ids: readonly string[]): void {
+  if (ids.length > MAX_MODIFIERS) throw new Error(`A day has at most ${MAX_MODIFIERS} modifiers`);
+  if (new Set(ids).size !== ids.length) throw new Error('A modifier is listed twice');
+  for (const id of ids) modifierDef(id);
+}
+
+/** The hooks of every active source: the day's modifiers, then the charms in the order taken. */
+export function activeHooks(state: Pick<RunState, 'charms' | 'modifiers'>): Hooks[] {
+  return [
+    ...state.modifiers.map((id) => modifierDef(id).hooks),
+    ...state.charms.map((id) => charmDef(id).hooks),
+  ];
 }
 
 /** The sum of one hook number across every active source; 0 when none sets it. */
 export function hookTotal(
-  state: Pick<RunState, 'charms'>,
+  state: Pick<RunState, 'charms' | 'modifiers'>,
   read: (hooks: Hooks) => number | undefined,
 ): number {
   let total = 0;

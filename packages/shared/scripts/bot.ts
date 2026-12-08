@@ -138,6 +138,8 @@ export interface PlayOptions {
    * reached without a gate (task O1-D1: an end-to-end run that visits a merchant).
    */
   visitFirst?: MapNode['type'];
+  /** The day's modifiers to play under (task O3-A1). */
+  modifiers?: readonly string[];
 }
 
 /** The bot's next action in `state`. */
@@ -171,7 +173,7 @@ export function playRun(
   options: PlayOptions = {},
 ): BotRun {
   const rng = createRng(seed, stream);
-  let state = createRun(seed);
+  let state = createRun(seed, options.modifiers);
   const actions: Action[] = [];
   while (state.phase !== 'ended') {
     const action = chooseAction(state, policy, rng, options);

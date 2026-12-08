@@ -12,12 +12,17 @@ import type { Defs } from './defs.ts';
 import { createRng, pick } from './rng.ts';
 import { forgeActions, fuse, leaveForge } from './forge.ts';
 import { buyCard, buyCharm, leaveShop, rerollShop, shopActions } from './shop.ts';
+import { checkModifiers } from './hooks.ts';
 import { cloneRun, newRun } from './state.ts';
 import type { Action, ApplyResult, EngineError, RunState, SimResult } from './types.ts';
 
-/** Starts a run of the dungeon generated from `seed`. */
-export function createRun(seed: string): RunState {
-  return newRun(seed, generateDungeon(seed));
+/**
+ * Starts a run of the dungeon generated from `seed`, under the day's `modifiers` (task O3-A1).
+ * Throws on an unknown or repeated modifier id, or more than MAX_MODIFIERS of them.
+ */
+export function createRun(seed: string, modifiers: readonly string[] = []): RunState {
+  checkModifiers(modifiers);
+  return newRun(seed, generateDungeon(seed), modifiers.slice());
 }
 
 /** The test fight's only site. */
@@ -142,10 +147,14 @@ function wrongPhase(type: Action['type'], state: RunState): EngineError {
  * Replays a whole run from its seed and action list (task P2-A7): creates the run and applies
  * each action in order. Stops at the first refused action, or at index MAX_ACTIONS when there
  * are more actions than that, with `ok: false` and the index. Otherwise returns the final state
- * and, if the run has ended, its result.
+ * and, if the run has ended, its result. `modifiers` are the day's, as for createRun.
  */
-export function simulate(seed: string, actions: Action[]): SimResult {
-  let state = createRun(seed);
+export function simulate(
+  seed: string,
+  actions: Action[],
+  modifiers: readonly string[] = [],
+): SimResult {
+  let state = createRun(seed, modifiers);
   for (let index = 0; index < actions.length; index++) {
     if (index >= MAX_ACTIONS) {
       const message = `A run has at most ${MAX_ACTIONS} actions`;

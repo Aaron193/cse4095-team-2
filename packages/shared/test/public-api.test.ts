@@ -135,6 +135,7 @@ const state: RunState = {
   nodesCleared: 1,
   gold: 0,
   charms: [],
+  modifiers: [],
   hp: 60,
   maxHp: 60,
   deck: ['sample', 'sample', 'sample', 'sample'],
@@ -166,8 +167,8 @@ const simResults: SimResult[] = [
 ];
 
 describe('engine public API (R4)', () => {
-  it('exports ENGINE_VERSION 1.5.0', () => {
-    expect(ENGINE_VERSION).toBe('1.5.0');
+  it('exports ENGINE_VERSION 1.6.0', () => {
+    expect(ENGINE_VERSION).toBe('1.6.0');
   });
 
   it('exports the content tables', () => {
@@ -234,6 +235,7 @@ describe('engine public API (R4)', () => {
       | 'nodesCleared'
       | 'gold'
       | 'charms'
+      | 'modifiers'
       | 'hp'
       | 'maxHp'
       | 'deck'

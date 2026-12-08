@@ -739,7 +739,7 @@ starting it if it will not fit one small pull request.
 
 ## O3 Daily modifiers
 
-- [ ] **O3-A1 · Modifier data and hooks** — Owner: ____ — Needs: O1-A3
+- [x] **O3-A1 · Modifier data and hooks** — Owner: Tyler Kazlauskas — Needs: O1-A3
   - Do: Add modifiers as data on the charm hook system, starting with Hot and Cold (Fire costs 1 less, Frost 1 more) and Iron Hides (enemies gain Shield each turn). `createRun` takes the day's modifiers.
   - Done when: Tests cover each modifier, and the greedy bot still wins some runs with each applied.
 
@@ -947,11 +947,11 @@ Exported from `@daily-delve/shared`.
 export const ENGINE_VERSION: string;
 
 export function generateDungeon(seed: string): Dungeon;
-export function createRun(seed: string): RunState;
+export function createRun(seed: string, modifiers?: readonly string[]): RunState;  // O3-A1
 export function createTestFight(seed: string): RunState;          // Phase 1 helper
 export function legalActions(state: RunState): Action[];
 export function applyAction(state: RunState, action: Action): ApplyResult;
-export function simulate(seed: string, actions: Action[]): SimResult;
+export function simulate(seed: string, actions: Action[], modifiers?: readonly string[]): SimResult;
 export function summarize(state: RunState): RunResult;
 export function hashState(state: RunState): string;
 export const CARDS: Record<string, CardDef>;        // the 28-card pool plus fusion results (O2-A1)
@@ -959,6 +959,8 @@ export const FUSION_CARDS: Record<string, CardDef>; // O2-A1
 export const RECIPES: readonly { tags: readonly [Tag, Tag]; result: string }[];   // O2-A1
 export const ENEMIES: Record<string, EnemyDef>;
 export const CHARMS: Record<string, CharmDef>;                     // O1-A3
+export const MODIFIERS: Record<string, ModifierDef>;               // O3-A1
+export const MAX_MODIFIERS: number;                                 // O3-A1: 2 per day at most
 export function nextRerollCost(state: RunState): number | null;     // O1-C1: null = none left
 export function cardCost(state: RunState, card: CardDef): number;   // O1-A3: cost after hooks
 
@@ -1020,6 +1022,7 @@ interface CharmDef {
   id: string; name: string; price: number; maxHp?: number; hooks: Hooks;
   text: string; drawback: string;
 }
+interface ModifierDef { id: string; name: string; hooks: Hooks; text: string }   // O3-A1
 
 interface MapNode {                 // a site on the grid
   id: string;                       // "n4", numbered in reading order
@@ -1067,6 +1070,7 @@ interface RunState {
   nodesCleared: number;
   gold: number;                     // O1: from fights and elites (content/economy.ts)
   charms: string[];                 // O1-A3: at most CHARM_SLOTS (3), no duplicates
+  modifiers: string[];              // O3-A1: the day's modifier ids, fixed for the run
   hp: number; maxHp: number; deck: string[];
   combat: CombatState | null;
   rewardOffers: string[] | null;

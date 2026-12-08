@@ -11,7 +11,7 @@ import type { CombatState, Dungeon, RunState, Statuses } from './types.ts';
 import { ENGINE_VERSION } from './version.ts';
 
 /** A run standing on the start tile of `dungeon`, at full HP with the starter deck (R3, Run). */
-export function newRun(seed: string, dungeon: Dungeon): RunState {
+export function newRun(seed: string, dungeon: Dungeon, modifiers: string[] = []): RunState {
   return {
     engineVersion: ENGINE_VERSION,
     seed,
@@ -24,6 +24,7 @@ export function newRun(seed: string, dungeon: Dungeon): RunState {
     nodesCleared: 0,
     gold: 0,
     charms: [],
+    modifiers: modifiers.slice(),
     hp: PLAYER_MAX_HP,
     maxHp: PLAYER_MAX_HP,
     deck: STARTER_DECK.slice(),
@@ -87,6 +88,7 @@ export function cloneRun(state: RunState): RunState {
     nodesCleared: state.nodesCleared,
     gold: state.gold,
     charms: state.charms.slice(),
+    modifiers: state.modifiers.slice(),
     hp: state.hp,
     maxHp: state.maxHp,
     deck: state.deck.slice(),

@@ -31,6 +31,7 @@ describe('createTestFight', () => {
       nodesCleared: 0,
       gold: 0,
       charms: [],
+      modifiers: [],
       cleared: [],
       openedGates: [],
       rewardOffers: null,

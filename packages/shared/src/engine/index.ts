@@ -11,6 +11,7 @@ export { ALL_CARDS as CARDS } from './defs.ts';
 export { FUSION_CARDS, RECIPES } from './content/fusions.ts';
 export { ENEMIES } from './content/enemies.ts';
 export { CHARMS } from './content/charms.ts';
+export { MAX_MODIFIERS, MODIFIERS } from './content/modifiers.ts';
 export { cardCost } from './combat.ts';
 export { nextRerollCost } from './shop.ts';
 
@@ -30,6 +31,7 @@ export type {
   Hooks,
   Intent,
   MapNode,
+  ModifierDef,
   PowerDef,
   RngState,
   RunResult,
