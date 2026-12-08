@@ -12,6 +12,7 @@ export { FUSION_CARDS, RECIPES } from './content/fusions.ts';
 export { ENEMIES } from './content/enemies.ts';
 export { CHARMS } from './content/charms.ts';
 export { MAX_MODIFIERS, MODIFIERS } from './content/modifiers.ts';
+export { dailyModifiers } from './modifiers.ts';
 export { cardCost } from './combat.ts';
 export { nextRerollCost } from './shop.ts';
 

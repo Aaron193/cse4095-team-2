@@ -1,10 +1,18 @@
 // Plays a whole run on the real engine for server tests (tasks P2-B2 and P2-B3).
-import { applyAction, createRun, legalActions } from '@daily-delve/shared';
+import { applyAction, createRun, dailyModifiers, legalActions } from '@daily-delve/shared';
+import { dailySeed } from '../src/services/dungeons.ts';
+import { testConfig } from './helpers.ts';
 import type { Action, RunState } from '@daily-delve/shared';
 
-/** Plays a run to its end: first site-ward move on the map, first playable card in combat. */
-export function playRun(seed: string): { actions: Action[]; final: RunState } {
-  let state = createRun(seed);
+/**
+ * Plays a run to its end under the day's `modifiers`: first site-ward move on the map, first
+ * playable card in combat.
+ */
+export function playRun(
+  seed: string,
+  modifiers: readonly string[] = [],
+): { actions: Action[]; final: RunState } {
+  let state = createRun(seed, modifiers);
   const actions: Action[] = [];
   while (state.phase !== 'ended') {
     const legal = legalActions(state);
@@ -56,4 +64,10 @@ function towardSite(state: RunState): Action | null {
     }
   }
   return null;
+}
+
+/** An honest run of `date`'s dungeon in the test config: the seed and modifiers the server uses. */
+export function playDay(date: string): { actions: Action[]; final: RunState } {
+  const seed = dailySeed(date, testConfig.seedSecret);
+  return playRun(seed, dailyModifiers(seed));
 }

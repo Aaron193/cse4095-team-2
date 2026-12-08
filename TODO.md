@@ -743,7 +743,7 @@ starting it if it will not fit one small pull request.
   - Do: Add modifiers as data on the charm hook system, starting with Hot and Cold (Fire costs 1 less, Frost 1 more) and Iron Hides (enemies gain Shield each turn). `createRun` takes the day's modifiers.
   - Done when: Tests cover each modifier, and the greedy bot still wins some runs with each applied.
 
-- [ ] **O3-B1 · Store and serve modifiers** — Owner: ____ — Needs: O3-A1
+- [x] **O3-B1 · Store and serve modifiers** — Owner: Tyler Kazlauskas — Needs: O3-A1
   - Do: Add a `modifiers` column to `daily_dungeons` (migration), choose at most two per day from the seed, return them from `GET /api/dungeons/today`, and pass them to verification.
   - Done when: Tests show a run played with the day's modifiers verifies and one played without them is rejected.
 
@@ -846,7 +846,7 @@ requests.
 1. The folder imports nothing from outside itself and has no npm dependencies.
 2. Forbidden: `Date`, `Math.random`, `performance`, timers, `async`, promises, `fetch`, `process`, `window`, `document`, `Intl`, any `toLocale…` or `localeCompare` call, and module-level mutable variables. Allowed `Math` functions: `floor`, `ceil`, `trunc`, `min`, `max`, `abs`, `imul`.
 3. Every game number is an integer. Any division is followed at once by `Math.floor`. Percentages are `Math.floor(value * percent / 100)`.
-4. All randomness comes from `rng.ts`. A stream is `createRng(seed, streamName)`. Stream names: `map` (the grid, its sites, and its gates), `encounters:<nodeId>`, `rewards:<nodeId>`, `shuffle:<nodeId>`, and for optional features `shop:<nodeId>` (O1: a merchant's opening stock, then each reroll in turn). A stream is advanced only by its own system, so one choice never shifts another system's outcomes. A stream's state is plain numbers stored inside the game state.
+4. All randomness comes from `rng.ts`. A stream is `createRng(seed, streamName)`. Stream names: `map` (the grid, its sites, and its gates), `encounters:<nodeId>`, `rewards:<nodeId>`, `shuffle:<nodeId>`, and for optional features `shop:<nodeId>` (O1: a merchant's opening stock, then each reroll in turn), and `modifiers` (O3-B1: the day's modifiers, drawn once when the day is created). A stream is advanced only by its own system, so one choice never shifts another system's outcomes. A stream's state is plain numbers stored inside the game state.
 5. Game state is plain JSON data: objects, arrays, strings, integers, booleans, `null`. No `Map`, `Set`, class instances, functions, or `undefined` values.
 6. `applyAction` never changes its input. It copies the state, changes the copy, and returns it. Tests deep-freeze inputs.
 7. Number changes apply in one order, in `calc.ts` only: additive, then multiplicative, then caps and the floor of 0.
@@ -961,6 +961,7 @@ export const ENEMIES: Record<string, EnemyDef>;
 export const CHARMS: Record<string, CharmDef>;                     // O1-A3
 export const MODIFIERS: Record<string, ModifierDef>;               // O3-A1
 export const MAX_MODIFIERS: number;                                 // O3-A1: 2 per day at most
+export function dailyModifiers(seed: string): string[];            // O3-B1: the day's pick
 export function nextRerollCost(state: RunState): number | null;     // O1-C1: null = none left
 export function cardCost(state: RunState, card: CardDef): number;   // O1-A3: cost after hooks
 
@@ -1152,6 +1153,7 @@ interface RunSummary {
 
 interface TodayResponse {
   date: string; seed: string; engineVersion: string;
+  modifiers: string[];                       // O3-B1: the day's modifier ids, for createRun
   officialRun: RunSummary | null;            // null when logged out or not yet submitted
 }
 
@@ -1182,7 +1184,7 @@ Rules the server enforces:
 
 - **Limits.** Username 3 to 20 characters from `a-z`, `0-9`, `_`, compared without regard to case. Password 8 to 72 characters. Display name 1 to 24 characters. At most `MAX_ACTIONS` actions. Body at most 100 KB.
 - **Seed.** The server looks up the seed by date. It never accepts a seed from the client.
-- **Verification.** The server runs `simulate(seed, actions)`. The run is rejected if any action is illegal, if the run has not ended, or if the result differs from `claimed`. The stored values are always the server's.
+- **Verification.** The server runs `simulate(seed, actions, modifiers)` with the day's stored seed and modifiers. The run is rejected if any action is illegal, if the run has not ended, or if the result differs from `claimed`. The stored values are always the server's.
 - **Date rule.** `date` must be today's UTC date, or yesterday's during the first 30 minutes of the UTC day. Otherwise 409 `DATE_CLOSED`.
 - **Official attempts.** One verified official run per user per date. A rejected run does not use the attempt.
 - **Leaderboard.** Only runs with `official` and `verified` true. Order: `nodesCleared` high to low, then `score` high to low, then `turns` low to high, then `submittedAt` early to late. Rank is the 1-based position in that order.
@@ -1211,9 +1213,10 @@ per table, because SQLite returns 0 and 1.
 | --- | --- | --- |
 | `date` | text | primary key, `YYYY-MM-DD` |
 | `seed` | text | |
+| `modifiers` | text | O3-B1: JSON array of modifier ids, `dailyModifiers(seed)`; default `'[]'` |
 | `created_at` | text | |
 
-Optional features later add `modifiers` and `flavor` columns.
+Optional features later add a `flavor` column.
 
 **runs**
 

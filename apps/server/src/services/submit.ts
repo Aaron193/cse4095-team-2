@@ -64,7 +64,12 @@ export async function submitRun(
       actions: body.actions,
     });
 
-    const outcome = verifyRun({ seed: dungeon.seed, actions: body.actions, claimed: body.claimed });
+    const outcome = verifyRun({
+      seed: dungeon.seed,
+      modifiers: dungeon.modifiers,
+      actions: body.actions,
+      claimed: body.claimed,
+    });
     if (!outcome.verified) {
       await recordRejected(tx, runId, outcome.reason);
       return { rejected: outcome, runId };

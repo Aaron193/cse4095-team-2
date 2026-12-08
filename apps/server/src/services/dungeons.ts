@@ -2,6 +2,7 @@
 // dungeon on the same UTC day. Its seed is made once, from the date and SEED_SECRET, and is
 // read from the daily_dungeons table from then on: the stored seed is the day's seed.
 import { createHmac } from 'node:crypto';
+import { dailyModifiers } from '@daily-delve/shared';
 import type { Knex } from 'knex';
 import type { AppContext } from '../context.ts';
 import { mapDailyDungeon } from '../db/rows.ts';
@@ -34,9 +35,11 @@ export async function getOrCreateDungeon(
   const existing = await findDungeon(db, date);
   if (existing) return existing;
 
+  const seed = dailySeed(date, config.seedSecret);
   const row: DailyDungeonRow = {
     date,
-    seed: dailySeed(date, config.seedSecret),
+    seed,
+    modifiers: JSON.stringify(dailyModifiers(seed)),
     created_at: now().toISOString(),
   };
   await db('daily_dungeons').insert(row).onConflict('date').ignore();

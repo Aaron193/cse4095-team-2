@@ -399,6 +399,7 @@ export const handlers = [
       date,
       seed: mockSeed(date),
       engineVersion: ENGINE_VERSION,
+      modifiers: [],
       officialRun: official ? runSummary(official) : null,
     });
   }),

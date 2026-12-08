@@ -1,5 +1,5 @@
 // Save and resume (task P2-C7; Docs/screens.md, Today and Run summary). After every action the
-// run is saved to localStorage as `{ date, mode, engineVersion, seed, actions }`. On load the
+// run is saved to localStorage as `{ date, mode, engineVersion, seed, modifiers, actions }`. On load the
 // state is rebuilt with `simulate`, never stored: the actions are the run. A save from another
 // engine version or another date is discarded.
 import { ENGINE_VERSION, simulate } from '@daily-delve/shared';
@@ -15,6 +15,8 @@ export interface RunSave {
   mode: RunMode;
   engineVersion: string;
   seed: string;
+  /** The day's modifier ids (task O3-B1). */
+  modifiers: string[];
   actions: Action[];
 }
 
@@ -34,6 +36,8 @@ function isSave(value: unknown): value is RunSave {
     (save.mode === 'official' || save.mode === 'practice') &&
     typeof save.engineVersion === 'string' &&
     typeof save.seed === 'string' &&
+    Array.isArray(save.modifiers) &&
+    save.modifiers.every((m) => typeof m === 'string') &&
     Array.isArray(save.actions)
   );
 }
@@ -75,6 +79,7 @@ export function clearSubmittedSave(submitted: RunSave): void {
     saved.mode === submitted.mode &&
     saved.engineVersion === submitted.engineVersion &&
     saved.seed === submitted.seed &&
+    saved.modifiers.join() === submitted.modifiers.join() &&
     JSON.stringify(saved.actions) === JSON.stringify(submitted.actions)
   ) {
     clearSave();
@@ -92,8 +97,13 @@ export function resumeSave(date: string): { save: RunSave; game: GameSnapshot } 
     clearSave();
     return null;
   }
-  const sim = simulate(save.seed, save.actions);
-  if (!sim.ok) {
+  let sim;
+  try {
+    sim = simulate(save.seed, save.actions, save.modifiers);
+  } catch {
+    sim = null; // a modifier this engine does not know
+  }
+  if (!sim?.ok) {
     clearSave();
     return null;
   }

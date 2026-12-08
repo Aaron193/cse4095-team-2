@@ -87,6 +87,7 @@ describe('one row per table', () => {
     expect(mapDailyDungeon(row!)).toEqual({
       date: '2026-11-12',
       seed: 'a3f9c2d4e5b60718',
+      modifiers: [],
       createdAt: NOW,
     });
   });

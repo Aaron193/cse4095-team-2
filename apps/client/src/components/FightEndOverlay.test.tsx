@@ -76,7 +76,7 @@ describe('FightEndOverlay', () => {
 
     await user.click(screen.getByRole('button', { name: 'Try again' }));
 
-    expect(engine.start).toHaveBeenLastCalledWith('second');
+    expect(engine.start).toHaveBeenLastCalledWith('second', []);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('Test fight · seed second')).toBeInTheDocument();
   });

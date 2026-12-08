@@ -6,6 +6,7 @@
 import type { Knex } from 'knex';
 import * as init from './001_init.ts';
 import * as sessions from './002_sessions.ts';
+import * as modifiers from './003_modifiers.ts';
 
 export interface Migration {
   name: string;
@@ -16,4 +17,5 @@ export interface Migration {
 export const MIGRATIONS: Migration[] = [
   { name: '001_init', up: init.up, down: init.down },
   { name: '002_sessions', up: sessions.up, down: sessions.down },
+  { name: '003_modifiers', up: modifiers.up, down: modifiers.down },
 ];

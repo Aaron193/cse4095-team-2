@@ -62,9 +62,16 @@ const today: TodayResponse[] = [
     date: '2026-11-12',
     seed: 'a3f9c2d4e5b60718',
     engineVersion: ENGINE_VERSION,
+    modifiers: [],
     officialRun: null,
   },
-  { date: '2026-11-12', seed: 'a3f9c2d4e5b60718', engineVersion: ENGINE_VERSION, officialRun: run },
+  {
+    date: '2026-11-12',
+    seed: 'a3f9c2d4e5b60718',
+    engineVersion: ENGINE_VERSION,
+    modifiers: ['hot-and-cold', 'iron-hides'],
+    officialRun: run,
+  },
 ];
 const submit: SubmitRunRequest = {
   date: '2026-11-12',

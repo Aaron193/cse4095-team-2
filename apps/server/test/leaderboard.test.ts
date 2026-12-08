@@ -150,7 +150,7 @@ describe('POST /api/runs: rank', () => {
     const { cookie } = await registerUser(app);
     // The day's dungeon row already exists (seedRun made it); the server replays on its seed.
     const { seed } = await db('daily_dungeons').where({ date: TODAY }).first();
-    const run = playRun(seed as string);
+    const run = playRun(seed as string); // seeded rows have no modifiers
     const res = await request(app)
       .post('/api/runs')
       .set('Cookie', cookie)

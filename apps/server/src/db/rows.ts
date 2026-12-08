@@ -30,17 +30,21 @@ export function mapUser(row: UserRow): User {
 export interface DailyDungeonRow {
   date: string;
   seed: string;
+  /** The day's modifier ids as a JSON array (task O3-B1). */
+  modifiers?: string;
   created_at: string;
 }
 
 export interface DailyDungeon {
   date: string;
   seed: string;
+  modifiers: string[];
   createdAt: string;
 }
 
 export function mapDailyDungeon(row: DailyDungeonRow): DailyDungeon {
-  return { date: row.date, seed: row.seed, createdAt: row.created_at };
+  const modifiers = row.modifiers ? (JSON.parse(row.modifiers) as string[]) : [];
+  return { date: row.date, seed: row.seed, modifiers, createdAt: row.created_at };
 }
 
 export interface RunRow {

@@ -9,6 +9,8 @@ export type RejectReason = RunRejectedDetails['reason'];
 export interface VerifyInput {
   /** The day's seed, loaded by date from the database, never from the client. */
   seed: string;
+  /** The day's modifiers, loaded with the seed (task O3-B1). None when left out. */
+  modifiers?: readonly string[];
   actions: Action[];
   /** What the browser computed. */
   claimed: RunResult;
@@ -35,8 +37,8 @@ function sameResult(a: RunResult, b: RunResult): boolean {
  * - RUN_INCOMPLETE: every action was legal but the run has not ended;
  * - RESULT_MISMATCH: the run ended with a result different from `claimed`.
  */
-export function verifyRun({ seed, actions, claimed }: VerifyInput): VerifyOutcome {
-  const sim = simulate(seed, actions);
+export function verifyRun({ seed, modifiers = [], actions, claimed }: VerifyInput): VerifyOutcome {
+  const sim = simulate(seed, actions, modifiers);
   if (!sim.ok) return { verified: false, reason: 'ILLEGAL_ACTION', atIndex: sim.atIndex };
   if (sim.result === null) return { verified: false, reason: 'RUN_INCOMPLETE' };
   if (!sameResult(sim.result, claimed)) return { verified: false, reason: 'RESULT_MISMATCH' };

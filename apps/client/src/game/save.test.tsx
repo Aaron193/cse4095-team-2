@@ -63,7 +63,14 @@ function replay(actions: readonly Action[]): RunState {
 function midFightSave(): RunSave {
   const actions = walkToFirstSite(createRun(SEED));
   expect(replay(actions).phase).toBe('combat');
-  return { date: DATE, mode: 'practice', engineVersion: ENGINE_VERSION, seed: SEED, actions };
+  return {
+    date: DATE,
+    mode: 'practice',
+    engineVersion: ENGINE_VERSION,
+    seed: SEED,
+    modifiers: [],
+    actions,
+  };
 }
 
 const openPlay = () =>

@@ -15,11 +15,11 @@ import { createTestApp, createTestDb, fixedNow, registerUser, testConfig } from 
 const TODAY = '2026-11-12'; // FIXED_NOW in helpers.ts
 
 /** As scripts/seed-demo.ts plays them: every third greedy, the rest random on their own streams. */
-const play: DemoPlayer = (seed, index) => {
+const play: DemoPlayer = (seed, index, modifiers) => {
   const run =
     index % 3 === 0
-      ? playRun(seed, 'greedy')
-      : playRun(seed, 'random', `bot:${demoUsername(index)}`);
+      ? playRun(seed, 'greedy', 'bot', { modifiers })
+      : playRun(seed, 'random', `bot:${demoUsername(index)}`, { modifiers });
   return { actions: run.actions, result: run.result };
 };
 

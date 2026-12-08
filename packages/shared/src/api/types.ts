@@ -83,6 +83,8 @@ export interface TodayResponse {
   date: string;
   seed: string;
   engineVersion: string;
+  /** The day's modifier ids (task O3-B1): pass them to createRun. */
+  modifiers: string[];
   /** null when logged out or not yet submitted */
   officialRun: RunSummary | null;
 }

@@ -1,7 +1,7 @@
 // Task P2-B4: one verified official run per user per day (R5, Official attempts).
 import type { Express } from 'express';
 import type { Knex } from 'knex';
-import { ENGINE_VERSION, summarize } from '@daily-delve/shared';
+import { ENGINE_VERSION, dailyModifiers, summarize } from '@daily-delve/shared';
 import type { SubmitRunRequest } from '@daily-delve/shared';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -11,7 +11,8 @@ import { createTestApp, createTestDb, registerUser, testConfig } from './helpers
 import { playRun } from './playRun.ts';
 
 const TODAY = '2026-11-12';
-const run = playRun(dailySeed(TODAY, testConfig.seedSecret));
+const SEED = dailySeed(TODAY, testConfig.seedSecret);
+const run = playRun(SEED, dailyModifiers(SEED));
 const result = summarize(run.final);
 
 function payload(changes: Partial<SubmitRunRequest> = {}): SubmitRunRequest {

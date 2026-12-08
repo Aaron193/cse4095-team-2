@@ -86,6 +86,7 @@ describe("Today's dungeon", () => {
       seed,
       date: utcDay(new Date()),
       mode: 'practice',
+      modifiers: [],
     });
     server.events.removeAllListeners();
   });

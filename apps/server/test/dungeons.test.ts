@@ -1,7 +1,7 @@
 // Task P1-B6: getOrCreateDungeon and GET /api/dungeons/today (TODO.md, Reference R5).
 import type { Express } from 'express';
 import type { Knex } from 'knex';
-import { ENGINE_VERSION } from '@daily-delve/shared';
+import { ENGINE_VERSION, dailyModifiers } from '@daily-delve/shared';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { AppContext } from '../src/context.ts';
@@ -21,6 +21,8 @@ import {
 // HMAC-SHA256 of each date keyed by testConfig.seedSecret ('test-seed-secret'), first 16 hex.
 const SEED_2026_11_12 = '1022402c6298c71a';
 const SEED_2026_11_13 = '1043d1a6789bd96c';
+const MODS_2026_11_12 = dailyModifiers(SEED_2026_11_12);
+const MODS_2026_11_13 = dailyModifiers(SEED_2026_11_13);
 
 let db: Knex;
 let app: Express;
@@ -71,6 +73,7 @@ describe('GET /api/dungeons/today', () => {
       date: '2026-11-12',
       seed: SEED_2026_11_12,
       engineVersion: ENGINE_VERSION,
+      modifiers: MODS_2026_11_12,
       officialRun: null,
     });
   });
@@ -87,7 +90,12 @@ describe('GET /api/dungeons/today', () => {
     const second = await getToday();
     expect(second.body).toEqual(first.body);
     expect(await dungeonRows()).toEqual([
-      { date: '2026-11-12', seed: SEED_2026_11_12, created_at: FIXED_NOW.toISOString() },
+      {
+        date: '2026-11-12',
+        seed: SEED_2026_11_12,
+        modifiers: JSON.stringify(MODS_2026_11_12),
+        created_at: FIXED_NOW.toISOString(),
+      },
     ]);
   });
 
@@ -133,6 +141,7 @@ describe('getOrCreateDungeon', () => {
     expect(created).toEqual({
       date: '2026-11-13',
       seed: SEED_2026_11_13,
+      modifiers: MODS_2026_11_13,
       createdAt: FIXED_NOW.toISOString(),
     });
     expect(await getOrCreateDungeon(ctx(), '2026-11-13')).toEqual(created);

@@ -30,7 +30,7 @@ test('a bot run written to the save is submitted from the summary and verified',
   expect(response.ok()).toBe(true);
   const today = (await response.json()) as TodayResponse;
   expect(today.engineVersion).toBe(ENGINE_VERSION);
-  const run = playRun(today.seed, 'greedy');
+  const run = playRun(today.seed, 'greedy', 'bot', { modifiers: today.modifiers });
   expect(run.final.phase).toBe('ended');
 
   // The save the run would have left behind, in this browser's storage for the app's origin.
@@ -39,6 +39,7 @@ test('a bot run written to the save is submitted from the summary and verified',
     mode: 'official',
     engineVersion: ENGINE_VERSION,
     seed: today.seed,
+    modifiers: today.modifiers,
     actions: run.actions,
   };
   await page.evaluate((value) => localStorage.setItem('dd.run.v1', JSON.stringify(value)), save);
@@ -85,7 +86,10 @@ test('a bot run that visits a merchant is submitted and verified', async ({
 
   const response = await page.request.get('/api/dungeons/today');
   const today = (await response.json()) as TodayResponse;
-  const run = playRun(today.seed, 'greedy', 'bot', { visitFirst: 'merchant' });
+  const run = playRun(today.seed, 'greedy', 'bot', {
+    visitFirst: 'merchant',
+    modifiers: today.modifiers,
+  });
   expect(run.actions).toContainEqual({ type: 'leaveShop' });
 
   const save = {
@@ -93,6 +97,7 @@ test('a bot run that visits a merchant is submitted and verified', async ({
     mode: 'practice',
     engineVersion: ENGINE_VERSION,
     seed: today.seed,
+    modifiers: today.modifiers,
     actions: run.actions,
   };
   await page.evaluate((value) => localStorage.setItem('dd.run.v1', JSON.stringify(value)), save);

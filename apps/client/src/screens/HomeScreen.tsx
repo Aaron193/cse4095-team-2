@@ -98,7 +98,12 @@ export function HomeScreen({ preview = generateDungeon }: HomeScreenProps) {
   }, [authStatus, userId, attempt]);
 
   const start = (today: TodayResponse, mode: PlayLocationState['mode']) => {
-    const state: PlayLocationState = { seed: today.seed, date: today.date, mode };
+    const state: PlayLocationState = {
+      seed: today.seed,
+      date: today.date,
+      mode,
+      modifiers: today.modifiers,
+    };
     void navigate(ROUTES.play, { state });
   };
 
