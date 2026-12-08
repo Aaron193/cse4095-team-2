@@ -23,7 +23,9 @@ import {
   SHIELD_PERSISTS,
   STATUS_CAP,
 } from './content/balance.ts';
+import { GOLD_PER_ELITE, GOLD_PER_FIGHT } from './content/economy.ts';
 import { cardDef, enemyDef } from './defs.ts';
+import { gainGold } from './economy.ts';
 import type { Defs } from './defs.ts';
 import { createRng, shuffle } from './rng.ts';
 import type {
@@ -465,6 +467,9 @@ export function winFight(state: RunState): void {
     return;
   }
   state.nodesCleared += 1;
+  // Task O1-A1: fights and elites grant gold.
+  if (node?.type === 'elite') gainGold(state, GOLD_PER_ELITE);
+  else if (node?.type === 'fight') gainGold(state, GOLD_PER_FIGHT);
   state.combat = null;
   const offers = state.dungeon.rewards[combat.nodeId] ?? [];
   if (offers.length > 0) {

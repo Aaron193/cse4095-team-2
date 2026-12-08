@@ -1,5 +1,5 @@
 {
-  "engineVersion": "1.0.0",
+  "engineVersion": "1.1.0",
   "seed": "fixture-01",
   "actions": [
     {"type":"move","dir":"E"},
@@ -198,11 +198,11 @@
     {"type":"endTurn"}
   ],
   "expected": {
-    "hash": "50b7effa87160bc5",
+    "hash": "de27a8275a11002c",
     "result": {
       "outcome": "lost",
       "nodesCleared": 8,
-      "score": 845,
+      "score": 905,
       "turns": 28
     }
   }

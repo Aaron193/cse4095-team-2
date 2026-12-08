@@ -1,5 +1,5 @@
 {
-  "engineVersion": "1.0.0",
+  "engineVersion": "1.1.0",
   "seed": "fixture-21",
   "actions": [
     {"type":"move","dir":"E"},
@@ -153,11 +153,11 @@
     {"type":"playCard","handIndex":0,"target":0}
   ],
   "expected": {
-    "hash": "6dd651b8f9bae945",
+    "hash": "d89383cdbc9d3130",
     "result": {
       "outcome": "won",
       "nodesCleared": 15,
-      "score": 2073,
+      "score": 2113,
       "turns": 24
     }
   }

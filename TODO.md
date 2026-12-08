@@ -695,7 +695,7 @@ starting it if it will not fit one small pull request.
 
 ## O1 Charm shop
 
-- [ ] **O1-A1 · Gold** — Owner: ____ — Needs: P3-T1
+- [x] **O1-A1 · Gold** — Owner: Tyler Kazlauskas — Needs: P3-T1
   - Do: Add `gold` to the run state. Fights and elites grant gold from `balance.ts`. Leftover gold adds to the score at a capped rate.
   - Done when: Tests cover gold gain and the score cap, and fixtures are regenerated.
 
@@ -909,7 +909,7 @@ The fight is won the moment every enemy is at 0 HP. If the player reaches 0 HP a
 
 **Shrine.** Heal `SHRINE_HEAL_PERCENT` of max HP (rounded down, not above max), or remove one card (not below `MIN_DECK_SIZE`).
 
-**Score.** `SCORE_PER_NODE × nodesCleared`, plus, on a win, `SCORE_CLEAR_BONUS + max(0, SCORE_SPEED_BASE − SCORE_SPEED_PER_TURN × turns)`, plus `min(SCORE_STYLE_CAP, SCORE_PER_COMBO × comboTriggers)`. A combo trigger is a tag bonus above 0 being applied, or a Shatter that removes at least one Chill.
+**Score.** `SCORE_PER_NODE × nodesCleared`, plus, on a win, `SCORE_CLEAR_BONUS + max(0, SCORE_SPEED_BASE − SCORE_SPEED_PER_TURN × turns)`, plus `min(SCORE_STYLE_CAP, SCORE_PER_COMBO × comboTriggers)`, plus (O1) `min(SCORE_GOLD_CAP, floor(gold × SCORE_GOLD_PERCENT / 100))`. A combo trigger is a tag bonus above 0 being applied, or a Shatter that removes at least one Chill.
 
 **Content targets.**
 
@@ -1033,6 +1033,7 @@ interface RunState {
   cleared: string[];                // node ids, in the order cleared
   openedGates: number[];            // tile indexes (y * width + x), in the order opened
   nodesCleared: number;
+  gold: number;                     // O1: from fights and elites (content/economy.ts)
   hp: number; maxHp: number; deck: string[];
   combat: CombatState | null;
   rewardOffers: string[] | null;

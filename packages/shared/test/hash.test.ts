@@ -29,6 +29,7 @@ const SAMPLE: RunState = {
   cleared: [],
   openedGates: [],
   nodesCleared: 0,
+  gold: 0,
   hp: 48,
   maxHp: 60,
   deck: [
@@ -70,7 +71,7 @@ const SAMPLE: RunState = {
   rewardOffers: null,
   stats: { turns: 2, comboTriggers: 1, steps: 0 },
 };
-const SAMPLE_HASH = 'a9c1f3dae631de95';
+const SAMPLE_HASH = '2a086df4a8280333';
 
 /** A copy of `value` with every object's keys inserted in reverse order. */
 function reverseKeys(value: unknown): unknown {

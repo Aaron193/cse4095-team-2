@@ -132,6 +132,7 @@ const state: RunState = {
   cleared: ['n0'],
   openedGates: [10],
   nodesCleared: 1,
+  gold: 0,
   hp: 60,
   maxHp: 60,
   deck: ['sample', 'sample', 'sample', 'sample'],
@@ -162,8 +163,8 @@ const simResults: SimResult[] = [
 ];
 
 describe('engine public API (R4)', () => {
-  it('exports ENGINE_VERSION 1.0.0', () => {
-    expect(ENGINE_VERSION).toBe('1.0.0');
+  it('exports ENGINE_VERSION 1.1.0', () => {
+    expect(ENGINE_VERSION).toBe('1.1.0');
   });
 
   it('exports the content tables', () => {
@@ -228,6 +229,7 @@ describe('engine public API (R4)', () => {
       | 'cleared'
       | 'openedGates'
       | 'nodesCleared'
+      | 'gold'
       | 'hp'
       | 'maxHp'
       | 'deck'

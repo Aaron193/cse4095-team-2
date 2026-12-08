@@ -29,6 +29,7 @@ describe('createTestFight', () => {
       hp: PLAYER_MAX_HP,
       maxHp: PLAYER_MAX_HP,
       nodesCleared: 0,
+      gold: 0,
       cleared: [],
       openedGates: [],
       rewardOffers: null,

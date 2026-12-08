@@ -128,6 +128,8 @@ export interface RunState {
   /** Tile indexes (y * width + x) of opened gates, in the order opened. */
   openedGates: number[];
   nodesCleared: number;
+  /** Gold held (task O1-A1). Leftover gold adds to the score at a capped rate. */
+  gold: number;
   hp: number;
   maxHp: number;
   deck: string[];
