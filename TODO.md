@@ -784,7 +784,7 @@ starting it if it will not fit one small pull request.
 Everything else the `antonio-dev` prototype has that the MVP leaves out. Reference code is in
 `prototypes/dungeon-puzzle/`.
 
-- [ ] **O6-A1 · Field cards** — Owner: ____ — Needs: P3-T1, P0-C4
+- [x] **O6-A1 · Field cards** — Owner: Tyler Kazlauskas — Needs: P3-T1, P0-C4
   - Do: Let a card be used on the map: add an optional `field` effect to `CardDef` and a `useCard` action with a direction and a per-run charge count. Start with the three effects the prototype's maps use most: Fire burns brambles, Frost freezes water, Poison acid dissolves bars. A gate then opens by either the R3 count rule or a field card.
   - Done when: Tests cover each effect, a card with no charges left, and a use that would do nothing being refused.
 
@@ -907,6 +907,8 @@ The fight is won the moment every enemy is at 0 HP. If the player reaches 0 HP a
 
 **Rewards.** After a fight or elite the player picks one of three seeded cards or skips. Elite offers include at least one rare.
 
+**Field cards (O6-A1).** Cinder (Fire), Tam (Frost), and Mire (Poison) can also be used on the map with `useCard`, aimed at the next tile: burn opens brambles, freeze opens water, acid opens bars, for the rest of the run, as the count rule does. Each card id has 2 charges a run, shared by its copies. A use that would change nothing is refused and spends no charge; the player does not move.
+
 **Merchant (O1).** Moving onto an uncleared merchant opens its shop: 3 cards (8 gold, 14 for a rare) and 2 charms (each at its own price), drawn from `shop:<nodeId>`. A reroll replaces the whole stock with the stream's next draw and costs 2, then 3, then 4 gold; there is no fourth. Charms already held still appear but cannot be bought. A run holds at most 3 charms, no duplicates. Leaving clears the site (it counts in `nodesCleared`). Gold: 10 per fight, 25 per elite (`content/economy.ts`).
 
 **Forge (O2).** Moving onto an uncleared forge opens it. `fuse` replaces two deck cards with the result of the first recipe in `content/fusions.ts` whose two tags they carry, one each (Fire + Frost gives Steam Burst: 8 damage to all enemies, ignoring Shield). Fusion results never fuse again and are never offered as rewards or in shops. The deck may not fall below `MIN_DECK_SIZE`. Fusing or leaving clears the site.
@@ -964,6 +966,7 @@ export const MAX_MODIFIERS: number;                                 // O3-A1: 2 
 export function dailyModifiers(seed: string): string[];            // O3-B1: the day's pick
 export function nextRerollCost(state: RunState): number | null;     // O1-C1: null = none left
 export function cardCost(state: RunState, card: CardDef): number;   // O1-A3: cost after hooks
+export function fieldCharges(state: RunState, card: CardDef): number; // O6-A1: uses left
 
 type Tag = 'Fire' | 'Frost' | 'Poison';
 type StatusId = 'Burn' | 'Chill' | 'Poison';
@@ -987,7 +990,10 @@ interface CardDef {
   id: string; name: string; type: 'Attack' | 'Skill' | 'Power';
   tags: Tag[]; rarity: 'common' | 'rare'; cost: number;
   effects: Effect[]; exhaust?: boolean; text: string;
+  field?: { effect: FieldEffect; charges: number };   // O6-A1: a use on the map
 }
+type FieldEffect = 'burn' | 'freeze' | 'acid';        // O6-A1: opens brambles, water, bars
+interface FieldState { uses: Record<string, number> } // O6-A1: field-card uses by card id
 
 type Intent =
   | { kind: 'attack'; damage: number; hits: number }
@@ -1076,6 +1082,7 @@ interface RunState {
   combat: CombatState | null;
   rewardOffers: string[] | null;
   shop: ShopState | null;           // O1-A2: the open merchant, in phase 'shop'
+  field: FieldState;                // O6-A1: field cards
   stats: { turns: number; comboTriggers: number; steps: number };
 }
 
@@ -1091,7 +1098,8 @@ type Action =
   | { type: 'rerollShop' }
   | { type: 'leaveShop' }
   | { type: 'fuse'; first: number; second: number }             // O2-A1: deck indexes, first < second
-  | { type: 'leaveForge' };
+  | { type: 'leaveForge' }
+  | { type: 'useCard'; deckIndex: number; dir: 'N' | 'E' | 'S' | 'W' };   // O6-A1: map phase
 
 interface RunResult { outcome: 'won' | 'lost'; nodesCleared: number; score: number; turns: number }
 

@@ -60,6 +60,13 @@ const leaveShopAction = z.strictObject({ type: z.literal('leaveShop') });
 const fuseAction = z.strictObject({ type: z.literal('fuse'), first: index, second: index });
 const leaveForgeAction = z.strictObject({ type: z.literal('leaveForge') });
 
+// Field cards on the map (task O6-A1): a deck index and a direction.
+const useCardAction = z.strictObject({
+  type: z.literal('useCard'),
+  deckIndex: index,
+  dir: z.enum(['N', 'E', 'S', 'W']),
+});
+
 export const actionSchema = z.discriminatedUnion('type', [
   moveAction,
   playCardAction,
@@ -72,6 +79,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   leaveShopAction,
   fuseAction,
   leaveForgeAction,
+  useCardAction,
 ]);
 
 export const runResultSchema = z.strictObject({

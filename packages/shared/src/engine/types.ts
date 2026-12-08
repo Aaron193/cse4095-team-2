@@ -42,6 +42,20 @@ export interface CardDef {
   effects: Effect[];
   exhaust?: boolean;
   text: string;
+  /** Task O6-A1: a use on the map, `charges` times per run, aimed at the next tile. */
+  field?: { effect: FieldEffect; charges: number };
+}
+
+/**
+ * Task O6-A1: what a field card does to the tile it is aimed at. `burn` opens brambles,
+ * `freeze` opens water, `acid` opens bars.
+ */
+export type FieldEffect = 'burn' | 'freeze' | 'acid';
+
+/** Task O6-A1: the map-phase state of a run. */
+export interface FieldState {
+  /** Field-card uses so far, by card id. Each card id has its own `charges` for the run. */
+  uses: Record<string, number>;
 }
 
 export type Intent =
@@ -242,6 +256,8 @@ export interface RunState {
   rewardOffers: string[] | null;
   /** The open merchant, in phase `shop` only (task O1-A2). */
   shop: ShopState | null;
+  /** Field cards (task O6-A1). */
+  field: FieldState;
   stats: { turns: number; comboTriggers: number; steps: number };
 }
 
@@ -262,7 +278,9 @@ export type Action =
   | { type: 'leaveShop' }
   /** At a forge (task O2-A1): two deck indexes, first < second. */
   | { type: 'fuse'; first: number; second: number }
-  | { type: 'leaveForge' };
+  | { type: 'leaveForge' }
+  /** On the map (task O6-A1): use a field card at `deckIndex` on the next tile in `dir`. */
+  | { type: 'useCard'; deckIndex: number; dir: 'N' | 'E' | 'S' | 'W' };
 
 export interface RunResult {
   outcome: 'won' | 'lost';

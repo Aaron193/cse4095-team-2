@@ -14,6 +14,7 @@ export { CHARMS } from './content/charms.ts';
 export { MAX_MODIFIERS, MODIFIERS } from './content/modifiers.ts';
 export { dailyModifiers } from './modifiers.ts';
 export { cardCost } from './combat.ts';
+export { fieldCharges } from './field.ts';
 export { nextRerollCost } from './shop.ts';
 
 export { createRng, nextInt, nextU32, pick, shuffle } from './rng.ts';
@@ -26,6 +27,8 @@ export type {
   CombatState,
   Dungeon,
   Effect,
+  FieldEffect,
+  FieldState,
   EnemyDef,
   EnemyState,
   EngineError,

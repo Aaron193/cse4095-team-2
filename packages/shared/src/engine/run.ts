@@ -10,6 +10,7 @@ import { summarize } from './score.ts';
 import { pickReward, rewardActions, shrineActions, useShrine } from './sites.ts';
 import type { Defs } from './defs.ts';
 import { createRng, pick } from './rng.ts';
+import { fieldActions, useCard } from './field.ts';
 import { forgeActions, fuse, leaveForge } from './forge.ts';
 import { buyCard, buyCharm, leaveShop, rerollShop, shopActions } from './shop.ts';
 import { checkModifiers } from './hooks.ts';
@@ -63,7 +64,7 @@ export function legalActionsWith(state: RunState, defs: Defs): Action[] {
     case 'combat':
       return combatActions(state, defs);
     case 'map':
-      return mapActions(state, defs);
+      return [...mapActions(state, defs), ...fieldActions(state, defs)];
     case 'reward':
       return rewardActions(state);
     case 'shrine':
@@ -106,6 +107,9 @@ function dispatch(state: RunState, action: Action, defs: Defs): EngineError | nu
     case 'move':
       if (state.phase !== 'map') return wrongPhase(action.type, state);
       return move(state, action.dir, defs);
+    case 'useCard':
+      if (state.phase !== 'map') return wrongPhase(action.type, state);
+      return useCard(state, action.deckIndex, action.dir, defs);
     case 'pickReward':
       if (state.phase !== 'reward') return wrongPhase(action.type, state);
       return pickReward(state, action.choice);

@@ -64,6 +64,7 @@ export function fixtureMapRun(change?: (state: RunState) => void): RunState {
     combat: null,
     rewardOffers: null,
     shop: null,
+    field: { uses: {} },
     stats: { turns: 4, comboTriggers: 1, steps: 9 },
   };
   change?.(state);
@@ -103,6 +104,7 @@ export function fixtureRun(change?: (state: RunState) => void): RunState {
     combat: fixtureCombat(),
     rewardOffers: null,
     shop: null,
+    field: { uses: {} },
     stats: { turns: 3, comboTriggers: 1, steps: 0 },
   };
   change?.(state);

@@ -141,6 +141,7 @@ export const CARDS: Record<string, CardDef> = {
       { kind: 'applyStatus', status: 'Burn', amount: 2, target: 'allEnemies' },
     ],
     text: 'Deal 3 damage to all enemies. Apply 2 Burn to all enemies.',
+    field: { effect: 'burn', charges: 2 },
   },
   wick: {
     id: 'wick',
@@ -179,6 +180,7 @@ export const CARDS: Record<string, CardDef> = {
       { kind: 'applyStatus', status: 'Chill', amount: 2, target: 'enemy' },
     ],
     text: 'Deal 2 damage. Apply 2 Chill.',
+    field: { effect: 'freeze', charges: 2 },
   },
   orsa: {
     id: 'orsa',
@@ -228,6 +230,7 @@ export const CARDS: Record<string, CardDef> = {
     cost: 1,
     effects: [{ kind: 'damage', amount: 3, target: 'enemy', hits: 3 }],
     text: 'Deal 3 damage 3 times.',
+    field: { effect: 'acid', charges: 2 },
   },
   nettle: {
     id: 'nettle',

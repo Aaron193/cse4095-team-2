@@ -31,6 +31,7 @@ export function newRun(seed: string, dungeon: Dungeon, modifiers: string[] = [])
     combat: null,
     rewardOffers: null,
     shop: null,
+    field: { uses: {} },
     stats: { turns: 0, comboTriggers: 0, steps: 0 },
   };
 }
@@ -108,6 +109,7 @@ export function cloneRun(state: RunState): RunState {
           },
         }
       : null,
+    field: { uses: { ...state.field.uses } },
     stats: {
       turns: state.stats.turns,
       comboTriggers: state.stats.comboTriggers,

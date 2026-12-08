@@ -17,7 +17,7 @@ type Direction = Extract<Action, { type: 'move' }>['dir'];
 /** The four moves, in the order legalActions lists them. */
 export const DIRECTIONS: readonly Direction[] = ['N', 'E', 'S', 'W'];
 
-const STEP: Readonly<Record<Direction, { dx: number; dy: number }>> = {
+export const STEP: Readonly<Record<Direction, { dx: number; dy: number }>> = {
   N: { dx: 0, dy: -1 },
   E: { dx: 1, dy: 0 },
   S: { dx: 0, dy: 1 },

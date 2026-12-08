@@ -35,6 +35,7 @@ const everyAction: Action[] = [
   { type: 'rerollShop' },
   { type: 'leaveShop' },
   { type: 'fuse', first: 0, second: 3 },
+  { type: 'useCard', deckIndex: 4, dir: 'E' },
   { type: 'leaveForge' },
 ];
 
@@ -154,6 +155,13 @@ describe('submitRunBody', () => {
           (b.actions as unknown[])[15] = { type: 'fuse', first: 0 };
         },
         'actions.15.second',
+      ],
+      [
+        'a field card aimed diagonally (O6-A1)',
+        (b) => {
+          (b.actions as unknown[])[16] = { type: 'useCard', deckIndex: 4, dir: 'NE' };
+        },
+        'actions.16.dir',
       ],
       [
         'a bad move direction',

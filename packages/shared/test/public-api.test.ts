@@ -142,6 +142,7 @@ const state: RunState = {
   combat,
   rewardOffers: null,
   shop: null,
+  field: { uses: {} },
   stats: { turns: 0, comboTriggers: 0, steps: 4 },
 };
 const actions: Action[] = [
@@ -167,8 +168,8 @@ const simResults: SimResult[] = [
 ];
 
 describe('engine public API (R4)', () => {
-  it('exports ENGINE_VERSION 1.6.0', () => {
-    expect(ENGINE_VERSION).toBe('1.6.0');
+  it('exports ENGINE_VERSION 1.7.0', () => {
+    expect(ENGINE_VERSION).toBe('1.7.0');
   });
 
   it('exports the content tables', () => {
@@ -242,6 +243,7 @@ describe('engine public API (R4)', () => {
       | 'combat'
       | 'rewardOffers'
       | 'shop'
+      | 'field'
       | 'stats'
     >();
     expectTypeOf<keyof RunState['stats']>().toEqualTypeOf<'turns' | 'comboTriggers' | 'steps'>();
@@ -257,6 +259,7 @@ describe('engine public API (R4)', () => {
       | 'leaveShop'
       | 'fuse'
       | 'leaveForge'
+      | 'useCard'
     >();
     expectTypeOf<Extract<Action, { type: 'move' }>>().toEqualTypeOf<{
       type: 'move';
