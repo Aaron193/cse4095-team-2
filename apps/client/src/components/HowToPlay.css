@@ -1,0 +1,144 @@
+/* How to play (task P4-C3): the tab page and the modal over a fight. Colors from tokens.css. */
+.how-to-play {
+  display: grid;
+  gap: var(--space-5);
+  width: min(100%, 60rem);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+  color: var(--color-text);
+}
+
+.how-to-play__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.how-to-play__title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: var(--text-3xl);
+  color: var(--color-gold-bright);
+}
+
+.how-to-play__intro {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+}
+
+.how-to-play__topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how-to-play__topic {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-gold-hairline);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--color-ink-3), var(--color-ink-2));
+  box-shadow: 0 8px 20px var(--color-shadow);
+}
+
+.how-to-play__number {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid var(--color-gold);
+  border-radius: 50%;
+  background: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 900;
+  color: var(--color-gold-bright);
+}
+
+.how-to-play__topic-title {
+  margin: 0.25rem 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  letter-spacing: 0.04em;
+  color: var(--color-gold-bright);
+}
+
+.how-to-play__points {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: var(--text-lg);
+  line-height: 1.35;
+}
+
+.how-to-play__topic--tags .how-to-play__points {
+  font-size: var(--text-md);
+}
+
+.how-to-play__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+/* As a modal over the fight. */
+.how-to-play-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: var(--color-shadow-deep);
+}
+
+.how-to-play--dialog {
+  max-height: calc(100dvh - 2 * var(--space-4));
+  overflow-y: auto;
+  padding: var(--space-5);
+  border: 1px solid var(--color-gold-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+}
+
+.how-to-play--dialog .how-to-play__title {
+  font-size: var(--text-2xl);
+}
+
+.how-to-play__close {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-ink-3);
+  font-size: var(--text-xl);
+  line-height: 1;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.how-to-play__close:focus-visible {
+  outline: 2px solid var(--color-gold-bright);
+  outline-offset: 2px;
+}
+
+@media (max-width: 36rem) {
+  .how-to-play__title {
+    font-size: var(--text-2xl);
+  }
+
+  .how-to-play__points {
+    font-size: var(--text-md);
+  }
+}

@@ -4,6 +4,7 @@
 //
 // Task P3-C1: every screen of a submitted-later run wears an Official or Practice badge.
 import type { RunMode } from '../game/save.ts';
+import { useFightLinger } from '../game/useFightLinger.ts';
 import type { Game } from '../game/useGame.ts';
 import { CombatScreen } from './CombatScreen.tsx';
 import { MapScreen } from './MapScreen.tsx';
@@ -39,8 +40,16 @@ export function RunScreen({ game, run = null }: RunScreenProps) {
   );
 }
 
+/** The final board on show after a fight takes no clicks. */
+function ignore(): void {}
+
 function PhaseScreen({ game, run }: { game: Game; run: RunSubmission | null }) {
   const { state } = game;
+  // Task P4-C2: when a fight ends, its final board stays up a moment before the next screen.
+  const finalBoard = useFightLinger(state);
+  if (finalBoard) {
+    return <CombatScreen game={{ ...game, state: finalBoard, error: null, dispatch: ignore }} />;
+  }
   switch (state.phase) {
     case 'map':
       return <MapScreen state={state} onMove={(dir) => game.dispatch({ type: 'move', dir })} />;

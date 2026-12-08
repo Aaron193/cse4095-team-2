@@ -40,7 +40,17 @@ export function Hand({ hand, plays, selected, onCardClick, combat }: HandProps) 
   const keys = handKeys(hand);
   const middle = (hand.length - 1) / 2;
   return (
-    <ol className="hand" aria-label="Your hand" style={{ '--count': hand.length } as CSSProperties}>
+    <ol
+      className="hand"
+      aria-label="Your hand"
+      // --half: cards per row when a narrow screen lays the hand out in two rows (task P4-C1).
+      style={
+        {
+          '--count': hand.length,
+          '--half': Math.max(3, Math.ceil(hand.length / 2)),
+        } as CSSProperties
+      }
+    >
       {hand.map((cardId, handIndex) => {
         const card = CARDS[cardId];
         if (!card) return null;
@@ -55,7 +65,9 @@ export function Hand({ hand, plays, selected, onCardClick, combat }: HandProps) 
         if (!play) classes.push('hand__slot--unplayable');
         if (selected === handIndex) classes.push('hand__slot--selected');
         const needsTarget = play?.targets !== null && play !== undefined;
-        const combo = combat ? comboBonus(card, combat) > 0 : false;
+        // Task P4-C1: only a card the engine lets you play may glow. A combo glow on an
+        // unplayable card (0 energy) hid its grey-out and made it look playable.
+        const combo = play !== undefined && combat ? comboBonus(card, combat) > 0 : false;
         if (combo) classes.push('hand__slot--combo');
         const printed = card.effects.find((effect) => effect.kind === 'damage');
         const now = combat ? cardDamageNow(card, combat) : null;

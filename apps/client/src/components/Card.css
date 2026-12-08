@@ -219,8 +219,8 @@
 .card__ribbon-text {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 28px;
-  letter-spacing: 3px;
+  font-size: 32px;
+  letter-spacing: 2px;
   text-anchor: middle;
   fill: var(--color-text);
   stroke: var(--color-ink);
@@ -257,29 +257,34 @@
   text-align: center;
 }
 
+/* Task P4-C1: larger rules text (it was 50, 42 and 35 units). 60 units is the floor for
+   effect text: at the smallest hand card (7.5rem) that is 7.2px before the hover zoom,
+   and at a typical desktop card (10rem+) at least 9.6px. Numbers are heavier and larger. */
 .card__text {
   margin: 0;
-  font-weight: 600;
-  font-size: 50px;
-  line-height: 1.24;
+  font-weight: 700;
+  font-size: 84px;
+  line-height: 1.16;
   text-wrap: balance;
+  text-shadow: 0 2px 4px rgb(0 0 0 / 85%);
 }
 
 .card__text--medium {
-  font-size: 42px;
+  font-size: 70px;
 }
 
 .card__text--small {
-  font-size: 35px;
+  font-size: 60px;
 }
 
 .card__num {
-  font-weight: 700;
+  font-weight: 900;
+  font-size: 1.12em;
   color: var(--color-gold-bright);
 }
 
 .card__kw {
-  font-weight: 700;
+  font-weight: 800;
   color: var(--card-accent);
 }
 

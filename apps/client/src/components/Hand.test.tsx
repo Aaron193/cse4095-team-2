@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { legalActions } from '@daily-delve/shared';
+import { CARDS, legalActions } from '@daily-delve/shared';
 import type { Action, RunState } from '@daily-delve/shared';
 import { useMemo } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -133,6 +133,29 @@ describe('combo highlighting', () => {
     });
     expect(document.querySelector('.hand__slot--combo')).toBeNull();
     expect(screen.queryByTestId('card-damage-now')).toBeNull();
+  });
+
+  // Task P4-C1, demo bug: at 0 energy a combo card kept its glow and looked playable.
+  it('at 0 energy every card costing 1 or more is disabled, greyed, and never glows', () => {
+    const state = fixtureRun((s) => {
+      s.combat!.energy = 0;
+      s.combat!.tagsPlayedThisTurn.Fire = 2;
+    });
+    render(<Board state={state} dispatch={vi.fn()} />);
+    const hand = state.combat!.hand.map((id) => CARDS[id]!);
+    expect(hand.some((card) => card.cost >= 1)).toBe(true);
+    for (const card of hand) {
+      const button = screen.getByRole('button', { name: new RegExp(`^${card.name}`) });
+      const slot = button.closest('li')!;
+      if (card.cost >= 1) {
+        expect(button, card.name).toBeDisabled();
+        expect(slot, card.name).toHaveClass('hand__slot--unplayable');
+        expect(slot, card.name).not.toHaveClass('hand__slot--combo');
+        expect(button, card.name).not.toHaveAccessibleName(/Combo!/);
+      } else {
+        expect(button, card.name).toBeEnabled();
+      }
+    }
   });
 
   it("the player's Chill lowers the number shown, without a glow", () => {

@@ -11,7 +11,9 @@
  * shrink with the window's height, so a full hand fits 1280×720 and 1920×1080 unscrolled.
  */
 .combat {
-  --hand-card-width: clamp(7.5rem, min(10.5vw, 18.5dvh), 14rem);
+  /* Task P4-C1: a little wider than before (7.5rem, 10.5vw, 14rem) for readable text. The
+     18.5dvh height cap stays, so a full hand still fits 1280×720. */
+  --hand-card-width: clamp(8rem, min(11vw, 18.5dvh), 14.5rem);
   --figure-height: clamp(7rem, calc(100dvh - 26.75rem - 1.4 * var(--hand-card-width)), 26rem);
   /* Wide enough that a squat enemy (the Gel Slime) is drawn as tall as the box allows. */
   --enemy-width: max(11rem, calc(var(--figure-height) * 0.95));
@@ -270,17 +272,69 @@
   cursor: default;
 }
 
+.combat__help-short {
+  display: none;
+  min-width: 1ch;
+  font-weight: 900;
+}
+
+@media (max-width: 56rem) {
+  .combat__help-short {
+    display: inline;
+  }
+}
+
+/* Task P4-C2: a played card flies from the hand to its target, shrinks, and fades. */
+.combat__flights {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.combat__flight {
+  position: absolute;
+  width: var(--card-width);
+  animation: card-fly 0.5s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+
+@keyframes card-fly {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  75% {
+    opacity: 0.95;
+    transform: translate(var(--dx), var(--dy)) scale(0.45);
+    filter: drop-shadow(0 0 1rem var(--color-gold-bright));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.3);
+    filter: brightness(2) drop-shadow(0 0 1.5rem var(--color-gold-bright));
+  }
+}
+
 /* Narrow screens (phones, small tablets): the same board, smaller. The Delver and the enemies
    still face each other, and the hand and the controls stay on screen without scrolling. */
 @media (max-width: 56rem) {
   .combat {
-    --hand-card-width: clamp(5.5rem, 23vw, 9rem);
-    --figure-height: clamp(6rem, calc(100dvh - 32rem - 1.4 * var(--hand-card-width)), 13rem);
+    /* Task P4-C1: the hand takes two rows of wider cards (three or more a row, so about a third
+       of the screen each, up to 9.5rem), and the figures above get smaller to make room. */
+    --hand-gap: 0.4rem;
+    --hand-card-width: clamp(
+      5.5rem,
+      min(calc((100vw - 2 * var(--space-4) - 2 * var(--hand-gap)) / 3), 12dvh),
+      9.5rem
+    );
+    /* 32rem: everything but the figures and the two rows of cards, measured at 390×844. */
+    --figure-height: clamp(4.5rem, calc(100dvh - 32rem - 2.8 * var(--hand-card-width)), 11rem);
     --enemy-width: max(6rem, calc(var(--figure-height) * 0.95));
 
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    /* The room a picked-up card rises into, which grows with the card. */
-    grid-template-rows: auto minmax(0, 1fr) calc(0.75rem + 0.12 * var(--hand-card-width)) auto auto;
+    /* Task P4-C1: the enemies get more of the width, so two stand side by side. */
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    /* A little room for a picked-up card to rise into. */
+    grid-template-rows: auto minmax(0, 1fr) 0.75rem auto auto;
     grid-template-areas:
       'hud    hud'
       'player enemies'
@@ -306,12 +360,67 @@
   }
 
   .combat__enemies {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: var(--space-2);
+  }
+
+  .combat .enemy {
+    flex: 0 1 var(--enemy-width);
+    min-width: 0;
+  }
+
+  .combat .enemy__name {
+    font-size: var(--text-sm);
+  }
+
+  .combat .intent {
+    padding: 0.2rem 0.55rem 0.2rem 0.4rem;
+  }
+
+  .combat .intent__icon {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .combat .intent__label {
+    font-size: var(--text-xs);
+  }
+
+  .combat__help-long {
+    display: none;
   }
 
   .combat__hand {
     padding-bottom: var(--space-2);
+  }
+
+  /* Two rows, no fan: each card stands straight at its full width. */
+  .combat .hand {
+    --card-width: min(
+      var(--hand-card-width),
+      calc((100cqw - (var(--half) - 1) * var(--hand-gap)) / var(--half))
+    );
+
+    flex-wrap: wrap;
+    gap: var(--hand-gap);
+    padding: 0;
+  }
+
+  .combat .hand__slot,
+  .combat .hand:has(.hand__slot--selected) .hand__slot {
+    margin-inline: 0;
+    transform: none;
+  }
+
+  .combat .hand__slot:hover,
+  .combat .hand__slot:focus-within {
+    transform: translateY(-0.35rem);
+  }
+
+  .combat .hand__slot--selected,
+  .combat .hand__slot--selected:hover,
+  .combat .hand__slot--selected:focus-within {
+    transform: translateY(-0.5rem) scale(1.04);
   }
 
   .combat__turn {
@@ -371,12 +480,37 @@
   }
 }
 
+/* Phones: the place name is still read out, but not drawn, so the HUD is one row: the turn,
+   deck, and help on the left; the seed, or while aiming the hint, on the right. */
+@media (max-width: 36rem) {
+  .combat__place-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .combat__note-line {
+    margin-top: 0;
+  }
+}
+
 /* Below 48rem the app header puts its links on a second row. */
 @media (max-width: 48rem) {
   .combat {
     min-height: max(
       34rem,
       calc(100dvh - var(--header-height-compact) - var(--nav-height-compact) - 1px)
+    );
+  }
+
+  /* In a run, the mode badge sits over the board on phones (RunScreen.css): about 2.125rem. */
+  .run-mode + .combat {
+    min-height: max(
+      34rem,
+      calc(100dvh - var(--header-height-compact) - var(--nav-height-compact) - 1px - 2.125rem)
     );
   }
 }
@@ -389,7 +523,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .combat__ember {
+  .combat__ember,
+  .combat__flights {
     display: none;
   }
 

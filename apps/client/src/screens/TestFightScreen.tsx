@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { FightEndOverlay } from '../components/FightEndOverlay.tsx';
 import { ButtonLink } from '../components/ui/ButtonLink.tsx';
+import { useFightLinger } from '../game/useFightLinger.ts';
 import { TEST_FIGHT_ENGINE, useGame } from '../game/useGame.ts';
 import type { GameEngine } from '../game/useGame.ts';
 import { ROUTES } from '../routes.ts';
@@ -31,10 +32,12 @@ export function TestFightScreen({
 }: TestFightScreenProps) {
   const [firstSeed] = useState(() => seed ?? newSeed());
   const game = useGame(firstSeed, engine);
+  // Task P4-C2: the final board (the last kill, or the Delver falling) shows before the overlay.
+  const lingering = useFightLinger(game.state) !== null;
   return (
     <>
       <CombatScreen game={game} subtitle={`Test fight · seed ${game.seed}`} />
-      {game.state.phase === 'ended' ? (
+      {game.state.phase === 'ended' && !lingering ? (
         <FightEndOverlay state={game.state} onRestart={() => game.restart(newSeed())}>
           <ButtonLink to={ROUTES.home} variant="ghost" size="sm">
             Back to Today

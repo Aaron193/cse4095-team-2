@@ -197,11 +197,37 @@
   color: var(--color-hp-bright);
 }
 
-/* Defeated: grey and sunk, and out of the way. */
+/* Defeated: grey and sunk, and out of the way. Task P4-C2: it gets there by flashing, shaking
+   and sinking, so the last kill of a fight is seen before the next screen (useFightLinger). */
 .enemy--defeated .enemy__art {
   opacity: 0.35;
   filter: grayscale(1) brightness(0.6);
   transform: translateY(0.75rem);
+  animation: enemy-die 0.9s ease-in;
+}
+
+@keyframes enemy-die {
+  0% {
+    opacity: 1;
+    filter: brightness(2.6) drop-shadow(0 0 1rem var(--color-hp-bright));
+    transform: translateX(0);
+  }
+  15% {
+    transform: translateX(-0.4rem) rotate(-2deg);
+  }
+  30% {
+    opacity: 1;
+    filter: brightness(1.4) saturate(0.6);
+    transform: translateX(0.4rem) rotate(2deg);
+  }
+  45% {
+    transform: translateX(-0.2rem);
+  }
+  100% {
+    opacity: 0.35;
+    filter: grayscale(1) brightness(0.6);
+    transform: translateY(0.75rem);
+  }
 }
 
 .enemy--defeated .enemy__body {
@@ -257,6 +283,7 @@
   .intent,
   .enemy__body,
   .enemy__body--hit,
+  .enemy--defeated .enemy__art,
   .enemy--targetable .enemy__art {
     animation: none;
   }

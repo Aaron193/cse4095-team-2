@@ -108,15 +108,6 @@
   }
 }
 
-/* Too costly, or the fight is over. */
-.hand__slot--unplayable .hand__card {
-  filter: saturate(0.35) brightness(0.62);
-}
-
-.hand__slot--unplayable .hand__hit {
-  cursor: not-allowed;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hand__slot {
     transition: none;
@@ -167,4 +158,19 @@
 .hand__now--up {
   border-color: var(--color-gold-line);
   color: var(--color-gold-bright);
+}
+
+/* Too costly, or the fight is over. Task P4-C1: last in the file and one class more specific
+   than every glow above, so no glow (combo, hover) can light an unplayable card again. */
+.hand .hand__slot--unplayable .hand__card {
+  filter: saturate(0.3) brightness(0.55);
+  animation: none;
+}
+
+.hand .hand__slot--unplayable .hand__hit {
+  cursor: not-allowed;
+}
+
+.hand .hand__slot--unplayable .hand__now {
+  opacity: 0.5;
 }

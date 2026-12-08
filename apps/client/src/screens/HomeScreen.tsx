@@ -3,7 +3,7 @@
 // Once today's official run is verified, its result takes the Official button's place.
 // Task P3-C1: an official run starts only after the player confirms it.
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { generateDungeon } from '@daily-delve/shared';
 import type { Dungeon, RunSummary, TodayResponse } from '@daily-delve/shared';
 import { getToday } from '../api/client.ts';
@@ -186,6 +186,9 @@ export function HomeScreen({ preview = generateDungeon }: HomeScreenProps) {
   return (
     <section className="today">
       <h1 className="today__title">Today's Dungeon</h1>
+      <p className="today__help">
+        New here? <Link to={ROUTES.howToPlay}>Learn how to play</Link> in a minute.
+      </p>
       {body}
       <footer className="today__dev">
         <ButtonLink to={ROUTES.testFight} variant="ghost" size="sm">
