@@ -28,3 +28,7 @@ export const REWARD_OFFER_SIZE = 3;
 /** Merchant sites per map (task O1-A2). */
 export const MERCHANTS_MIN = 1;
 export const MERCHANTS_MAX = 2;
+
+/** Forge sites per map (task O2-A1). */
+export const FORGES_MIN = 1;
+export const FORGES_MAX = 1;

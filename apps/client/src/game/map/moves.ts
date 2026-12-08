@@ -78,6 +78,7 @@ const SITE_NAMES = {
   shrine: 'Shrine',
   boss: 'Boss',
   merchant: 'Merchant',
+  forge: 'Forge',
 } as const;
 
 /** What the tile at (x, y) is, in words, for the hover hint. */

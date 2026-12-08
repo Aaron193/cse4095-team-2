@@ -34,6 +34,8 @@ const ART: Record<SpriteName, string> = {
   shrine: '...ii.../..iwwi../...ii.../.YyyyyY./..YyyY../...Yy.../..YyyY../.YYYYYY.',
   // A bulging coin purse for a merchant (task O1-A2).
   merchant: '...kk.../..kyyk../...yy.../.yyyyyy./yyyYYyyy/yyYyyYyy/yyyYYyyy/.YYYYYY.',
+  // An anvil with a spark for a forge (task O2-A1).
+  forge: '....y.../...yry../....y.../.SSSSSS./SssssssS/..SssS../.SSSSSS./SSSSSSSS',
   // The crowned warden for the boss.
   boss: '.y.yy.y./.yyyyyy./.vkvvkv./.vvvvvv./vvvyyvvv/.vvvvvv./.vv..vv./.kk..kk.',
 };

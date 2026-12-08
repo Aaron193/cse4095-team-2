@@ -47,7 +47,7 @@ export function generateDungeon(seed: string): Dungeon {
   const encounters: Record<string, string[]> = {};
   const rewards: Record<string, string[]> = {};
   for (const node of map.nodes) {
-    if (node.type === 'shrine' || node.type === 'merchant') continue;
+    if (node.type === 'shrine' || node.type === 'merchant' || node.type === 'forge') continue;
     encounters[node.id] = encounterFor(seed, node);
     if (node.type !== 'boss') rewards[node.id] = rewardsFor(seed, node);
   }

@@ -7,7 +7,7 @@ const SEEDS = Array.from({ length: 100 }, (_, i) => `dungeon-seed-${i}`);
 const DUNGEONS = SEEDS.map((seed) => generateDungeon(seed));
 
 /** Sites with no fight: no encounter and no reward. */
-const PEACEFUL: string[] = ['shrine', 'merchant'];
+const PEACEFUL: string[] = ['shrine', 'merchant', 'forge'];
 
 describe('generateDungeon', () => {
   it('gives a deep-equal dungeon for the same seed', () => {

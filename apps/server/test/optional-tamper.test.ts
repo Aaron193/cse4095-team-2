@@ -1,4 +1,4 @@
-// Task O1-B1: runs that visit a merchant, through the API. Bot runs through a merchant verify
+// Tasks O1-B1 and O2-B1: runs that visit a merchant or a forge, through the API. Bot runs through a merchant verify
 // (golden-api.test.ts posts every fixture, and many visit one; this file checks that at least
 // one buys something), and two tampered runs are rejected: buying without enough gold, and
 // buying a charm that is not in stock.
@@ -114,6 +114,28 @@ describe('shop runs through the API', () => {
     const at = fixture.actions.findIndex((a) => a.type === 'leaveShop');
     const actions = fixture.actions.slice();
     actions.splice(at, 0, { type: 'buyCharm', index: 7 });
+    const res = await submit(fixture, actions);
+    expect(res.status).toBe(422);
+    expect(res.body.error.details).toMatchObject({ reason: 'ILLEGAL_ACTION', atIndex: at });
+    expect(await verifiedRows()).toBe(0);
+  });
+});
+
+describe('forge runs through the API (O2-B1)', () => {
+  const FUSER = FIXTURES.find((f) => f.actions.some((a) => a.type === 'fuse'));
+
+  it('verifies a bot run with a fusion', async () => {
+    expect(FUSER).toBeDefined();
+    const res = await submit(FUSER!, FUSER!.actions);
+    expect(res.status).toBe(201);
+    expect(res.body.run).toMatchObject({ verified: true, ...FUSER!.expected.result });
+  });
+
+  it('rejects fusing a card that is not in the deck', async () => {
+    const fixture = FUSER!;
+    const at = fixture.actions.findIndex((a) => a.type === 'fuse');
+    const actions = fixture.actions.slice();
+    actions[at] = { type: 'fuse', first: 0, second: 99 };
     const res = await submit(fixture, actions);
     expect(res.status).toBe(422);
     expect(res.body.error.details).toMatchObject({ reason: 'ILLEGAL_ACTION', atIndex: at });

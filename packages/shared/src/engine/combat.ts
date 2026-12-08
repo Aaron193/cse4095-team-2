@@ -417,7 +417,7 @@ function dealCardDamage(
       if (effect.target === 'enemy' && index !== aim) continue;
       const enemy = combat.enemies[index] as EnemyState;
       if (enemy.hp <= 0) continue;
-      hitEnemy(state, enemy, amount, false, defs);
+      hitEnemy(state, enemy, amount, effect.ignoreShield ?? false, defs);
       if (state.phase !== 'combat') return;
     }
   }

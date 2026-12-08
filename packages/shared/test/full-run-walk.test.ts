@@ -55,11 +55,21 @@ describe('random walks through complete runs', () => {
               ? 'reward'
               : ['buyCard', 'buyCharm', 'rerollShop', 'leaveShop'].includes(a.type)
                 ? 'shop'
-                : a.type,
+                : ['fuse', 'leaveForge'].includes(a.type)
+                  ? 'forge'
+                  : a.type,
         ),
       ),
     );
-    expect([...phases].sort()).toEqual(['endTurn', 'map', 'playCard', 'reward', 'shop', 'shrine']);
+    expect([...phases].sort()).toEqual([
+      'endTurn',
+      'forge',
+      'map',
+      'playCard',
+      'reward',
+      'shop',
+      'shrine',
+    ]);
   });
 
   it('replay through simulate to the same final hash and result', () => {

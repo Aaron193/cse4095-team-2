@@ -1,5 +1,5 @@
 {
-  "engineVersion": "1.4.0",
+  "engineVersion": "1.5.0",
   "seed": "fixture-02",
   "actions": [
     {"type":"move","dir":"E"},
@@ -94,13 +94,16 @@
     {"type":"move","dir":"W"},
     {"type":"playCard","handIndex":4,"target":0},
     {"type":"playCard","handIndex":0},
+    {"type":"playCard","handIndex":2,"target":0},
+    {"type":"playCard","handIndex":1},
     {"type":"playCard","handIndex":0,"target":0},
-    {"type":"playCard","handIndex":1,"target":0},
     {"type":"endTurn"},
+    {"type":"playCard","handIndex":1},
+    {"type":"playCard","handIndex":1,"target":0},
     {"type":"endTurn"}
   ],
   "expected": {
-    "hash": "428a547176940708",
+    "hash": "ad7dc8fa20111fb2",
     "result": {
       "outcome": "lost",
       "nodesCleared": 5,

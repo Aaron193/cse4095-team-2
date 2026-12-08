@@ -166,8 +166,8 @@ const simResults: SimResult[] = [
 ];
 
 describe('engine public API (R4)', () => {
-  it('exports ENGINE_VERSION 1.4.0', () => {
-    expect(ENGINE_VERSION).toBe('1.4.0');
+  it('exports ENGINE_VERSION 1.5.0', () => {
+    expect(ENGINE_VERSION).toBe('1.5.0');
   });
 
   it('exports the content tables', () => {
@@ -253,6 +253,8 @@ describe('engine public API (R4)', () => {
       | 'buyCharm'
       | 'rerollShop'
       | 'leaveShop'
+      | 'fuse'
+      | 'leaveForge'
     >();
     expectTypeOf<Extract<Action, { type: 'move' }>>().toEqualTypeOf<{
       type: 'move';

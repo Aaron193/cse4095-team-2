@@ -14,6 +14,8 @@ export type Effect =
       target: 'enemy' | 'allEnemies';
       hits?: number;
       perTagPlayed?: { tag: Tag; bonus: number };
+      /** Task O2-A1: the damage skips Shield, like Poison. */
+      ignoreShield?: boolean;
     }
   | { kind: 'shield'; amount: number }
   | { kind: 'draw'; count: number }
@@ -140,7 +142,7 @@ export interface MapNode {
   /** Its tile. */
   x: number;
   y: number;
-  type: 'fight' | 'elite' | 'shrine' | 'boss' | 'merchant';
+  type: 'fight' | 'elite' | 'shrine' | 'boss' | 'merchant' | 'forge';
 }
 
 export interface Dungeon {
@@ -208,7 +210,7 @@ export interface ShopState {
 export interface RunState {
   engineVersion: string;
   seed: string;
-  phase: 'map' | 'combat' | 'reward' | 'shrine' | 'shop' | 'ended';
+  phase: 'map' | 'combat' | 'reward' | 'shrine' | 'shop' | 'forge' | 'ended';
   outcome: 'won' | 'lost' | null;
   dungeon: Dungeon;
   /** The player's tile. */
@@ -246,7 +248,10 @@ export type Action =
   | { type: 'buyCard'; index: number }
   | { type: 'buyCharm'; index: number }
   | { type: 'rerollShop' }
-  | { type: 'leaveShop' };
+  | { type: 'leaveShop' }
+  /** At a forge (task O2-A1): two deck indexes, first < second. */
+  | { type: 'fuse'; first: number; second: number }
+  | { type: 'leaveForge' };
 
 export interface RunResult {
   outcome: 'won' | 'lost';

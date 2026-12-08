@@ -34,6 +34,8 @@ const everyAction: Action[] = [
   { type: 'buyCharm', index: 0 },
   { type: 'rerollShop' },
   { type: 'leaveShop' },
+  { type: 'fuse', first: 0, second: 3 },
+  { type: 'leaveForge' },
 ];
 
 function validPayload(): SubmitRunRequest {
@@ -145,6 +147,13 @@ describe('submitRunBody', () => {
           (b.actions as unknown[])[12] = { type: 'buyCharm', index: -1 };
         },
         'actions.12.index',
+      ],
+      [
+        'a fusion without its second card (O2-B1)',
+        (b) => {
+          (b.actions as unknown[])[15] = { type: 'fuse', first: 0 };
+        },
+        'actions.15.second',
       ],
       [
         'a bad move direction',

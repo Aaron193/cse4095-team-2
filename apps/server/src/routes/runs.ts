@@ -56,6 +56,10 @@ const buyCharmAction = z.strictObject({ type: z.literal('buyCharm'), index });
 const rerollShopAction = z.strictObject({ type: z.literal('rerollShop') });
 const leaveShopAction = z.strictObject({ type: z.literal('leaveShop') });
 
+// The forge (task O2-B1): two deck indexes.
+const fuseAction = z.strictObject({ type: z.literal('fuse'), first: index, second: index });
+const leaveForgeAction = z.strictObject({ type: z.literal('leaveForge') });
+
 export const actionSchema = z.discriminatedUnion('type', [
   moveAction,
   playCardAction,
@@ -66,6 +70,8 @@ export const actionSchema = z.discriminatedUnion('type', [
   buyCharmAction,
   rerollShopAction,
   leaveShopAction,
+  fuseAction,
+  leaveForgeAction,
 ]);
 
 export const runResultSchema = z.strictObject({

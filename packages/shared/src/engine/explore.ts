@@ -85,6 +85,7 @@ export function move(state: RunState, dir: unknown, defs: Defs): EngineError | n
   if (!site || state.cleared.includes(site.id)) return null;
   if (site.type === 'shrine') state.phase = 'shrine';
   else if (site.type === 'merchant') openShop(state, site.id);
+  else if (site.type === 'forge') state.phase = 'forge';
   else startCombat(state, site.id, defs);
   return null;
 }

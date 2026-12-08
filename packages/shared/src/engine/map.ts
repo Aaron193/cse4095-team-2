@@ -24,6 +24,8 @@ import {
   ROOM_PITCH_X,
   ROOM_PITCH_Y,
   ROOM_ROWS,
+  FORGES_MAX,
+  FORGES_MIN,
   MERCHANTS_MAX,
   MERCHANTS_MIN,
   SHRINES_MAX,
@@ -328,6 +330,10 @@ export function generateMap(seed: string): GridMap {
   const merchants = between(rng, MERCHANTS_MIN, MERCHANTS_MAX);
   placeInRoom(routeA[1] as number, 'merchant');
   for (let i = 1; i < merchants; i++) placeInRoom(pick(rng, anyRoom), 'merchant');
+
+  // Task O2-A1: forges, inside rooms other than the boss's.
+  const forges = between(rng, FORGES_MIN, FORGES_MAX);
+  for (let i = 0; i < forges; i++) placeInRoom(pick(rng, anyRoom), 'forge');
 
   // Reading order: top row first, left to right. Tiles are distinct, so no two compare equal.
   sites.sort((p, q) => (p.y !== q.y ? p.y - q.y : p.x - q.x));

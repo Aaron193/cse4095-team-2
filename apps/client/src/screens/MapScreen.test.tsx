@@ -19,6 +19,7 @@ describe('MapScreen', () => {
       shrine: 'Shrine',
       boss: 'Boss',
       merchant: 'Merchant',
+      forge: 'Forge',
     };
     for (const node of state.dungeon.nodes) {
       const cleared = state.cleared.includes(node.id);

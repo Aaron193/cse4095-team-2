@@ -725,11 +725,11 @@ starting it if it will not fit one small pull request.
 
 ## O2 Forge
 
-- [ ] **O2-A1 · Forge nodes and fusion** — Owner: ____ — Needs: O1-D1
+- [x] **O2-A1 · Forge nodes and fusion** — Owner: Tyler Kazlauskas — Needs: O1-D1
   - Do: Add node type `forge` and a `fuse` action that replaces two cards with one from a tag-pair recipe table (start with Fire plus Frost giving Steam Burst: damage to all enemies that ignores Shield).
   - Done when: Tests cover a fusion, a pair with no recipe, and determinism of forge placement.
 
-- [ ] **O2-B1 · Verify forge runs** — Owner: ____ — Needs: O2-A1
+- [x] **O2-B1 · Verify forge runs** — Owner: Tyler Kazlauskas — Needs: O2-A1
   - Do: Extend the payload schema with `fuse` and add a tamper test (fusing a card not in the deck).
   - Done when: A bot run with a fusion verifies and the tampered run is rejected.
 
@@ -879,7 +879,7 @@ Design detail comes from the game design document only where the proposal includ
 - Sites: moving onto an uncleared fight, elite, or boss site starts that fight; onto an uncleared shrine opens the shrine. A cleared site is plain floor. A lost fight ends the run, so a site is never left half done.
 - Gates: brambles open for Fire, water for Frost, bars for Poison, by the rule in decision 9. An opened gate is floor for the rest of the run.
 - Guarantees, checked by the generator's tests: with every gate closed the boss can be reached from the start; on every such route the player crosses at least `MIN_ROUTE_FIGHTS` fight sites, which stand in doorways; the boss stands in the only doorway of its room.
-- Counts: 1 boss, 6 to 9 fights, 1 or 2 elites, 2 or 3 shrines, and (O1) 1 or 2 merchants inside rooms, the first always in route A's second room so a merchant can be reached without a gate. Every elite and at least one shrine is in a side room or behind a gate.
+- Counts: 1 boss, 6 to 9 fights, 1 or 2 elites, 2 or 3 shrines, and (O2) 1 forge inside a room, and (O1) 1 or 2 merchants inside rooms, the first always in route A's second room so a merchant can be reached without a gate. Every elite and at least one shrine is in a side room or behind a gate.
 
 `nodesCleared` counts sites cleared, from 0 to the number of nodes. On a win it is set to the number of nodes, so every cleared run ranks above every lost one.
 
@@ -908,6 +908,8 @@ The fight is won the moment every enemy is at 0 HP. If the player reaches 0 HP a
 **Rewards.** After a fight or elite the player picks one of three seeded cards or skips. Elite offers include at least one rare.
 
 **Merchant (O1).** Moving onto an uncleared merchant opens its shop: 3 cards (8 gold, 14 for a rare) and 2 charms (each at its own price), drawn from `shop:<nodeId>`. A reroll replaces the whole stock with the stream's next draw and costs 2, then 3, then 4 gold; there is no fourth. Charms already held still appear but cannot be bought. A run holds at most 3 charms, no duplicates. Leaving clears the site (it counts in `nodesCleared`). Gold: 10 per fight, 25 per elite (`content/economy.ts`).
+
+**Forge (O2).** Moving onto an uncleared forge opens it. `fuse` replaces two deck cards with the result of the first recipe in `content/fusions.ts` whose two tags they carry, one each (Fire + Frost gives Steam Burst: 8 damage to all enemies, ignoring Shield). Fusion results never fuse again and are never offered as rewards or in shops. The deck may not fall below `MIN_DECK_SIZE`. Fusing or leaving clears the site.
 
 **Shrine.** Heal `SHRINE_HEAL_PERCENT` of max HP (rounded down, not above max), or remove one card (not below `MIN_DECK_SIZE`).
 
@@ -952,7 +954,9 @@ export function applyAction(state: RunState, action: Action): ApplyResult;
 export function simulate(seed: string, actions: Action[]): SimResult;
 export function summarize(state: RunState): RunResult;
 export function hashState(state: RunState): string;
-export const CARDS: Record<string, CardDef>;
+export const CARDS: Record<string, CardDef>;        // the 28-card pool plus fusion results (O2-A1)
+export const FUSION_CARDS: Record<string, CardDef>; // O2-A1
+export const RECIPES: readonly { tags: readonly [Tag, Tag]; result: string }[];   // O2-A1
 export const ENEMIES: Record<string, EnemyDef>;
 export const CHARMS: Record<string, CharmDef>;                     // O1-A3
 export function nextRerollCost(state: RunState): number | null;     // O1-C1: null = none left
@@ -964,7 +968,7 @@ type Statuses = { Burn: number; Chill: number; Poison: number };
 
 type Effect =
   | { kind: 'damage'; amount: number; target: 'enemy' | 'allEnemies'; hits?: number;
-      perTagPlayed?: { tag: Tag; bonus: number } }
+      perTagPlayed?: { tag: Tag; bonus: number }; ignoreShield?: boolean }   // ignoreShield: O2-A1
   | { kind: 'shield'; amount: number }
   | { kind: 'draw'; count: number }
   | { kind: 'energy'; amount: number }
@@ -1020,7 +1024,7 @@ interface CharmDef {
 interface MapNode {                 // a site on the grid
   id: string;                       // "n4", numbered in reading order
   x: number; y: number;             // its tile
-  type: 'fight' | 'elite' | 'shrine' | 'boss' | 'merchant';   // merchant: O1-A2
+  type: 'fight' | 'elite' | 'shrine' | 'boss' | 'merchant' | 'forge';   // merchant: O1-A2, forge: O2-A1
 }
 interface Dungeon {
   seed: string;
@@ -1054,7 +1058,7 @@ interface ShopState {                                                 // O1-A2
 }
 interface RunState {
   engineVersion: string; seed: string;
-  phase: 'map' | 'combat' | 'reward' | 'shrine' | 'shop' | 'ended';
+  phase: 'map' | 'combat' | 'reward' | 'shrine' | 'shop' | 'forge' | 'ended';
   outcome: 'won' | 'lost' | null;
   dungeon: Dungeon;
   pos: { x: number; y: number };
@@ -1080,7 +1084,9 @@ type Action =
   | { type: 'buyCard'; index: number }                          // O1-A4: index into the stock
   | { type: 'buyCharm'; index: number }
   | { type: 'rerollShop' }
-  | { type: 'leaveShop' };
+  | { type: 'leaveShop' }
+  | { type: 'fuse'; first: number; second: number }             // O2-A1: deck indexes, first < second
+  | { type: 'leaveForge' };
 
 interface RunResult { outcome: 'won' | 'lost'; nodesCleared: number; score: number; turns: number }
 

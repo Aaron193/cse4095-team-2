@@ -2,7 +2,8 @@
 // numbers. Two policies:
 // - `random` picks uniformly among the legal actions in a fight, a reward, or a shrine;
 // - `greedy` plays the costliest card it can on the weakest enemy, takes a rare reward when one
-//   is offered, heals at shrines when hurt, and at a merchant buys a charm, else a rare card.
+//   is offered, heals at shrines when hurt, at a merchant buys a charm, else a rare card, and at a forge
+//   makes the first fusion it can.
 // On the map both walk the shortest gate-free path to the nearest uncleared site; `greedy`
 // heads for the nearest shrine instead while below half HP. The boss can always be reached
 // without a gate (R3), so every run ends well inside MAX_ACTIONS.
@@ -153,6 +154,8 @@ export function chooseAction(
   if (state.phase === 'combat') return greedyCombat(state, legal);
   if (state.phase === 'reward') return greedyReward(state);
   if (state.phase === 'shop') return greedyShop(state, legal);
+  if (state.phase === 'forge')
+    return legal.find((a) => a.type === 'fuse') ?? { type: 'leaveForge' };
   return greedyShrine(state, legal);
 }
 
