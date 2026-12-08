@@ -1,4 +1,5 @@
 import type { Knex } from 'knex';
+import { FALLBACK_FLAVOR } from '@daily-delve/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { rollbackAllMigrations, runMigrations } from '../src/db/knex.ts';
 import { mapDailyDungeon, mapRun, mapUser } from '../src/db/rows.ts';
@@ -87,6 +88,8 @@ describe('one row per table', () => {
     expect(mapDailyDungeon(row!)).toEqual({
       date: '2026-11-12',
       seed: 'a3f9c2d4e5b60718',
+      modifiers: [],
+      flavor: FALLBACK_FLAVOR,
       createdAt: NOW,
     });
   });

@@ -54,5 +54,7 @@
     "n4": ["pyra", "halvard", "vex"],
     "n7": ["sera", "bryn", "vex"],
     "n8": ["brother-ash", "nix", "bog-witch"]
-  }
+  },
+  "crates": [],
+  "roamers": []
 }

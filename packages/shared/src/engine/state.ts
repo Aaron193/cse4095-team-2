@@ -11,7 +11,7 @@ import type { CombatState, Dungeon, RunState, Statuses } from './types.ts';
 import { ENGINE_VERSION } from './version.ts';
 
 /** A run standing on the start tile of `dungeon`, at full HP with the starter deck (R3, Run). */
-export function newRun(seed: string, dungeon: Dungeon): RunState {
+export function newRun(seed: string, dungeon: Dungeon, modifiers: string[] = []): RunState {
   return {
     engineVersion: ENGINE_VERSION,
     seed,
@@ -22,11 +22,22 @@ export function newRun(seed: string, dungeon: Dungeon): RunState {
     cleared: [],
     openedGates: [],
     nodesCleared: 0,
+    gold: 0,
+    charms: [],
+    modifiers: modifiers.slice(),
     hp: PLAYER_MAX_HP,
     maxHp: PLAYER_MAX_HP,
     deck: STARTER_DECK.slice(),
     combat: null,
     rewardOffers: null,
+    shop: null,
+    field: {
+      uses: {},
+      clock: 0,
+      crates: dungeon.crates.slice(),
+      filled: [],
+      roamers: dungeon.roamers.map((r) => ({ ...r })),
+    },
     stats: { turns: 0, comboTriggers: 0, steps: 0 },
   };
 }
@@ -65,6 +76,7 @@ function copyCombat(combat: CombatState): CombatState {
       Frost: combat.tagsPlayedThisTurn.Frost,
       Poison: combat.tagsPlayedThisTurn.Poison,
     },
+    skillsPlayedThisTurn: combat.skillsPlayedThisTurn,
     rng: { a: combat.rng.a, b: combat.rng.b, c: combat.rng.c, d: combat.rng.d },
   };
 }
@@ -81,11 +93,35 @@ export function cloneRun(state: RunState): RunState {
     cleared: state.cleared.slice(),
     openedGates: state.openedGates.slice(),
     nodesCleared: state.nodesCleared,
+    gold: state.gold,
+    charms: state.charms.slice(),
+    modifiers: state.modifiers.slice(),
     hp: state.hp,
     maxHp: state.maxHp,
     deck: state.deck.slice(),
     combat: state.combat ? copyCombat(state.combat) : null,
     rewardOffers: state.rewardOffers ? state.rewardOffers.slice() : null,
+    shop: state.shop
+      ? {
+          nodeId: state.shop.nodeId,
+          cards: state.shop.cards.map((item) => ({ ...item })),
+          charms: state.shop.charms.map((item) => ({ ...item })),
+          rerolls: state.shop.rerolls,
+          rng: {
+            a: state.shop.rng.a,
+            b: state.shop.rng.b,
+            c: state.shop.rng.c,
+            d: state.shop.rng.d,
+          },
+        }
+      : null,
+    field: {
+      uses: { ...state.field.uses },
+      clock: state.field.clock,
+      crates: state.field.crates.slice(),
+      filled: state.field.filled.slice(),
+      roamers: state.field.roamers.map((r) => ({ ...r })),
+    },
     stats: {
       turns: state.stats.turns,
       comboTriggers: state.stats.comboTriggers,

@@ -11,6 +11,11 @@ const MAP_SPRITE_LABELS = {
   elite: 'Elite',
   shrine: 'Shrine',
   boss: 'Boss',
+  merchant: 'Merchant',
+  forge: 'Forge',
+  slime: 'Slime (roaming)',
+  bat: 'Bat (roaming)',
+  crate: 'Crate',
 } satisfies Record<SpriteName, string>;
 
 const MAP_SPRITES = Object.keys(MAP_SPRITE_LABELS) as SpriteName[];

@@ -37,12 +37,13 @@ export async function submitBotRun(
   const response = await page.request.get('/api/dungeons/today');
   expect(response.ok()).toBe(true);
   const today = (await response.json()) as TodayResponse;
-  const run = playRun(today.seed, policy, stream);
+  const run = playRun(today.seed, policy, stream, { modifiers: today.modifiers });
   const save = {
     date: today.date,
     mode,
     engineVersion: ENGINE_VERSION,
     seed: today.seed,
+    modifiers: today.modifiers,
     actions: run.actions,
   };
   await page.goto('/');

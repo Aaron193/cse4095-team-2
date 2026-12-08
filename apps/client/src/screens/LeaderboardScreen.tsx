@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { LeaderboardEntry, LeaderboardResponse } from '@daily-delve/shared';
 import { getLeaderboard } from '../api/client.ts';
 import { onRunSubmitted } from '../api/runEvents.ts';
+import { DungeonFlavor } from '../components/DungeonFlavor.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import { LoadingState } from '../components/ui/LoadingState.tsx';
 import './Tables.css';
@@ -155,7 +156,10 @@ export function LeaderboardScreen({ pageSize = 50 }: LeaderboardScreenProps) {
 
   return (
     <section className="table-screen">
-      <h1 className="table-screen__title">Leaderboard</h1>
+      <div className="table-screen__header">
+        <h1 className="table-screen__title">Leaderboard</h1>
+        {load.status === 'ready' ? <DungeonFlavor flavor={load.board.flavor} /> : null}
+      </div>
       {body}
     </section>
   );

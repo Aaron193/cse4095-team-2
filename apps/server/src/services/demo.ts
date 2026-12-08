@@ -15,8 +15,15 @@ import { getOrCreateDungeon, utcDate } from './dungeons.ts';
 import { submitRun } from './submit.ts';
 import { createUser } from './users.ts';
 
-/** Plays one demo player's run of the dungeon with `seed`. `index` is the player's number. */
-export type DemoPlayer = (seed: string, index: number) => { actions: Action[]; result: RunResult };
+/**
+ * Plays one demo player's run of the dungeon with `seed`, under the day's `modifiers`. `index`
+ * is the player's number.
+ */
+export type DemoPlayer = (
+  seed: string,
+  index: number,
+  modifiers: readonly string[],
+) => { actions: Action[]; result: RunResult };
 
 export interface DemoOptions {
   users: number;
@@ -56,7 +63,7 @@ export function guardProduction(config: AppConfig, force: boolean): void {
 /** Creates `users` demo players (or reuses them) and submits an official run for each, today. */
 export async function seedDemo(ctx: AppContext, options: DemoOptions): Promise<DemoReport> {
   const date = utcDate(ctx.now());
-  const { seed } = await getOrCreateDungeon(ctx, date);
+  const { seed, modifiers } = await getOrCreateDungeon(ctx, date);
   const report: DemoReport = { date, created: 0, submitted: 0, skipped: 0, nameConflicts: [] };
 
   for (let index = 1; index <= options.users; index++) {
@@ -87,7 +94,7 @@ export async function seedDemo(ctx: AppContext, options: DemoOptions): Promise<D
       continue;
     }
 
-    const { actions, result } = options.play(seed, index);
+    const { actions, result } = options.play(seed, index, modifiers);
     try {
       await submitRun(ctx, id, {
         date,

@@ -50,12 +50,36 @@ const shrineAction = z.discriminatedUnion('choice', [
   z.strictObject({ type: z.literal('shrine'), choice: z.literal('remove'), deckIndex: index }),
 ]);
 
+// The merchant (task O1-B1): `index` is the item's place in the stock.
+const buyCardAction = z.strictObject({ type: z.literal('buyCard'), index });
+const buyCharmAction = z.strictObject({ type: z.literal('buyCharm'), index });
+const rerollShopAction = z.strictObject({ type: z.literal('rerollShop') });
+const leaveShopAction = z.strictObject({ type: z.literal('leaveShop') });
+
+// The forge (task O2-B1): two deck indexes.
+const fuseAction = z.strictObject({ type: z.literal('fuse'), first: index, second: index });
+const leaveForgeAction = z.strictObject({ type: z.literal('leaveForge') });
+
+// Field cards on the map (task O6-A1): a deck index and a direction.
+const useCardAction = z.strictObject({
+  type: z.literal('useCard'),
+  deckIndex: index,
+  dir: z.enum(['N', 'E', 'S', 'W']),
+});
+
 export const actionSchema = z.discriminatedUnion('type', [
   moveAction,
   playCardAction,
   endTurnAction,
   pickRewardAction,
   shrineAction,
+  buyCardAction,
+  buyCharmAction,
+  rerollShopAction,
+  leaveShopAction,
+  fuseAction,
+  leaveForgeAction,
+  useCardAction,
 ]);
 
 export const runResultSchema = z.strictObject({

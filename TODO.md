@@ -699,69 +699,69 @@ starting it if it will not fit one small pull request.
 
 ## O1 Charm shop
 
-- [ ] **O1-A1 · Gold** — Owner: ____ — Needs: P3-T1
+- [x] **O1-A1 · Gold** — Owner: Tyler Kazlauskas — Needs: P3-T1
   - Do: Add `gold` to the run state. Fights and elites grant gold from `balance.ts`. Leftover gold adds to the score at a capped rate.
   - Done when: Tests cover gold gain and the score cap, and fixtures are regenerated.
 
-- [ ] **O1-A2 · Merchant nodes and seeded stock** — Owner: ____ — Needs: O1-A1
+- [x] **O1-A2 · Merchant nodes and seeded stock** — Owner: Tyler Kazlauskas — Needs: O1-A1
   - Do: Add node type `merchant` to map generation (1 or 2 per map). Opening stock and each reroll come from stream `shop:<nodeId>`, so the nth reroll is the same for every player. Reroll cost rises 2, 3, 4.
   - Done when: Tests show identical stock and rerolls for one seed, and that rerolling changes no combat or reward outcome.
 
-- [ ] **O1-A3 · Charms and hooks** — Owner: ____ — Needs: O1-A1
+- [x] **O1-A3 · Charms and hooks** — Owner: Tyler Kazlauskas — Needs: O1-A1
   - Do: Add `content/charms.ts` with six charms from the design document that need only MVP systems (Iron Locket, Quick Fuse, Heavy Heart, Glass Charm, Magpie Ring, Haggler's Tongue), as data with hooks `onFightStart`, `onCardPlayed`, `onDamageTaken`, `onGoldGained`, `onShopOpen`, `onShopReroll`. Three slots, no duplicates.
   - Done when: Each charm has a test for its effect and for its drawback.
 
-- [ ] **O1-A4 · Shop actions** — Owner: ____ — Needs: O1-A2, O1-A3
+- [x] **O1-A4 · Shop actions** — Owner: Tyler Kazlauskas — Needs: O1-A2, O1-A3
   - Do: Add actions `buyCard`, `buyCharm`, `rerollShop`, `leaveShop` to `applyAction`, `legalActions`, and the bot.
   - Done when: Tests cover each action and each refusal (not enough gold, slots full), and the property tests pass.
 
-- [ ] **O1-B1 · Verify shop runs** — Owner: ____ — Needs: O1-A4
+- [x] **O1-B1 · Verify shop runs** — Owner: Tyler Kazlauskas — Needs: O1-A4
   - Do: Extend the run payload schema with the shop actions and add tamper tests (buy without gold, buy a charm not in stock).
   - Done when: Bot runs through a merchant verify through the API and both tampered runs are rejected.
 
-- [ ] **O1-C1 · Merchant screen and charm bar** — Owner: ____ — Needs: O1-A4
+- [x] **O1-C1 · Merchant screen and charm bar** — Owner: Tyler Kazlauskas — Needs: O1-A4
   - Do: Add the merchant screen (stock, prices, reroll with its cost, leave) and a charm bar under the HP display that glows when a charm triggers.
   - Done when: Component tests cover a purchase, a reroll, and a disabled purchase.
 
-- [ ] **O1-D1 · End-to-end shop test** — Owner: ____ — Needs: O1-B1, O1-C1
+- [x] **O1-D1 · End-to-end shop test** — Owner: Tyler Kazlauskas — Needs: O1-B1, O1-C1
   - Do: Extend the end-to-end submit test with a bot run that visits a merchant.
   - Done when: The run shows Verified in all three browsers.
 
 ## O2 Forge
 
-- [ ] **O2-A1 · Forge nodes and fusion** — Owner: ____ — Needs: O1-D1
+- [x] **O2-A1 · Forge nodes and fusion** — Owner: Tyler Kazlauskas — Needs: O1-D1
   - Do: Add node type `forge` and a `fuse` action that replaces two cards with one from a tag-pair recipe table (start with Fire plus Frost giving Steam Burst: damage to all enemies that ignores Shield).
   - Done when: Tests cover a fusion, a pair with no recipe, and determinism of forge placement.
 
-- [ ] **O2-B1 · Verify forge runs** — Owner: ____ — Needs: O2-A1
+- [x] **O2-B1 · Verify forge runs** — Owner: Tyler Kazlauskas — Needs: O2-A1
   - Do: Extend the payload schema with `fuse` and add a tamper test (fusing a card not in the deck).
   - Done when: A bot run with a fusion verifies and the tampered run is rejected.
 
-- [ ] **O2-C1 · Forge screen** — Owner: ____ — Needs: O2-A1
+- [x] **O2-C1 · Forge screen** — Owner: Tyler Kazlauskas — Needs: O2-A1
   - Do: Add a screen to pick two cards, preview the result, and confirm.
   - Done when: Component tests cover a fusion and a pair with no recipe.
 
 ## O3 Daily modifiers
 
-- [ ] **O3-A1 · Modifier data and hooks** — Owner: ____ — Needs: O1-A3
+- [x] **O3-A1 · Modifier data and hooks** — Owner: Tyler Kazlauskas — Needs: O1-A3
   - Do: Add modifiers as data on the charm hook system, starting with Hot and Cold (Fire costs 1 less, Frost 1 more) and Iron Hides (enemies gain Shield each turn). `createRun` takes the day's modifiers.
   - Done when: Tests cover each modifier, and the greedy bot still wins some runs with each applied.
 
-- [ ] **O3-B1 · Store and serve modifiers** — Owner: ____ — Needs: O3-A1
+- [x] **O3-B1 · Store and serve modifiers** — Owner: Tyler Kazlauskas — Needs: O3-A1
   - Do: Add a `modifiers` column to `daily_dungeons` (migration), choose at most two per day from the seed, return them from `GET /api/dungeons/today`, and pass them to verification.
   - Done when: Tests show a run played with the day's modifiers verifies and one played without them is rejected.
 
-- [ ] **O3-C1 · Show modifiers** — Owner: ____ — Needs: O3-B1
+- [x] **O3-C1 · Show modifiers** — Owner: Tyler Kazlauskas — Needs: O3-B1
   - Do: Show today's modifiers on the Today screen and in combat.
   - Done when: A component test finds each modifier's name and effect text.
 
 ## O4 AI flavor text
 
-- [ ] **O4-B1 · Generate and store flavor** — Owner: ____ — Needs: P3-T1
+- [x] **O4-B1 · Generate and store flavor** — Owner: Tyler Kazlauskas — Needs: P3-T1
   - Do: Add a `flavor` column to `daily_dungeons`. When a day is created, ask a model for a dungeon name and theme line, validate against a strict JSON schema, and fall back to a fixed name on any failure. Flavor never reaches the engine.
   - Done when: Tests cover a valid response, an invalid response using the fallback, and that the seed and verification are unaffected.
 
-- [ ] **O4-C1 · Show flavor** — Owner: ____ — Needs: O4-B1
+- [x] **O4-C1 · Show flavor** — Owner: Tyler Kazlauskas — Needs: O4-B1
   - Do: Show the dungeon name and theme on the Today screen and the leaderboard header.
   - Done when: Component tests cover a day with flavor and a day with the fallback.
 
@@ -788,19 +788,19 @@ starting it if it will not fit one small pull request.
 Everything else the `antonio-dev` prototype has that the MVP leaves out. Reference code is in
 `prototypes/dungeon-puzzle/`.
 
-- [ ] **O6-A1 · Field cards** — Owner: ____ — Needs: P3-T1, P0-C4
+- [x] **O6-A1 · Field cards** — Owner: Tyler Kazlauskas — Needs: P3-T1, P0-C4
   - Do: Let a card be used on the map: add an optional `field` effect to `CardDef` and a `useCard` action with a direction and a per-run charge count. Start with the three effects the prototype's maps use most: Fire burns brambles, Frost freezes water, Poison acid dissolves bars. A gate then opens by either the R3 count rule or a field card.
   - Done when: Tests cover each effect, a card with no charges left, and a use that would do nothing being refused.
 
-- [ ] **O6-A2 · Dungeon hazards and roaming enemies** — Owner: ____ — Needs: O6-A1
+- [x] **O6-A2 · Dungeon hazards and roaming enemies** — Owner: Tyler Kazlauskas — Needs: O6-A1
   - Do: Port tile hazards (spike trap, gas vent, pit, crate) and two roaming enemies (slime, bat) from the prototype's `engine.ts` as map-phase rules written to R2. Touching a roaming enemy starts a fight with it.
   - Done when: Tests cover each hazard and enemy, and the property tests still pass.
 
-- [ ] **O6-A3 · Solver gate for generated dungeons** — Owner: ____ — Needs: O6-A2
+- [x] **O6-A3 · Solver gate for generated dungeons** — Owner: Tyler Kazlauskas — Needs: O6-A2
   - Do: Port the prototype's `solver.ts` as a script (not engine code) that proves each day's dungeon is winnable by at least two different routes, and run it over 200 seeds in CI.
   - Done when: The script reports every seed winnable, and a deliberately sealed dungeon fixture makes it fail.
 
-- [ ] **O6-C1 · Field card and hazard display** — Owner: ____ — Needs: O6-A2
+- [x] **O6-C1 · Field card and hazard display** — Owner: Tyler Kazlauskas — Needs: O6-A2
   - Do: Show field cards with their charges on the dungeon screen, an aim preview, and the hazard sprites and hover text from the prototype.
   - Done when: Component tests cover using a field card and the hover text of each hazard.
 
@@ -843,14 +843,14 @@ requests.
 - In production one Express process serves the built client and the API from one origin.
 - Tools: TypeScript (strict), Vitest, supertest, Testing Library, MSW, Playwright, zod, Knex with `better-sqlite3` and `pg`, `express-session`, bcryptjs, helmet, express-rate-limit.
 - Commands, from the repo root: `npm install`, `npm run dev`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm start`. One workspace: add `-w apps/server`, `-w apps/client`, or `-w packages/shared`.
-- Environment variables (server): `DATABASE_URL` (unset means SQLite), `SESSION_SECRET`, `SEED_SECRET`, `PORT` (default 3000), `NODE_ENV`.
+- Environment variables (server): `DATABASE_URL` (unset means SQLite), `SESSION_SECRET`, `SEED_SECRET`, `PORT` (default 3000), `NODE_ENV`, and optional `ANTHROPIC_API_KEY` (O4-B1: unset means every day gets the fallback flavor).
 
 ## R2 Determinism rules for `packages/shared/src/engine`
 
 1. The folder imports nothing from outside itself and has no npm dependencies.
 2. Forbidden: `Date`, `Math.random`, `performance`, timers, `async`, promises, `fetch`, `process`, `window`, `document`, `Intl`, any `toLocale…` or `localeCompare` call, and module-level mutable variables. Allowed `Math` functions: `floor`, `ceil`, `trunc`, `min`, `max`, `abs`, `imul`.
 3. Every game number is an integer. Any division is followed at once by `Math.floor`. Percentages are `Math.floor(value * percent / 100)`.
-4. All randomness comes from `rng.ts`. A stream is `createRng(seed, streamName)`. Stream names: `map` (the grid, its sites, and its gates), `encounters:<nodeId>`, `rewards:<nodeId>`, `shuffle:<nodeId>`. A stream is advanced only by its own system, so one choice never shifts another system's outcomes. A stream's state is plain numbers stored inside the game state.
+4. All randomness comes from `rng.ts`. A stream is `createRng(seed, streamName)`. Stream names: `map` (the grid, its sites, and its gates), `encounters:<nodeId>`, `rewards:<nodeId>`, `shuffle:<nodeId>`, and for optional features `shop:<nodeId>` (O1: a merchant's opening stock, then each reroll in turn), `modifiers` (O3-B1: the day's modifiers, drawn once when the day is created), and `hazards` (O6-A2: the dungeon's hazard tiles, crates, and roamers). A stream is advanced only by its own system, so one choice never shifts another system's outcomes. A stream's state is plain numbers stored inside the game state.
 5. Game state is plain JSON data: objects, arrays, strings, integers, booleans, `null`. No `Map`, `Set`, class instances, functions, or `undefined` values.
 6. `applyAction` never changes its input. It copies the state, changes the copy, and returns it. Tests deep-freeze inputs.
 7. Number changes apply in one order, in `calc.ts` only: additive, then multiplicative, then caps and the floor of 0.
@@ -882,8 +882,8 @@ Design detail comes from the game design document only where the proposal includ
 - Moving: one tile north, east, south, or west per `move` action. Walls and the grid edge block. Enemies do not move and nothing happens between moves.
 - Sites: moving onto an uncleared fight, elite, or boss site starts that fight; onto an uncleared shrine opens the shrine. A cleared site is plain floor. A lost fight ends the run, so a site is never left half done.
 - Gates: brambles open for Fire, water for Frost, bars for Poison, by the rule in decision 9. An opened gate is floor for the rest of the run.
-- Guarantees, checked by the generator's tests: with every gate closed the boss can be reached from the start; on every such route the player crosses at least `MIN_ROUTE_FIGHTS` fight sites, which stand in doorways; the boss stands in the only doorway of its room.
-- Counts: 1 boss, 6 to 9 fights, 1 or 2 elites, 2 or 3 shrines. Every elite and at least one shrine is in a side room or behind a gate.
+- Guarantees, checked by the generator's tests: with every gate closed the boss can be reached from the start; on every such route the player crosses at least `MIN_ROUTE_FIGHTS` fight sites, which stand in doorways; the boss stands in the only doorway of its room. (O6-A3) There is always a second route to the boss that avoids one of the first route's doorways and may go through gates: when no such route exists, the generator draws the first route again (at most `ROUTE_ATTEMPTS` times). `npm run solve -w packages/shared` checks this over 200 seeds in CI.
+- Counts: 1 boss, 6 to 9 fights, 1 or 2 elites, 2 or 3 shrines, and (O2) 1 forge inside a room, and (O1) 1 or 2 merchants inside rooms, the first always in route A's second room so a merchant can be reached without a gate. Every elite and at least one shrine is in a side room or behind a gate.
 
 `nodesCleared` counts sites cleared, from 0 to the number of nodes. On a win it is set to the number of nodes, so every cleared run ranks above every lost one.
 
@@ -911,9 +911,17 @@ The fight is won the moment every enemy is at 0 HP. If the player reaches 0 HP a
 
 **Rewards.** After a fight or elite the player picks one of three seeded cards or skips. Elite offers include at least one rare.
 
+**Field cards (O6-A1).** Cinder (Fire), Tam (Frost), and Mire (Poison) can also be used on the map with `useCard`, aimed at the next tile: burn opens brambles, freeze opens water, acid opens bars, for the rest of the run, as the count rule does. Each card id has 2 charges a run, shared by its copies. A use that would change nothing is refused and spends no charge; the player does not move.
+
+**Hazards and roamers (O6-A2).** Generation adds, in room floor only: 1 to 2 gas vents ('V', a wall), 1 to 2 pits ('P', a wall until filled) each with a pushable crate beside it, 2 to 3 spike traps ('^', walkable), 1 to 2 slimes and 1 bat, at least 6 tiles from the start. A vent, pit, or crate never stands on or beside a doorway, and is placed only where its room's floor stays in one piece, every site stays reachable with gates open, and the boss with gates closed. Walking into a crate pushes it one tile onto floor or into a pit, which fills the pit for good; a push is refused if anything is in the way or if it would cut the player off from a site they can reach now. After every accepted move or field-card use that leaves the player on the map, the map ticks: the clock goes up by 1, the roamers act, then the hazards hurt. A slime acts on every other tick (`(clock + index) % 2 === 0`), one step along a shortest path to a player at most 5 steps away; a bat flies one tile a tick along its row, turning back when blocked, and crosses pits. Roamers never enter a site, gate, vent, crate, or another roamer. Spikes are up when `clock % 4 < 2` (2 damage to a player on them); vents puff when `clock % 6 < 3` (1 damage to the 8 tiles around). Hazards never take the player below 1 HP. A roamer stepping onto the player, or the player stepping onto a roamer, starts a fight with it (slime: Gel Slime, bat: Cave Bat) and the map does not tick; winning removes the roamer with no reward or gold and does not change `nodesCleared`.
+
+**Merchant (O1).** Moving onto an uncleared merchant opens its shop: 3 cards (8 gold, 14 for a rare) and 2 charms (each at its own price), drawn from `shop:<nodeId>`. A reroll replaces the whole stock with the stream's next draw and costs 2, then 3, then 4 gold; there is no fourth. Charms already held still appear but cannot be bought. A run holds at most 3 charms, no duplicates. Leaving clears the site (it counts in `nodesCleared`). Gold: 10 per fight, 25 per elite (`content/economy.ts`).
+
+**Forge (O2).** Moving onto an uncleared forge opens it. `fuse` replaces two deck cards with the result of the first recipe in `content/fusions.ts` whose two tags they carry, one each (Fire + Frost gives Steam Burst: 8 damage to all enemies, ignoring Shield). Fusion results never fuse again and are never offered as rewards or in shops. The deck may not fall below `MIN_DECK_SIZE`. Fusing or leaving clears the site.
+
 **Shrine.** Heal `SHRINE_HEAL_PERCENT` of max HP (rounded down, not above max), or remove one card (not below `MIN_DECK_SIZE`).
 
-**Score.** `SCORE_PER_NODE × nodesCleared`, plus, on a win, `SCORE_CLEAR_BONUS + max(0, SCORE_SPEED_BASE − SCORE_SPEED_PER_TURN × turns)`, plus `min(SCORE_STYLE_CAP, SCORE_PER_COMBO × comboTriggers)`. A combo trigger is a tag bonus above 0 being applied, or a Shatter that removes at least one Chill.
+**Score.** `SCORE_PER_NODE × nodesCleared`, plus, on a win, `SCORE_CLEAR_BONUS + max(0, SCORE_SPEED_BASE − SCORE_SPEED_PER_TURN × turns)`, plus `min(SCORE_STYLE_CAP, SCORE_PER_COMBO × comboTriggers)`, plus (O1) `min(SCORE_GOLD_CAP, floor(gold × SCORE_GOLD_PERCENT / 100))`. A combo trigger is a tag bonus above 0 being applied, or a Shatter that removes at least one Chill.
 
 **Content targets.**
 
@@ -947,15 +955,26 @@ Exported from `@daily-delve/shared`.
 export const ENGINE_VERSION: string;
 
 export function generateDungeon(seed: string): Dungeon;
-export function createRun(seed: string): RunState;
+export function createRun(seed: string, modifiers?: readonly string[]): RunState;  // O3-A1
 export function createTestFight(seed: string): RunState;          // Phase 1 helper
 export function legalActions(state: RunState): Action[];
 export function applyAction(state: RunState, action: Action): ApplyResult;
-export function simulate(seed: string, actions: Action[]): SimResult;
+export function simulate(seed: string, actions: Action[], modifiers?: readonly string[]): SimResult;
 export function summarize(state: RunState): RunResult;
 export function hashState(state: RunState): string;
-export const CARDS: Record<string, CardDef>;
+export const CARDS: Record<string, CardDef>;        // the 28-card pool plus fusion results (O2-A1)
+export const FUSION_CARDS: Record<string, CardDef>; // O2-A1
+export const RECIPES: readonly { tags: readonly [Tag, Tag]; result: string }[];   // O2-A1
 export const ENEMIES: Record<string, EnemyDef>;
+export const CHARMS: Record<string, CharmDef>;                     // O1-A3
+export const MODIFIERS: Record<string, ModifierDef>;               // O3-A1
+export const MAX_MODIFIERS: number;                                 // O3-A1: 2 per day at most
+export function dailyModifiers(seed: string): string[];            // O3-B1: the day's pick
+export function nextRerollCost(state: RunState): number | null;     // O1-C1: null = none left
+export function cardCost(state: RunState, card: CardDef): number;   // O1-A3: cost after hooks
+export function fieldCharges(state: RunState, card: CardDef): number; // O6-A1: uses left
+export function spikesUp(clock: number): boolean;   // O6-A2: spike traps up at this map clock
+export function ventsOn(clock: number): boolean;    // O6-A2: gas vents puffing at this map clock
 
 type Tag = 'Fire' | 'Frost' | 'Poison';
 type StatusId = 'Burn' | 'Chill' | 'Poison';
@@ -963,7 +982,7 @@ type Statuses = { Burn: number; Chill: number; Poison: number };
 
 type Effect =
   | { kind: 'damage'; amount: number; target: 'enemy' | 'allEnemies'; hits?: number;
-      perTagPlayed?: { tag: Tag; bonus: number } }
+      perTagPlayed?: { tag: Tag; bonus: number }; ignoreShield?: boolean }   // ignoreShield: O2-A1
   | { kind: 'shield'; amount: number }
   | { kind: 'draw'; count: number }
   | { kind: 'energy'; amount: number }
@@ -979,6 +998,15 @@ interface CardDef {
   id: string; name: string; type: 'Attack' | 'Skill' | 'Power';
   tags: Tag[]; rarity: 'common' | 'rare'; cost: number;
   effects: Effect[]; exhaust?: boolean; text: string;
+  field?: { effect: FieldEffect; charges: number };   // O6-A1: a use on the map
+}
+type FieldEffect = 'burn' | 'freeze' | 'acid';        // O6-A1: opens brambles, water, bars
+interface FieldState {
+  uses: Record<string, number>;   // O6-A1: field-card uses by card id
+  clock: number;                  // O6-A2: map ticks so far
+  crates: number[];               // O6-A2: tile indexes of crates now
+  filled: number[];               // O6-A2: tile indexes of filled pits
+  roamers: Roamer[];              // O6-A2: roamers still on the map, where they are now
 }
 
 type Intent =
@@ -998,20 +1026,49 @@ interface EnemyDef {
   phase2?: { atOrBelowHpPercent: number; intents: Intent[] };
 }
 
+// O1-A3, O3-A1: charms and daily modifiers are data with hooks; each number is a change added
+// to the rule's own number, summed across every active charm and modifier.
+interface Hooks {
+  onFightStart?: { firstTurnDraw?: number; firstTurnEnergy?: number; loseHp?: number;
+                   eliteHpPercent?: number };
+  onTurnStart?: { enemyShield?: number };
+  onCardPlayed?: { attackDamage?: number; damagePercent?: number; firstSkillCost?: number;
+                   tagCost?: { Fire?: number; Frost?: number; Poison?: number } };
+  onDamageTaken?: { percent?: number };
+  onGoldGained?: { percent?: number };
+  onShopOpen?: { cardPrice?: number };
+  onShopReroll?: { cost?: number };
+}
+interface CharmDef {
+  id: string; name: string; price: number; maxHp?: number; hooks: Hooks;
+  text: string; drawback: string;
+}
+interface ModifierDef { id: string; name: string; hooks: Hooks; text: string }   // O3-A1
+
 interface MapNode {                 // a site on the grid
   id: string;                       // "n4", numbered in reading order
   x: number; y: number;             // its tile
-  type: 'fight' | 'elite' | 'shrine' | 'boss';
+  type: 'fight' | 'elite' | 'shrine' | 'boss' | 'merchant' | 'forge';   // merchant: O1-A2, forge: O2-A1
 }
 interface Dungeon {
   seed: string;
   width: number; height: number;
   tiles: string[];                  // one string per row: '#' wall, '.' floor,
-                                    // 'B' brambles (Fire), '~' water (Frost), 'R' bars (Poison)
+                                    // 'B' brambles (Fire), '~' water (Frost), 'R' bars (Poison),
+                                    // O6-A2: '^' spike trap, 'V' gas vent, 'P' pit
   start: { x: number; y: number };
   nodes: MapNode[];
-  encounters: Record<string, string[]>;   // nodeId -> enemy ids
+  encounters: Record<string, string[]>;   // nodeId or roamer id -> enemy ids
   rewards: Record<string, string[]>;      // nodeId -> three card ids
+  crates: number[];                       // O6-A2: tile indexes of crates at the start
+  roamers: Roamer[];                      // O6-A2: roaming enemies at the start
+}
+
+interface Roamer {                        // O6-A2
+  id: string;                             // 'r0', 'r1', ...
+  kind: 'slime' | 'bat';
+  x: number; y: number;
+  dir: 'N' | 'E' | 'S' | 'W';
 }
 
 interface RngState { a: number; b: number; c: number; d: number }
@@ -1026,20 +1083,30 @@ interface CombatState {
   enemies: EnemyState[];
   player: { shield: number; statuses: Statuses; powers: PowerDef[] };
   tagsPlayedThisTurn: { Fire: number; Frost: number; Poison: number };
+  skillsPlayedThisTurn: number;     // O1-A3
   rng: RngState;
+}
+interface ShopItem { id: string; price: number; sold: boolean }      // O1-A2
+interface ShopState {                                                 // O1-A2
+  nodeId: string; cards: ShopItem[]; charms: ShopItem[]; rerolls: number; rng: RngState;
 }
 interface RunState {
   engineVersion: string; seed: string;
-  phase: 'map' | 'combat' | 'reward' | 'shrine' | 'ended';
+  phase: 'map' | 'combat' | 'reward' | 'shrine' | 'shop' | 'forge' | 'ended';
   outcome: 'won' | 'lost' | null;
   dungeon: Dungeon;
   pos: { x: number; y: number };
   cleared: string[];                // node ids, in the order cleared
   openedGates: number[];            // tile indexes (y * width + x), in the order opened
   nodesCleared: number;
+  gold: number;                     // O1: from fights and elites (content/economy.ts)
+  charms: string[];                 // O1-A3: at most CHARM_SLOTS (3), no duplicates
+  modifiers: string[];              // O3-A1: the day's modifier ids, fixed for the run
   hp: number; maxHp: number; deck: string[];
   combat: CombatState | null;
   rewardOffers: string[] | null;
+  shop: ShopState | null;           // O1-A2: the open merchant, in phase 'shop'
+  field: FieldState;                // O6-A1: field cards
   stats: { turns: number; comboTriggers: number; steps: number };
 }
 
@@ -1049,7 +1116,14 @@ type Action =
   | { type: 'endTurn' }
   | { type: 'pickReward'; choice: number | null }              // offer index, null = skip
   | { type: 'shrine'; choice: 'heal' }
-  | { type: 'shrine'; choice: 'remove'; deckIndex: number };
+  | { type: 'shrine'; choice: 'remove'; deckIndex: number }
+  | { type: 'buyCard'; index: number }                          // O1-A4: index into the stock
+  | { type: 'buyCharm'; index: number }
+  | { type: 'rerollShop' }
+  | { type: 'leaveShop' }
+  | { type: 'fuse'; first: number; second: number }             // O2-A1: deck indexes, first < second
+  | { type: 'leaveForge' }
+  | { type: 'useCard'; deckIndex: number; dir: 'N' | 'E' | 'S' | 'W' };   // O6-A1: map phase
 
 interface RunResult { outcome: 'won' | 'lost'; nodesCleared: number; score: number; turns: number }
 
@@ -1111,6 +1185,8 @@ interface RunSummary {
 
 interface TodayResponse {
   date: string; seed: string; engineVersion: string;
+  modifiers: string[];                       // O3-B1: the day's modifier ids, for createRun
+  flavor: DungeonFlavor;                     // O4-B1: the day's name and theme, or the fallback
   officialRun: RunSummary | null;            // null when logged out or not yet submitted
 }
 
@@ -1130,8 +1206,12 @@ interface LeaderboardEntry {
   nodesCleared: number; score: number; turns: number;
   submittedAt: string; isMe: boolean;
 }
+interface DungeonFlavor { name: string; theme: string }   // O4-B1: display text only
+// FALLBACK_FLAVOR (exported): { name: 'The Daily Delve', theme: 'Every dawn the stair winds down somewhere new.' }
+
 interface LeaderboardResponse {
   date: string; total: number;
+  flavor: DungeonFlavor;                     // O4-B1: the day's, or the fallback
   entries: LeaderboardEntry[];
   me: LeaderboardEntry | null;               // caller's row, even when off this page
 }
@@ -1141,7 +1221,7 @@ Rules the server enforces:
 
 - **Limits.** Username 3 to 20 characters from `a-z`, `0-9`, `_`, compared without regard to case. Password 8 to 72 characters. Display name 1 to 24 characters. At most `MAX_ACTIONS` actions. Body at most 100 KB.
 - **Seed.** The server looks up the seed by date. It never accepts a seed from the client.
-- **Verification.** The server runs `simulate(seed, actions)`. The run is rejected if any action is illegal, if the run has not ended, or if the result differs from `claimed`. The stored values are always the server's.
+- **Verification.** The server runs `simulate(seed, actions, modifiers)` with the day's stored seed and modifiers. The run is rejected if any action is illegal, if the run has not ended, or if the result differs from `claimed`. The stored values are always the server's.
 - **Date rule.** `date` must be today's UTC date, or yesterday's during the first 30 minutes of the UTC day. Otherwise 409 `DATE_CLOSED`.
 - **Official attempts.** One verified official run per user per date. A rejected run does not use the attempt.
 - **Leaderboard.** Only runs with `official` and `verified` true. Order: `nodesCleared` high to low, then `score` high to low, then `turns` low to high, then `submittedAt` early to late. Rank is the 1-based position in that order.
@@ -1170,9 +1250,9 @@ per table, because SQLite returns 0 and 1.
 | --- | --- | --- |
 | `date` | text | primary key, `YYYY-MM-DD` |
 | `seed` | text | |
+| `modifiers` | text | O3-B1: JSON array of modifier ids, `dailyModifiers(seed)`; default `'[]'` |
+| `flavor` | text | O4-B1: JSON `{ name, theme }` from the model, checked by a strict schema; null or invalid reads as the fallback |
 | `created_at` | text | |
-
-Optional features later add `modifiers` and `flavor` columns.
 
 **runs**
 

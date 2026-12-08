@@ -9,6 +9,7 @@ import { Card, splitName } from '../components/Card.tsx';
 import { DeckButton } from '../components/DeckViewer.tsx';
 import { Enemy } from '../components/Enemy.tsx';
 import { Hand } from '../components/Hand.tsx';
+import { ModifierList } from '../components/ModifierList.tsx';
 import { HowToPlayDialog } from '../components/HowToPlay.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import { PlayerPanel } from '../components/PlayerPanel.tsx';
@@ -137,9 +138,16 @@ export interface CombatScreenProps {
   place?: string;
   /** The line under it. */
   subtitle?: string;
+  /** Charms that just triggered (task O1-C1). */
+  glowing?: readonly string[];
 }
 
-export function CombatScreen({ game, place = 'The Sunken Halls', subtitle }: CombatScreenProps) {
+export function CombatScreen({
+  game,
+  place = 'The Sunken Halls',
+  subtitle,
+  glowing = [],
+}: CombatScreenProps) {
   const { state, dispatch } = game;
   const actions = useMemo(() => legalActions(state), [state]);
 
@@ -206,6 +214,7 @@ export function CombatScreen({ game, place = 'The Sunken Halls', subtitle }: Com
             <span className="combat__turn-number">{combat.turn}</span>
           </p>
           <DeckButton deck={state.deck} />
+          <ModifierList modifiers={state.modifiers} variant="compact" />
           <Button
             size="sm"
             variant="ghost"
@@ -254,6 +263,8 @@ export function CombatScreen({ game, place = 'The Sunken Halls', subtitle }: Com
         dispatch={dispatch}
         canEndTurn={inFight}
         suggestEndTurn={inFight && play.plays.size === 0}
+        charms={state.charms}
+        glowingCharms={glowing}
       />
 
       <div className="combat__enemies">
@@ -275,6 +286,7 @@ export function CombatScreen({ game, place = 'The Sunken Halls', subtitle }: Com
           selected={selected}
           onCardClick={play.clickCard}
           combat={combat}
+          run={state}
         />
       </div>
       <Flights flights={flights} onDone={landed} />

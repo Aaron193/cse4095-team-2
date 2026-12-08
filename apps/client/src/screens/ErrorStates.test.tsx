@@ -30,6 +30,7 @@ const SAVE: RunSave = {
   mode: 'official',
   engineVersion: ENGINE_VERSION,
   seed: ended.seed,
+  modifiers: [],
   actions: ACTIONS,
 };
 

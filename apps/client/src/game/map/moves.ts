@@ -1,9 +1,9 @@
 // Moving on the dungeon screen (task P2-C2; Docs/screens.md, Dungeon). Which directions are
 // open comes from `legalActions`; this file only maps keys and clicks to directions and says
 // what a tile is. The engine decides every move.
-import { CARDS, legalActions } from '@daily-delve/shared';
+import { CARDS, legalActions, spikesUp, ventsOn } from '@daily-delve/shared';
 import type { Action, RunState, Tag } from '@daily-delve/shared';
-import { siteAt, tileKind } from './render.ts';
+import { crateAt, nextClock, roamerAt, siteAt, tileKind } from './render.ts';
 import type { TileKind } from './render.ts';
 
 export type Direction = Extract<Action, { type: 'move' }>['dir'];
@@ -72,7 +72,26 @@ const GATES: Partial<Record<TileKind, { name: string; tag: Tag }>> = {
   bars: { name: 'Bars', tag: 'Poison' },
 };
 
-const SITE_NAMES = { fight: 'Fight', elite: 'Elite', shrine: 'Shrine', boss: 'Boss' } as const;
+/** Task O6-C1: what each hazard does, as of the clock after the next move. */
+const HAZARD_HINTS: Partial<Record<TileKind, (clock: number) => string>> = {
+  spikes: (clock) =>
+    `Spike trap, ${spikesUp(clock) ? 'up' : 'down'} after your next move. ` +
+    'It is up for 2 moves in 4, and standing on it then costs 2 HP.',
+  vent: (clock) =>
+    `Gas vent, ${ventsOn(clock) ? 'puffing' : 'quiet'} after your next move. ` +
+    'It puffs for 3 moves in 6, costing 1 HP to anyone on the 8 tiles around it.',
+  pit: () => 'Pit. Too wide to cross until a crate is pushed in.',
+  filledPit: () => 'Filled pit. A crate fills it; safe to walk on.',
+};
+
+const SITE_NAMES = {
+  fight: 'Fight',
+  elite: 'Elite',
+  shrine: 'Shrine',
+  boss: 'Boss',
+  merchant: 'Merchant',
+  forge: 'Forge',
+} as const;
 
 /** What the tile at (x, y) is, in words, for the hover hint. */
 export function describeTile(state: RunState, x: number, y: number): string {
@@ -84,7 +103,16 @@ export function describeTile(state: RunState, x: number, y: number): string {
     const cleared = state.cleared.includes(site.id);
     return `${SITE_NAMES[site.type]} site ${site.id}${cleared ? ', cleared' : ''}.`;
   }
+  const roamer = roamerAt(state, x, y);
+  if (roamer?.kind === 'slime') {
+    return 'Slime. It creeps toward you when you are near. Touching it starts a fight.';
+  }
+  if (roamer?.kind === 'bat') return 'Bat. It flies back and forth. Touching it starts a fight.';
+  if (crateAt(state, x, y))
+    return 'Crate. Walk into it to push it. A crate pushed into a pit fills it.';
   const raw = tileKind({ ...state, openedGates: [] }, x, y);
+  const hazard = HAZARD_HINTS[raw];
+  if (hazard) return hazard(nextClock(state));
   const gate = GATES[raw];
   if (gate) {
     if (tileKind(state, x, y) === 'floor') return `${gate.name}, opened.`;

@@ -8,12 +8,11 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 import type { RunRow } from '../src/db/rows.ts';
-import { dailySeed } from '../src/services/dungeons.ts';
-import { createTestApp, createTestDb, fixedNow, registerUser, testConfig } from './helpers.ts';
-import { playRun } from './playRun.ts';
+import { createTestApp, createTestDb, fixedNow, registerUser } from './helpers.ts';
+import { playDay } from './playRun.ts';
 
 const TODAY = '2026-11-12'; // FIXED_NOW in helpers.ts
-const run = playRun(dailySeed(TODAY, testConfig.seedSecret));
+const run = playDay(TODAY);
 const truth = summarize(run.final);
 
 let db: Knex;
@@ -62,12 +61,19 @@ function rejectedLogs(): Record<string, unknown>[] {
     .filter((entry): entry is Record<string, unknown> => entry?.event === 'run_rejected');
 }
 
-/** Replays a stored run from its row and the day's stored seed, as an investigation would. */
+/** Replays a stored run from its row and the day's stored seed and modifiers, as an investigation would. */
 async function replayFromRow(runId: string) {
   const row = await db<RunRow>('runs').where({ id: runId }).first();
   if (!row) throw new Error(`no row ${runId}`);
   const day = await db('daily_dungeons').where({ date: row.date }).first();
-  return { row, sim: simulate(day.seed as string, JSON.parse(row.actions) as Action[]) };
+  return {
+    row,
+    sim: simulate(
+      day.seed as string,
+      JSON.parse(row.actions) as Action[],
+      JSON.parse(day.modifiers as string) as string[],
+    ),
+  };
 }
 
 describe('rejected-run logging', () => {

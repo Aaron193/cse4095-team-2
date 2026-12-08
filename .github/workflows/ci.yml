@@ -42,6 +42,9 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Solver gate (200 seeds)
+        run: npm run solve -w packages/shared
+
   postgres:
     name: Server tests on Postgres
     runs-on: ubuntu-latest

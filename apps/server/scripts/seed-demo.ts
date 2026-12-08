@@ -42,11 +42,11 @@ async function main(): Promise<void> {
     const ctx = { db, now: () => new Date(), config };
     const report = await seedDemo(ctx, {
       users,
-      play: (seed, index) => {
+      play: (seed, index, modifiers) => {
         const run =
           index % 3 === 0
-            ? playRun(seed, 'greedy')
-            : playRun(seed, 'random', `bot:${demoUsername(index)}`);
+            ? playRun(seed, 'greedy', 'bot', { modifiers })
+            : playRun(seed, 'random', `bot:${demoUsername(index)}`, { modifiers });
         return { actions: run.actions, result: run.result };
       },
     });

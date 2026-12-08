@@ -21,7 +21,7 @@ describe('useGame', () => {
     const { result } = renderHook(() => useGame('seed-1', engine));
     expect(result.current).toMatchObject({ seed: 'seed-1', actions: [], error: null });
     expect(result.current.state.hp).toBe(10);
-    expect(engine.start).toHaveBeenCalledWith('seed-1');
+    expect(engine.start).toHaveBeenCalledWith('seed-1', []);
   });
 
   it('appends an accepted action and takes the state the engine returns', () => {
@@ -62,6 +62,6 @@ describe('useGame', () => {
     act(() => result.current.restart('seed-2'));
     expect(result.current).toMatchObject({ seed: 'seed-2', actions: [], error: null });
     expect(result.current.state.hp).toBe(10);
-    expect(engine.start).toHaveBeenLastCalledWith('seed-2');
+    expect(engine.start).toHaveBeenLastCalledWith('seed-2', []);
   });
 });

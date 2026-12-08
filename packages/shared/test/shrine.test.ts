@@ -16,6 +16,8 @@ function shrineDungeon(): Dungeon {
     nodes: [{ id: 'n0', x: 2, y: 1, type: 'shrine' }],
     encounters: {},
     rewards: {},
+    crates: [],
+    roamers: [],
   };
 }
 

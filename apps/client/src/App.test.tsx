@@ -68,8 +68,13 @@ describe('App routes', () => {
       'Elite',
       'Shrine',
       'Boss',
+      'Merchant',
+      'Forge',
+      'Slime (roaming)',
+      'Bat (roaming)',
+      'Crate',
     ]);
-    expect(map.querySelectorAll('canvas')).toHaveLength(5);
+    expect(map.querySelectorAll('canvas')).toHaveLength(10);
 
     const combat = screen.getByRole('region', { name: 'Combat sprites' });
     expect(

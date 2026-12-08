@@ -106,6 +106,7 @@ export function RunSummaryScreen({
       mode: request.official ? 'official' : 'practice',
       engineVersion: request.engineVersion,
       seed: state.seed,
+      modifiers: state.modifiers,
       actions: request.actions,
     };
     inFlight.current = true;
@@ -125,7 +126,7 @@ export function RunSummaryScreen({
         setSend(next);
       },
     );
-  }, [state.seed, submit]);
+  }, [state.seed, state.modifiers, submit]);
 
   // Exactly once per summary, even if React runs the effect twice.
   useEffect(() => {

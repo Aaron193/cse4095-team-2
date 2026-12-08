@@ -24,6 +24,11 @@ import {
   ROOM_PITCH_X,
   ROOM_PITCH_Y,
   ROOM_ROWS,
+  ROUTE_ATTEMPTS,
+  FORGES_MAX,
+  FORGES_MIN,
+  MERCHANTS_MAX,
+  MERCHANTS_MIN,
   SHRINES_MAX,
   SHRINES_MIN,
   SIDE_GATE_PERCENT,
@@ -164,16 +169,22 @@ export function generateMap(seed: string): GridMap {
   const startRoom = startRow * ROOM_COLS + startCol;
   const bossRoom = (ROOM_ROWS - 1 - startRow) * ROOM_COLS + (ROOM_COLS - 1 - startCol);
 
-  const routeA = shortestWalk(rng, startRoom, bossRoom);
-  const beforeBoss = routeA[routeA.length - 2] as number;
   const edgesOf = (path: readonly number[]): number[] =>
     path.slice(1).map((room, i) => edgeKey(path[i] as number, room));
 
-  // Route B: start room to the room before the boss, around route A's middle rooms.
-  const blocked: boolean[] = new Array<boolean>(ROOM_COUNT).fill(false);
-  for (const room of routeA.slice(1, -2)) blocked[room] = true;
-  blocked[bossRoom] = true;
-  const routeB = detour(rng, startRoom, beforeBoss, blocked, edgesOf(routeA));
+  // Route B: start room to the room before the boss, around route A's middle rooms. Some
+  // route A walks leave no way around, so route A is drawn again until route B exists
+  // (task O6-A3: every dungeon has two routes to the boss).
+  let routeA: number[] = [];
+  let routeB: number[] | null = null;
+  for (let attempt = 0; attempt < ROUTE_ATTEMPTS && routeB === null; attempt++) {
+    routeA = shortestWalk(rng, startRoom, bossRoom);
+    const blocked: boolean[] = new Array<boolean>(ROOM_COUNT).fill(false);
+    for (const room of routeA.slice(1, -2)) blocked[room] = true;
+    blocked[bossRoom] = true;
+    const beforeBoss = routeA[routeA.length - 2] as number;
+    routeB = detour(rng, startRoom, beforeBoss, blocked, edgesOf(routeA));
+  }
 
   const doors: Door[] = [];
   const connected: boolean[] = new Array<boolean>(ROOM_COUNT).fill(false);
@@ -319,6 +330,17 @@ export function generateMap(seed: string): GridMap {
     if (door) placeAt(door.x, door.y, 'fight');
     else placeInRoom(pick(rng, anyRoom), 'fight');
   }
+
+  // Task O1-A2: one or two merchants, inside rooms other than the boss's. The first stands in
+  // route A's second room, so every player can reach a merchant without opening a gate after
+  // one fight (task O1-D1).
+  const merchants = between(rng, MERCHANTS_MIN, MERCHANTS_MAX);
+  placeInRoom(routeA[1] as number, 'merchant');
+  for (let i = 1; i < merchants; i++) placeInRoom(pick(rng, anyRoom), 'merchant');
+
+  // Task O2-A1: forges, inside rooms other than the boss's.
+  const forges = between(rng, FORGES_MIN, FORGES_MAX);
+  for (let i = 0; i < forges; i++) placeInRoom(pick(rng, anyRoom), 'forge');
 
   // Reading order: top row first, left to right. Tiles are distinct, so no two compare equal.
   sites.sort((p, q) => (p.y !== q.y ? p.y - q.y : p.x - q.x));

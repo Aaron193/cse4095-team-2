@@ -1,8 +1,10 @@
 // The card and enemy tables (tasks P1-A7, P2-A8, P3-A2, P3-A3, and P3-A4; TODO.md, Reference R3 "Cards" and "Content targets").
-import { CARDS, ENEMIES } from '@daily-delve/shared';
+// The card pool (R3 targets) is content/cards.ts; the public CARDS also holds the forge's
+// fusion results (task O2-A1), which fusions.test.ts covers.
+import { ENEMIES } from '@daily-delve/shared';
 import type { CardDef, Effect, Intent, StatusId, Tag } from '@daily-delve/shared';
 import { describe, expect, it } from 'vitest';
-import { STARTER_DECK } from '../src/engine/content/cards.ts';
+import { CARDS, STARTER_DECK } from '../src/engine/content/cards.ts';
 import {
   BOSS_ENCOUNTERS,
   ELITE_ENCOUNTERS,

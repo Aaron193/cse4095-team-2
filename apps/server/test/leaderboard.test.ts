@@ -2,7 +2,7 @@
 // logged-out callers, an invalid date, and the rank POST /api/runs returns.
 import type { Express } from 'express';
 import type { Knex } from 'knex';
-import { ENGINE_VERSION, summarize } from '@daily-delve/shared';
+import { ENGINE_VERSION, FALLBACK_FLAVOR, summarize } from '@daily-delve/shared';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp, createTestDb, registerUser } from './helpers.ts';
@@ -79,7 +79,13 @@ describe('GET /api/leaderboard', () => {
   it('shows another date when asked', async () => {
     await seedToday(2);
     const res = await board(`?date=${YESTERDAY}`);
-    expect(res.body).toEqual({ date: YESTERDAY, total: 0, entries: [], me: null });
+    expect(res.body).toEqual({
+      date: YESTERDAY,
+      flavor: FALLBACK_FLAVOR,
+      total: 0,
+      entries: [],
+      me: null,
+    });
   });
 
   it('pages with limit and offset, ranks counting from the whole board', async () => {
@@ -150,7 +156,7 @@ describe('POST /api/runs: rank', () => {
     const { cookie } = await registerUser(app);
     // The day's dungeon row already exists (seedRun made it); the server replays on its seed.
     const { seed } = await db('daily_dungeons').where({ date: TODAY }).first();
-    const run = playRun(seed as string);
+    const run = playRun(seed as string); // seeded rows have no modifiers
     const res = await request(app)
       .post('/api/runs')
       .set('Cookie', cookie)

@@ -13,7 +13,15 @@ export interface RunRejectedLog {
   actionCount: number;
 }
 
-export type LogEntry = RunRejectedLog;
+/** A day's flavor fell back to the fixed name (task O4-B1). */
+export interface FlavorFallbackLog {
+  event: 'flavor_fallback';
+  date: string;
+  /** Why: the error message, or 'invalid answer'. */
+  reason: string;
+}
+
+export type LogEntry = RunRejectedLog | FlavorFallbackLog;
 
 /** Writes one entry as a JSON line to standard error. */
 export function logEvent(entry: LogEntry, time: Date): void {

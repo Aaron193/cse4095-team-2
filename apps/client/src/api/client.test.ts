@@ -1,4 +1,4 @@
-import { ENGINE_VERSION } from '@daily-delve/shared';
+import { ENGINE_VERSION, FALLBACK_FLAVOR } from '@daily-delve/shared';
 import type { LeaderboardResponse, SubmitRunRequest, User } from '@daily-delve/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -227,7 +227,13 @@ describe('register', () => {
 });
 
 describe('getLeaderboard', () => {
-  const board: LeaderboardResponse = { date: '2026-11-12', total: 0, entries: [], me: null };
+  const board: LeaderboardResponse = {
+    date: '2026-11-12',
+    flavor: FALLBACK_FLAVOR,
+    total: 0,
+    entries: [],
+    me: null,
+  };
 
   it('returns the board and sends only the parameters that are set', async () => {
     const fetchMock = mockFetch(200, board);

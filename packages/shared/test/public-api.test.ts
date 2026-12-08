@@ -97,6 +97,8 @@ const dungeon: Dungeon = {
   nodes: [shrine, node],
   encounters: { n1: ['sample'] },
   rewards: { n1: ['sample', 'sample', 'sample'] },
+  crates: [],
+  roamers: [],
 };
 const rng: RngState = { a: 1, b: 2, c: 3, d: 4 };
 const enemy: EnemyState = {
@@ -120,6 +122,7 @@ const combat: CombatState = {
   enemies: [enemy],
   player: { shield: 0, statuses, powers: [power] },
   tagsPlayedThisTurn: { Fire: 0, Frost: 0, Poison: 0 },
+  skillsPlayedThisTurn: 0,
   rng,
 };
 const state: RunState = {
@@ -132,11 +135,16 @@ const state: RunState = {
   cleared: ['n0'],
   openedGates: [10],
   nodesCleared: 1,
+  gold: 0,
+  charms: [],
+  modifiers: [],
   hp: 60,
   maxHp: 60,
   deck: ['sample', 'sample', 'sample', 'sample'],
   combat,
   rewardOffers: null,
+  shop: null,
+  field: { uses: {}, clock: 0, crates: [], filled: [], roamers: [] },
   stats: { turns: 0, comboTriggers: 0, steps: 4 },
 };
 const actions: Action[] = [
@@ -162,8 +170,8 @@ const simResults: SimResult[] = [
 ];
 
 describe('engine public API (R4)', () => {
-  it('exports ENGINE_VERSION 1.0.0', () => {
-    expect(ENGINE_VERSION).toBe('1.0.0');
+  it('exports ENGINE_VERSION 1.8.0', () => {
+    expect(ENGINE_VERSION).toBe('1.9.0');
   });
 
   it('exports the content tables', () => {
@@ -216,7 +224,16 @@ describe('engine public API (R4)', () => {
   it('has exactly the R4 grid-dungeon fields and actions (P0-A5)', () => {
     expectTypeOf<keyof MapNode>().toEqualTypeOf<'id' | 'x' | 'y' | 'type'>();
     expectTypeOf<keyof Dungeon>().toEqualTypeOf<
-      'seed' | 'width' | 'height' | 'tiles' | 'start' | 'nodes' | 'encounters' | 'rewards'
+      | 'seed'
+      | 'width'
+      | 'height'
+      | 'tiles'
+      | 'start'
+      | 'nodes'
+      | 'encounters'
+      | 'rewards'
+      | 'crates'
+      | 'roamers'
     >();
     expectTypeOf<keyof RunState>().toEqualTypeOf<
       | 'engineVersion'
@@ -228,16 +245,32 @@ describe('engine public API (R4)', () => {
       | 'cleared'
       | 'openedGates'
       | 'nodesCleared'
+      | 'gold'
+      | 'charms'
+      | 'modifiers'
       | 'hp'
       | 'maxHp'
       | 'deck'
       | 'combat'
       | 'rewardOffers'
+      | 'shop'
+      | 'field'
       | 'stats'
     >();
     expectTypeOf<keyof RunState['stats']>().toEqualTypeOf<'turns' | 'comboTriggers' | 'steps'>();
     expectTypeOf<Action['type']>().toEqualTypeOf<
-      'move' | 'playCard' | 'endTurn' | 'pickReward' | 'shrine'
+      | 'move'
+      | 'playCard'
+      | 'endTurn'
+      | 'pickReward'
+      | 'shrine'
+      | 'buyCard'
+      | 'buyCharm'
+      | 'rerollShop'
+      | 'leaveShop'
+      | 'fuse'
+      | 'leaveForge'
+      | 'useCard'
     >();
     expectTypeOf<Extract<Action, { type: 'move' }>>().toEqualTypeOf<{
       type: 'move';

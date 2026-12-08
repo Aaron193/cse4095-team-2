@@ -6,10 +6,12 @@
 // whose state lives in `combat.rng` (R2 rule 4).
 import {
   addCapped,
+  adjust,
   applyDamage,
   burnAfterTick,
   computeDamage,
   decayByOne,
+  lowerTo,
   percentOf,
   shatterDamage,
 } from './calc.ts';
@@ -23,7 +25,10 @@ import {
   SHIELD_PERSISTS,
   STATUS_CAP,
 } from './content/balance.ts';
+import { GOLD_PER_ELITE, GOLD_PER_FIGHT } from './content/economy.ts';
 import { cardDef, enemyDef } from './defs.ts';
+import { gainGold } from './economy.ts';
+import { hookTotal } from './hooks.ts';
 import type { Defs } from './defs.ts';
 import { createRng, shuffle } from './rng.ts';
 import type {
@@ -118,8 +123,23 @@ export function startCombat(state: RunState, nodeId: string, defs: Defs): void {
     enemies: enemyIds.map((id) => createEnemy(enemyDef(defs, id))),
     player: { shield: 0, statuses: noStatuses(), powers: [] },
     tagsPlayedThisTurn: { Fire: 0, Frost: 0, Poison: 0 },
+    skillsPlayedThisTurn: 0,
     rng,
   };
+  // onFightStart hooks (task O1-A3): tougher elites, then HP lost as the fight starts.
+  const node = state.dungeon.nodes.find((candidate) => candidate.id === nodeId);
+  const elitePercent = hookTotal(state, (h) => h.onFightStart?.eliteHpPercent);
+  if (node?.type === 'elite' && elitePercent !== 0) {
+    for (const enemy of state.combat.enemies) {
+      enemy.maxHp = adjust({ base: enemy.maxHp, percent: [100 + elitePercent] }, 1);
+      enemy.hp = enemy.maxHp;
+    }
+  }
+  state.hp = lowerTo(
+    state.hp,
+    hookTotal(state, (h) => h.onFightStart?.loseHp),
+    1,
+  );
   startTurn(state, defs);
 }
 
@@ -134,14 +154,41 @@ export function startTurn(state: RunState, defs: Defs): void {
   combat.turn += 1;
   state.stats.turns += 1;
   combat.tagsPlayedThisTurn = { Fire: 0, Frost: 0, Poison: 0 };
+  combat.skillsPlayedThisTurn = 0;
   if (!SHIELD_PERSISTS) combat.player.shield = 0;
+  // onTurnStart hooks (task O3-A1's Iron Hides): every living enemy gains Shield.
+  const enemyShield = hookTotal(state, (h) => h.onTurnStart?.enemyShield);
+  if (enemyShield !== 0) {
+    for (const enemy of combat.enemies) {
+      if (enemy.hp > 0) enemy.shield = addCapped(enemy.shield, enemyShield, SHIELD_CAP);
+    }
+  }
   for (const power of combat.player.powers.slice()) {
     if (power.kind !== 'turnStart') continue;
     resolveEffect(state, power.effect, null, null, defs);
     if (state.phase !== 'combat') return;
   }
-  drawCards(combat, HAND_SIZE);
-  combat.energy = addCapped(0, ENERGY_PER_TURN, ENERGY_CAP);
+  // onFightStart hooks (task O1-A3) change turn 1's draw and energy.
+  const first = combat.turn === 1;
+  const extraDraw = first ? hookTotal(state, (h) => h.onFightStart?.firstTurnDraw) : 0;
+  const extraEnergy = first ? hookTotal(state, (h) => h.onFightStart?.firstTurnEnergy) : 0;
+  drawCards(combat, addCapped(HAND_SIZE, extraDraw, MAX_HAND));
+  combat.energy = addCapped(0, ENERGY_PER_TURN + extraEnergy, ENERGY_CAP);
+}
+
+/**
+ * What a card costs now (task O1-A3): its printed cost plus every onCardPlayed cost change
+ * from charms and modifiers (a tag change once for each tag it has; a first-Skill change while
+ * no Skill has been played this turn), from 0 to ENERGY_CAP.
+ */
+export function cardCost(state: RunState, card: CardDef): number {
+  const changes: number[] = [];
+  for (const tag of card.tags)
+    changes.push(hookTotal(state, (h) => h.onCardPlayed?.tagCost?.[tag]));
+  if (card.type === 'Skill' && (state.combat?.skillsPlayedThisTurn ?? 0) === 0) {
+    changes.push(hookTotal(state, (h) => h.onCardPlayed?.firstSkillCost));
+  }
+  return adjust({ base: card.cost, add: changes, cap: ENERGY_CAP });
 }
 
 /**
@@ -197,11 +244,12 @@ export function needsTarget(card: CardDef): boolean {
  * each living enemy if it needs a target and once with no target otherwise, in hand order,
  * and last `endTurn`. playCard accepts exactly these.
  */
-export function combatActions(combat: CombatState, defs: Defs): Action[] {
+export function combatActions(state: RunState, defs: Defs): Action[] {
+  const combat = activeCombat(state);
   const actions: Action[] = [];
   combat.hand.forEach((cardId, handIndex) => {
     const card = cardDef(defs, cardId);
-    if (card.cost > combat.energy) return;
+    if (cardCost(state, card) > combat.energy) return;
     if (!needsTarget(card)) {
       actions.push({ type: 'playCard', handIndex });
       return;
@@ -242,8 +290,9 @@ export function playCard(
   }
   const cardId = combat.hand[handIndex] as string;
   const card = cardDef(defs, cardId);
-  if (card.cost > combat.energy) {
-    return illegal(`${card.name} costs ${card.cost} energy and only ${combat.energy} is left`);
+  const cost = cardCost(state, card);
+  if (cost > combat.energy) {
+    return illegal(`${card.name} costs ${cost} energy and only ${combat.energy} is left`);
   }
   let aim: number | null = null;
   if (needsTarget(card)) {
@@ -260,7 +309,8 @@ export function playCard(
   }
 
   combat.hand.splice(handIndex, 1);
-  combat.energy -= card.cost;
+  combat.energy -= cost;
+  if (card.type === 'Skill') combat.skillsPlayedThisTurn += 1;
   for (const effect of card.effects) {
     resolveEffect(state, effect, aim, card, defs);
     if (state.phase !== 'combat') return null;
@@ -347,9 +397,19 @@ function dealCardDamage(
   const combat = activeCombat(state);
   const bonus = tagBonus(combat, effect);
   if (bonus > 0) state.stats.comboTriggers += 1;
+  // Task O1-A3: charm hooks add to Attack hits, then scale every player damage effect.
+  const attackBonus =
+    card?.type === 'Attack' ? hookTotal(state, (h) => h.onCardPlayed?.attackDamage) : 0;
+  const percent = hookTotal(state, (h) => h.onCardPlayed?.damagePercent);
   const amount = computeDamage({
     base: effect.amount,
-    add: [bonus, powerBonus(combat.player.powers, card), -combat.player.statuses.Chill],
+    add: [
+      bonus,
+      powerBonus(combat.player.powers, card),
+      attackBonus,
+      -combat.player.statuses.Chill,
+    ],
+    percent: percent === 0 ? [] : [100 + percent],
   });
   const hits = effect.hits ?? 1;
   for (let hit = 0; hit < hits; hit++) {
@@ -357,7 +417,7 @@ function dealCardDamage(
       if (effect.target === 'enemy' && index !== aim) continue;
       const enemy = combat.enemies[index] as EnemyState;
       if (enemy.hp <= 0) continue;
-      hitEnemy(state, enemy, amount, false, defs);
+      hitEnemy(state, enemy, amount, effect.ignoreShield ?? false, defs);
       if (state.phase !== 'combat') return;
     }
   }
@@ -456,6 +516,14 @@ function shatterTarget(
  */
 export function winFight(state: RunState): void {
   const combat = activeCombat(state);
+  // Task O6-A2: a roamer beaten is gone from the map. It is not a site: no reward, no gold,
+  // and nodesCleared does not change.
+  if (state.field.roamers.some((r) => r.id === combat.nodeId)) {
+    state.field.roamers = state.field.roamers.filter((r) => r.id !== combat.nodeId);
+    state.combat = null;
+    state.phase = 'map';
+    return;
+  }
   const node = state.dungeon.nodes.find((candidate) => candidate.id === combat.nodeId);
   state.cleared.push(combat.nodeId);
   if (node?.type === 'boss') {
@@ -465,6 +533,9 @@ export function winFight(state: RunState): void {
     return;
   }
   state.nodesCleared += 1;
+  // Task O1-A1: fights and elites grant gold.
+  if (node?.type === 'elite') gainGold(state, GOLD_PER_ELITE);
+  else if (node?.type === 'fight') gainGold(state, GOLD_PER_FIGHT);
   state.combat = null;
   const offers = state.dungeon.rewards[combat.nodeId] ?? [];
   if (offers.length > 0) {
@@ -534,9 +605,12 @@ function actOnIntent(state: RunState, enemy: EnemyState, intent: Intent): void {
   const combat = activeCombat(state);
   switch (intent.kind) {
     case 'attack': {
+      // Task O1-A3: onDamageTaken hooks scale each hit on the player.
+      const taken = hookTotal(state, (h) => h.onDamageTaken?.percent);
       const amount = computeDamage({
         base: intent.damage,
         add: [enemy.strength, -enemy.statuses.Chill],
+        percent: taken === 0 ? [] : [100 + taken],
       });
       for (let hit = 0; hit < intent.hits; hit++) {
         hitPlayer(state, amount, false);

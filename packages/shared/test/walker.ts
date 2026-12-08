@@ -15,12 +15,14 @@ const STEPS = [
   ['W', -1, 0],
 ] as const;
 
-/** Whether the player could stand on a tile, gates included, by the R3 rules. */
+/** Whether the player could stand on a tile, gates and hazards (task O6-A2) included. */
 function passable(state: RunState, x: number, y: number): boolean {
   const { width, height, tiles } = state.dungeon;
   if (x < 0 || y < 0 || x >= width || y >= height) return false;
   const tile = tiles[y]![x]!;
-  if (tile === '#') return false;
+  const index = y * width + x;
+  if (tile === '#' || tile === 'V' || state.field.crates.includes(index)) return false;
+  if (tile === 'P') return state.field.filled.includes(index);
   const tag = gateTag(tile);
   if (tag === null || state.openedGates.includes(y * width + x)) return true;
   return tagCount(state, tag, DEFS) >= GATE_TAG_CARDS;
@@ -64,6 +66,10 @@ export function scriptedAction(state: RunState): Action {
       return { type: 'pickReward', choice: 0 };
     case 'shrine':
       return { type: 'shrine', choice: 'heal' };
+    case 'shop':
+      return { type: 'leaveShop' };
+    case 'forge':
+      return { type: 'leaveForge' };
     case 'ended':
       throw new Error('The run has ended');
   }

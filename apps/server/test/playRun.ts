@@ -1,12 +1,25 @@
 // Plays a whole run on the real engine for server tests (tasks P2-B2 and P2-B3).
-import { applyAction, createRun, legalActions } from '@daily-delve/shared';
+import { applyAction, createRun, dailyModifiers, legalActions } from '@daily-delve/shared';
+import { dailySeed } from '../src/services/dungeons.ts';
+import { testConfig } from './helpers.ts';
 import type { Action, RunState } from '@daily-delve/shared';
 
-/** Plays a run to its end: first site-ward move on the map, first playable card in combat. */
-export function playRun(seed: string): { actions: Action[]; final: RunState } {
-  let state = createRun(seed);
+/** The engine's action cap (R3), so a walker that goes wrong fails instead of hanging. */
+const MAX_ACTIONS = 2000;
+
+/**
+ * Plays a run to its end under the day's `modifiers`: first site-ward move on the map, first
+ * playable card in combat.
+ */
+export function playRun(
+  seed: string,
+  modifiers: readonly string[] = [],
+): { actions: Action[]; final: RunState } {
+  let state = createRun(seed, modifiers);
   const actions: Action[] = [];
   while (state.phase !== 'ended') {
+    if (actions.length >= MAX_ACTIONS)
+      throw new Error(`${seed}: no end after ${MAX_ACTIONS} actions`);
     const legal = legalActions(state);
     let action: Action;
     if (state.phase === 'combat') {
@@ -46,7 +59,10 @@ function towardSite(state: RunState): Action | null {
       const ny = y + dy;
       const key = ny * width + nx;
       const tile = tiles[ny]?.[nx];
-      const open = tile === '.' || state.openedGates.includes(key);
+      // Spike traps (task O6-A2) are walked over; vents, unfilled pits, and crates are walls.
+      const ground =
+        tile === '.' || tile === '^' || (tile === 'P' && state.field.filled.includes(key));
+      const open = (ground || state.openedGates.includes(key)) && !state.field.crates.includes(key);
       if (!open || seen.has(key)) continue;
       seen.add(key);
       const move: Action = first.get(y * width + x) ?? { type: 'move', dir };
@@ -56,4 +72,10 @@ function towardSite(state: RunState): Action | null {
     }
   }
   return null;
+}
+
+/** An honest run of `date`'s dungeon in the test config: the seed and modifiers the server uses. */
+export function playDay(date: string): { actions: Action[]; final: RunState } {
+  const seed = dailySeed(date, testConfig.seedSecret);
+  return playRun(seed, dailyModifiers(seed));
 }

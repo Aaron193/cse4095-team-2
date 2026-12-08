@@ -6,6 +6,7 @@
 import type { ReactNode } from 'react';
 import type { Action, CombatState } from '@daily-delve/shared';
 import { DELVER_PORTRAIT } from './art/portraits.ts';
+import { CharmBar } from './CharmBar.tsx';
 import { HealthBar } from './HealthBar.tsx';
 import { CardsIcon, DiscardIcon, ExhaustIcon } from './icons.tsx';
 import { Pops, usePops } from './Pops.tsx';
@@ -21,6 +22,9 @@ export interface PlayerPanelProps {
   canEndTurn?: boolean;
   /** True when no card can be played, so End Turn is the move to make. */
   suggestEndTurn?: boolean;
+  /** The run's charms, shown under the HP bar (task O1-C1), and those that just triggered. */
+  charms?: readonly string[];
+  glowingCharms?: readonly string[];
 }
 
 function Pile({ name, count, icon }: { name: string; count: number; icon: ReactNode }) {
@@ -40,6 +44,8 @@ export function PlayerPanel({
   dispatch,
   canEndTurn = true,
   suggestEndTurn = false,
+  charms = [],
+  glowingCharms = [],
 }: PlayerPanelProps) {
   const { player } = combat;
   const { pops, hits } = usePops(hp, player.shield);
@@ -59,6 +65,7 @@ export function PlayerPanel({
         <div className="player__plate">
           <h2 className="player__name">The Delver</h2>
           <HealthBar hp={hp} maxHp={maxHp} shield={player.shield} label="Your HP" />
+          <CharmBar charms={charms} glowing={glowingCharms} />
           <StatusBadges statuses={player.statuses} />
         </div>
       </section>

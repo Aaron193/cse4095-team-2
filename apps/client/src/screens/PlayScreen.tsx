@@ -23,6 +23,8 @@ export interface PlayLocationState {
   seed: string;
   date: string;
   mode: RunMode;
+  /** The day's modifier ids (task O3-B1). Read as none when missing. */
+  modifiers?: string[];
 }
 
 /** The run's seed from the router's location state, if it has one. */
@@ -36,9 +38,10 @@ export function seedFromLocation(state: unknown): string | null {
 export function runFromLocation(state: unknown): PlayLocationState | null {
   const seed = seedFromLocation(state);
   if (seed === null) return null;
-  const { date, mode } = state as Partial<PlayLocationState>;
+  const { date, mode, modifiers } = state as Partial<PlayLocationState>;
   if (typeof date !== 'string' || (mode !== 'official' && mode !== 'practice')) return null;
-  return { seed, date, mode };
+  const list = Array.isArray(modifiers) ? modifiers.filter((m) => typeof m === 'string') : [];
+  return { seed, date, mode, modifiers: list };
 }
 
 /** The run /play plays: its seed, date, and mode, and where it starts when resumed. */
@@ -47,33 +50,38 @@ export interface PlayRun {
   /** Null for a run started without a date (tests); such a run is never saved or submitted. */
   date: string | null;
   mode: RunMode;
+  /** The day's modifier ids (task O3-B1). */
+  modifiers: string[];
   resumed: GameSnapshot | null;
 }
+
+type GivenRun = { seed: string; date: string | null; mode: RunMode; modifiers?: string[] };
 
 /**
  * Chooses the run: the one the Today screen started, resumed from the save when the save is
  * for that same run; or, when /play was opened on its own, the saved run for today.
  */
-export function chooseRun(
-  given: { seed: string; date: string | null; mode: RunMode } | null,
-  today: string,
-  saving: boolean,
-): PlayRun | null {
+export function chooseRun(given: GivenRun | null, today: string, saving: boolean): PlayRun | null {
   if (given && (given.date === null || given.date === today)) {
-    if (!saving || given.date === null) return { ...given, resumed: null };
+    const run = { ...given, modifiers: given.modifiers ?? [] };
+    if (!saving || given.date === null) return { ...run, resumed: null };
     const saved = resumeSave(today);
-    const same = saved && saved.save.seed === given.seed && saved.save.mode === given.mode;
-    return { ...given, resumed: same ? saved.game : null };
+    const same =
+      saved &&
+      saved.save.seed === run.seed &&
+      saved.save.mode === run.mode &&
+      saved.save.modifiers.join() === run.modifiers.join();
+    return { ...run, resumed: same ? saved.game : null };
   }
   if (!saving) return null;
   const saved = resumeSave(today);
   if (!saved) return null;
-  const { seed, date, mode } = saved.save;
-  return { seed, date, mode, resumed: saved.game };
+  const { seed, date, mode, modifiers } = saved.save;
+  return { seed, date, mode, modifiers, resumed: saved.game };
 }
 
 function Run({ run, engine, saving }: { run: PlayRun; engine: GameEngine; saving: boolean }) {
-  const game = useGame(run.seed, engine, run.resumed ?? undefined);
+  const game = useGame(run.seed, engine, run.resumed ?? undefined, run.modifiers);
   const { actions, seed } = game;
 
   // Save after every action. The summary screen clears the save once the run is submitted.
@@ -84,9 +92,10 @@ function Run({ run, engine, saving }: { run: PlayRun; engine: GameEngine; saving
       mode: run.mode,
       engineVersion: ENGINE_VERSION,
       seed,
+      modifiers: run.modifiers,
       actions: [...actions],
     });
-  }, [saving, run.date, run.mode, seed, actions]);
+  }, [saving, run.date, run.mode, run.modifiers, seed, actions]);
 
   return (
     <RunScreen game={game} run={run.date === null ? null : { date: run.date, mode: run.mode }} />
@@ -155,7 +164,7 @@ export function PlayScreen({
   const [run] = useState(() => {
     const fromLocation = runFromLocation(location.state);
     const locationSeed = seedFromLocation(location.state);
-    let given: { seed: string; date: string | null; mode: RunMode } | null = null;
+    let given: GivenRun | null = null;
     if (seed !== undefined) given = { seed, date: date ?? null, mode: mode ?? 'practice' };
     else if (fromLocation) given = fromLocation;
     else if (locationSeed !== null) given = { seed: locationSeed, date: null, mode: 'practice' };

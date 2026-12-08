@@ -15,6 +15,9 @@ export const ELITES_MAX = 2;
 export const SHRINES_MIN = 2;
 export const SHRINES_MAX = 3;
 
+/** Route A walks drawn, at most, before one leaves room for route B (task O6-A3). */
+export const ROUTE_ATTEMPTS = 50;
+
 /** Chance, in percent, that a side room's doorway is a gate. */
 export const SIDE_GATE_PERCENT = 50;
 /** Chance, in percent, that an extra fight (one beyond the route's) stands in a doorway. */
@@ -24,3 +27,11 @@ export const PILLAR_PERCENT = 30;
 
 /** How many cards a fight or elite reward offers (R3, Rewards). */
 export const REWARD_OFFER_SIZE = 3;
+
+/** Merchant sites per map (task O1-A2). */
+export const MERCHANTS_MIN = 1;
+export const MERCHANTS_MAX = 2;
+
+/** Forge sites per map (task O2-A1). */
+export const FORGES_MIN = 1;
+export const FORGES_MAX = 1;

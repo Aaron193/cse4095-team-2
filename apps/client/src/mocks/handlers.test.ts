@@ -1,6 +1,6 @@
 // The mock API answers the typed client as the real server would (task P1-D2). These run on
 // msw/node, started for every test file in src/test/setup.ts.
-import { ENGINE_VERSION } from '@daily-delve/shared';
+import { ENGINE_VERSION, FALLBACK_FLAVOR } from '@daily-delve/shared';
 import type { LeaderboardEntry, RegisterRequest, SubmitRunRequest } from '@daily-delve/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -183,7 +183,13 @@ describe('leaderboard', () => {
 
   it('returns an empty board for a day nobody played', async () => {
     const board = await getLeaderboard({ date: '2020-01-01' });
-    expect(board).toEqual({ date: '2020-01-01', total: 0, entries: [], me: null });
+    expect(board).toEqual({
+      date: '2020-01-01',
+      flavor: FALLBACK_FLAVOR,
+      total: 0,
+      entries: [],
+      me: null,
+    });
   });
 
   it.each([

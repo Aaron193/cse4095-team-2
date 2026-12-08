@@ -349,6 +349,8 @@ export function testDungeon(encounters: Record<string, string[]> = {}): Dungeon 
     ],
     encounters: { n0: ['dummy'], n1: ['brute'], ...encounters },
     rewards: { n0: ['strike', 'guard', 'insight'] },
+    crates: [],
+    roamers: [],
   };
 }
 
@@ -364,6 +366,9 @@ export function makeRun(overrides: Partial<RunState> = {}): RunState {
     cleared: [],
     openedGates: [],
     nodesCleared: 0,
+    gold: 0,
+    charms: [],
+    modifiers: [],
     hp: 60,
     maxHp: 60,
     deck: [
@@ -380,6 +385,8 @@ export function makeRun(overrides: Partial<RunState> = {}): RunState {
     ],
     combat: null,
     rewardOffers: null,
+    shop: null,
+    field: { uses: {}, clock: 0, crates: [], filled: [], roamers: [] },
     stats: { turns: 0, comboTriggers: 0, steps: 0 },
     ...overrides,
   };

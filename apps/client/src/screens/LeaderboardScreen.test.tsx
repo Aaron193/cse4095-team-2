@@ -1,5 +1,6 @@
 // The leaderboard on the mock API (task P2-D4): a full page, the empty state, and my row
 // highlighted, or pinned when it is off the page. The mock seeds twelve official runs today.
+import { FALLBACK_FLAVOR } from '@daily-delve/shared';
 import type { LeaderboardResponse } from '@daily-delve/shared';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -8,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { MemoryRouter } from 'react-router';
 import { fixtureMapRun } from '../game/fixtures/index.ts';
 import { DEMO_USERNAME, logInAs } from '../mocks/data.ts';
+import { MOCK_FLAVOR } from '../mocks/handlers.ts';
 import { server } from '../mocks/server.ts';
 import { LeaderboardScreen, reached, timeOfDay } from './LeaderboardScreen.tsx';
 import { RunSummaryScreen } from './RunSummaryScreen.tsx';
@@ -74,6 +76,7 @@ describe('LeaderboardScreen', () => {
       http.get('/api/leaderboard', () =>
         HttpResponse.json<LeaderboardResponse>({
           date: '2026-11-29',
+          flavor: FALLBACK_FLAVOR,
           total: 0,
           entries: [],
           me: null,
@@ -83,6 +86,31 @@ describe('LeaderboardScreen', () => {
     render(<LeaderboardScreen />);
     expect(await screen.findByText('No runs yet today. Be the first.')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it("shows the day's dungeon name and theme in the header (task O4-C1)", async () => {
+    render(<LeaderboardScreen />);
+    const flavor = await screen.findByTestId('dungeon-flavor');
+    expect(flavor).toHaveTextContent(MOCK_FLAVOR.name);
+    expect(flavor).toHaveTextContent(MOCK_FLAVOR.theme);
+  });
+
+  it('shows the fallback name for a day without flavor (task O4-C1)', async () => {
+    server.use(
+      http.get('/api/leaderboard', () =>
+        HttpResponse.json<LeaderboardResponse>({
+          date: '2026-11-29',
+          flavor: FALLBACK_FLAVOR,
+          total: 0,
+          entries: [],
+          me: null,
+        }),
+      ),
+    );
+    render(<LeaderboardScreen />);
+    const flavor = await screen.findByTestId('dungeon-flavor');
+    expect(flavor).toHaveTextContent(FALLBACK_FLAVOR.name);
+    expect(flavor).toHaveTextContent(FALLBACK_FLAVOR.theme);
   });
 
   it('offers Retry when the request fails', async () => {

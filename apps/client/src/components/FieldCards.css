@@ -1,0 +1,45 @@
+/* Field cards on the dungeon screen (task O6-C1). */
+.field-cards__title {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+}
+
+.field-cards__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.field-cards__card {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+
+.field-cards__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.field-cards__name {
+  font-weight: 600;
+}
+
+.field-cards__charges,
+.field-cards__text,
+.field-cards__preview {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.field-cards__aim {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}

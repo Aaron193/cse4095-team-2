@@ -1,5 +1,5 @@
 // /play renders by state.phase (task P2-C3). A fake engine starts the run in each phase.
-import { applyAction } from '@daily-delve/shared';
+import { CARDS, MODIFIERS, applyAction } from '@daily-delve/shared';
 import type { RunState } from '@daily-delve/shared';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -38,6 +38,28 @@ describe('/play by phase', () => {
     renderPlay(fixtureRun());
     expect(screen.getByLabelText('Turn 3')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /end turn/i })).toBeInTheDocument();
+  });
+
+  it("combat: the day's modifiers, and costs after them (task O3-C1)", () => {
+    renderPlay(
+      fixtureRun((state) => {
+        state.modifiers = ['hot-and-cold', 'iron-hides'];
+      }),
+    );
+    const list = screen.getByRole('list', { name: "Today's modifiers" });
+    for (const id of ['hot-and-cold', 'iron-hides']) {
+      expect(list).toHaveTextContent(MODIFIERS[id]!.name);
+      expect(list).toHaveTextContent(MODIFIERS[id]!.text);
+    }
+    // Kip is a Fire card: Hot and Cold takes 1 off its cost. Nix is Frost: 1 more.
+    const kip = CARDS.kip!;
+    const nix = CARDS.nix!;
+    expect(screen.getByRole('button', { name: new RegExp(`^${kip.name}:`) })).toHaveAccessibleName(
+      expect.stringContaining(`Cost ${Math.max(0, kip.cost - 1)}.`),
+    );
+    expect(screen.getByRole('button', { name: new RegExp(`^${nix.name}:`) })).toHaveAccessibleName(
+      expect.stringContaining(`Cost ${nix.cost + 1}.`),
+    );
   });
 
   it('reward: the reward screen with the offers', () => {

@@ -1,4 +1,4 @@
-import { CARDS, ENEMIES } from '@daily-delve/shared';
+import { CARDS, ENEMIES, FUSION_CARDS } from '@daily-delve/shared';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { CARD_ART } from './index.ts';
@@ -9,7 +9,9 @@ import { ENEMY_PORTRAITS } from './portraits.ts';
 describe('card art', () => {
   it('registers exactly one illustration for every card', () => {
     const illustrated = [...Object.keys(CARD_ART), ...Object.keys(CARD_PAINTINGS)];
-    expect(illustrated.sort()).toEqual(Object.keys(CARDS).sort());
+    // Fusion results (task O2-A1) have no painting yet; they show the tag placeholder.
+    const drawn = Object.keys(CARDS).filter((id) => !(id in FUSION_CARDS));
+    expect(illustrated.sort()).toEqual(drawn.sort());
     expect(new Set(Object.values(CARD_PAINTINGS)).size).toBe(Object.keys(CARD_PAINTINGS).length);
   });
 

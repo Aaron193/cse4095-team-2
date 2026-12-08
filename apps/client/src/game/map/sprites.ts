@@ -1,5 +1,6 @@
 // 8x8 pixel sprites, drawn at 2x onto 16px tiles. Each sprite is 8 rows separated by '/',
 // one character per pixel. A dot is transparent and every other character is a palette key.
+// Tasks O1-A2, O2-A1, and O6-A2 add the merchant, forge, roamer, and crate sprites.
 import type { MapNode } from '@daily-delve/shared';
 
 const PAL: Record<string, string> = {
@@ -15,9 +16,14 @@ const PAL: Record<string, string> = {
   Y: '#c89a20',
   v: '#a478cc',
   i: '#9fe8ff',
+  I: '#4aa0d0',
+  p: '#8a5fb8',
+  P: '#5a3a80',
+  m: '#8a6a3a',
+  M: '#5d4526',
 };
 
-export type SpriteName = 'player' | MapNode['type'];
+export type SpriteName = 'player' | MapNode['type'] | 'slime' | 'bat' | 'crate';
 
 const ART: Record<SpriteName, string> = {
   // The Delver's purple hood and lantern.
@@ -30,6 +36,14 @@ const ART: Record<SpriteName, string> = {
   shrine: '...ii.../..iwwi../...ii.../.YyyyyY./..YyyY../...Yy.../..YyyY../.YYYYYY.',
   // The Hollow King's cracked crown and dark visor.
   boss: '.y.y..y./.YyyyYY./..vkkv../.vkyykv./.vvkkvv./vvvkkvvv/.vv..vv./........',
+  // A bulging coin purse for a merchant (task O1-A2).
+  merchant: '...kk.../..kyyk../...yy.../.yyyyyy./yyyYYyyy/yyYyyYyy/yyyYYyyy/.YYYYYY.',
+  // An anvil with a spark for a forge (task O2-A1).
+  forge: '....y.../...yry../....y.../.SSSSSS./SssssssS/..SssS../.SSSSSS./SSSSSSSS',
+  // Task O6-A2: the roamers and the crate.
+  slime: '......../......../..iiii../.iiiiii./iwkiiwki/iiiiiiii/IiiiiiiI/.IIIIII.',
+  bat: '......../p......p/pp.pp.pp/pppppppp/pPrpprPp/.PppppP./..p..p../........',
+  crate: 'MMMMMMMM/MmmMMmmM/MmMmmMmM/MMmmmmMM/MMmmmmMM/MmMmmMmM/MmmMMmmM/MMMMMMMM',
 };
 
 /** The pixels of a sprite as [x, y, color] squares on a 16px tile. */

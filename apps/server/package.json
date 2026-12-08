@@ -11,6 +11,7 @@
     "seed:demo": "tsx scripts/seed-demo.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@daily-delve/shared": "*",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^12.11.1",

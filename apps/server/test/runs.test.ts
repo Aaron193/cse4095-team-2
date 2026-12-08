@@ -9,14 +9,14 @@ import type { RunRow } from '../src/db/rows.ts';
 import { dailySeed } from '../src/services/dungeons.ts';
 import { openDates } from '../src/services/runs.ts';
 import { createTestApp, createTestDb, registerUser, testConfig } from './helpers.ts';
-import { playRun } from './playRun.ts';
+import { playDay } from './playRun.ts';
 
 const TODAY = '2026-11-12'; // FIXED_NOW in helpers.ts is 2026-11-12T12:00Z
 const YESTERDAY = '2026-11-11';
 
 /** An honest bot run of `date`'s dungeon, with the seed the server will use. */
 function honestRun(date: string) {
-  const run = playRun(dailySeed(date, testConfig.seedSecret));
+  const run = playDay(date);
   return { actions: run.actions, result: summarize(run.final) };
 }
 

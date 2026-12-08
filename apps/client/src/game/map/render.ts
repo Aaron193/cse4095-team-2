@@ -1,22 +1,48 @@
 // Draws the dungeon of a RunState onto a canvas (task P2-C1). Pure presentation: it reads the
 // state and never changes it. The tile drawing is ported from the grid-dungeon prototype
-// (prototypes/dungeon-puzzle/src/client/render.ts), cut down to the five R4 tile kinds:
-// '#' wall, '.' floor, 'B' brambles (Fire), '~' water (Frost), 'R' bars (Poison).
-import type { Dungeon, MapNode, RunState } from '@daily-delve/shared';
+// (prototypes/dungeon-puzzle/src/client/render.ts), cut down to the R4 tile kinds:
+// '#' wall, '.' floor, 'B' brambles (Fire), '~' water (Frost), 'R' bars (Poison), and the
+// hazards of task O6-A2: '^' spike trap, 'V' gas vent, 'P' pit. Crates and roamers come from
+// `field`. As in the prototype, spikes and vents are drawn as they will be after the next move.
+import { spikesUp, ventsOn } from '@daily-delve/shared';
+import type { Dungeon, FieldState, MapNode, RunState } from '@daily-delve/shared';
 import { drawSprite } from './sprites.ts';
 
 /** What the renderer reads from a run: enough to draw a dungeon before a run starts, too. */
-export type MapView = Pick<RunState, 'dungeon' | 'pos' | 'cleared' | 'openedGates'>;
+export type MapView = Pick<RunState, 'dungeon' | 'pos' | 'cleared' | 'openedGates'> & {
+  /** Crates, filled pits, roamers, and the map clock (task O6-A2). */
+  field?: FieldState;
+  /** Tiles a field card is aimed at (task O6-C1), outlined. */
+  aim?: readonly { x: number; y: number }[];
+};
 
 /** A dungeon as it looks at the start of a run, for the Today screen's preview. */
 export function startView(dungeon: Dungeon): MapView {
-  return { dungeon, pos: { ...dungeon.start }, cleared: [], openedGates: [] };
+  return {
+    dungeon,
+    pos: { ...dungeon.start },
+    cleared: [],
+    openedGates: [],
+    field: {
+      uses: {},
+      clock: 0,
+      crates: [...(dungeon.crates ?? [])],
+      filled: [],
+      roamers: (dungeon.roamers ?? []).map((r) => ({ ...r })),
+    },
+  };
+}
+
+/** The map clock after the next move: what spikes and vents will do then. */
+export function nextClock(state: MapView): number {
+  return (state.field?.clock ?? 0) + 1;
 }
 
 /** One tile is 16 by 16 canvas pixels. */
 export const TILE = 16;
 
-export type TileKind = 'wall' | 'floor' | 'brambles' | 'water' | 'bars';
+export type TileKind =
+  'wall' | 'floor' | 'brambles' | 'water' | 'bars' | 'spikes' | 'vent' | 'pit' | 'filledPit';
 
 const KINDS: Record<string, TileKind> = {
   '#': 'wall',
@@ -24,7 +50,12 @@ const KINDS: Record<string, TileKind> = {
   B: 'brambles',
   '~': 'water',
   R: 'bars',
+  '^': 'spikes',
+  V: 'vent',
+  P: 'pit',
 };
+
+const GATE_KINDS: readonly TileKind[] = ['brambles', 'water', 'bars'];
 
 /**
  * What the tile at (x, y) is now. Off the grid is wall, and an opened gate is floor for the
@@ -34,9 +65,9 @@ export function tileKind(state: MapView, x: number, y: number): TileKind {
   const { dungeon } = state;
   if (x < 0 || y < 0 || x >= dungeon.width || y >= dungeon.height) return 'wall';
   const kind = KINDS[dungeon.tiles[y]?.[x] ?? '#'] ?? 'wall';
-  if (kind !== 'wall' && kind !== 'floor' && state.openedGates.includes(y * dungeon.width + x)) {
-    return 'floor';
-  }
+  const index = y * dungeon.width + x;
+  if (GATE_KINDS.includes(kind) && state.openedGates.includes(index)) return 'floor';
+  if (kind === 'pit' && state.field?.filled.includes(index)) return 'filledPit';
   return kind;
 }
 
@@ -104,6 +135,37 @@ function drawTile(ctx: CanvasRenderingContext2D, state: MapView, tx: number, ty:
     case 'floor':
       floor();
       break;
+    case 'spikes': {
+      floor();
+      const up = spikesUp(nextClock(state));
+      r(2, 12, 12, 2, '#3d3650');
+      for (let k = 2; k < 14; k += 4) {
+        if (up) {
+          r(k + 1, 4, 2, 8, '#d0d4e0');
+          r(k + 1, 3, 2, 1, '#ffffff');
+        } else r(k + 1, 10, 2, 2, '#8a8ea0');
+      }
+      break;
+    }
+    case 'vent':
+      floor();
+      r(3, 3, 10, 10, '#15121c');
+      for (let k = 4; k < 12; k += 3) r(k, 3, 1, 10, '#6a6480');
+      r(3, 7, 10, 1, '#6a6480');
+      r(6, 6, 4, 4, '#8ad43a');
+      break;
+    case 'pit':
+      r(0, 0, 16, 16, '#08060c');
+      r(0, 0, 16, 2, '#1a1524');
+      r(0, 0, 1, 16, '#120f1a');
+      r(15, 0, 1, 16, '#120f1a');
+      break;
+    case 'filledPit':
+      floor();
+      r(1, 1, 14, 14, '#5d4526');
+      r(2, 4, 12, 1, '#8a6a3a');
+      r(2, 10, 12, 1, '#8a6a3a');
+      break;
   }
   // A darker front face under walls gives the rooms some depth.
   if (kind !== 'wall' && tileKind(state, tx, ty - 1) === 'wall') {
@@ -123,11 +185,50 @@ export function drawDungeon(ctx: CanvasRenderingContext2D, state: MapView): void
   ctx.strokeStyle = 'rgba(232,163,61,0.55)';
   ctx.strokeRect(dungeon.start.x * TILE + 1.5, dungeon.start.y * TILE + 1.5, TILE - 3, TILE - 3);
 
+  // Gas over the tiles around a vent that will puff after the next move.
+  if (ventsOn(nextClock(state))) {
+    ctx.fillStyle = 'rgba(138,212,58,0.22)';
+    for (let y = 0; y < dungeon.height; y++) {
+      for (let x = 0; x < dungeon.width; x++) {
+        if (tileKind(state, x, y) === 'vent')
+          ctx.fillRect((x - 1) * TILE, (y - 1) * TILE, TILE * 3, TILE * 3);
+      }
+    }
+  }
+
   for (const node of dungeon.nodes) {
     const cleared = state.cleared.includes(node.id);
     ctx.globalAlpha = cleared ? 0.3 : 1;
     drawSprite(ctx, node.type, node.x * TILE, node.y * TILE);
     ctx.globalAlpha = 1;
   }
+  for (const crate of state.field?.crates ?? []) {
+    drawSprite(
+      ctx,
+      'crate',
+      (crate % dungeon.width) * TILE,
+      Math.floor(crate / dungeon.width) * TILE,
+    );
+  }
+  for (const roamer of state.field?.roamers ?? []) {
+    drawSprite(ctx, roamer.kind, roamer.x * TILE, roamer.y * TILE);
+  }
   drawSprite(ctx, 'player', state.pos.x * TILE, state.pos.y * TILE);
+  // The tiles a field card is aimed at.
+  ctx.strokeStyle = 'rgba(255,224,96,0.9)';
+  ctx.lineWidth = 2;
+  for (const tile of state.aim ?? []) {
+    ctx.strokeRect(tile.x * TILE + 1, tile.y * TILE + 1, TILE - 2, TILE - 2);
+  }
+  ctx.lineWidth = 1;
+}
+
+/** The crate on (x, y), if any (task O6-A2). */
+export function crateAt(state: MapView, x: number, y: number): boolean {
+  return state.field?.crates.includes(y * state.dungeon.width + x) ?? false;
+}
+
+/** The roamer on (x, y), if any (task O6-A2). */
+export function roamerAt(state: MapView, x: number, y: number) {
+  return state.field?.roamers.find((r) => r.x === x && r.y === y);
 }

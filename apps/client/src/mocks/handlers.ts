@@ -7,10 +7,11 @@
 //   with no actions is rejected as RUN_INCOMPLETE, so screens can show a rejection.
 // - Today's seed is a stand-in hash of the date, not the server's HMAC.
 import { delay, http, HttpResponse } from 'msw';
-import { ENGINE_VERSION } from '@daily-delve/shared';
+import { ENGINE_VERSION, FALLBACK_FLAVOR } from '@daily-delve/shared';
 import type {
   Action,
   ApiError,
+  DungeonFlavor,
   ErrorCode,
   Health,
   LeaderboardEntry,
@@ -200,6 +201,12 @@ function toEntry(run: MockRun, index: number, me: MockUser | undefined): Leaderb
 }
 
 /** A stand-in for the server's seed: 16 hex characters that depend only on the date. */
+/** Every mock day's flavor (task O4-B1), as a model might name it. */
+export const MOCK_FLAVOR: DungeonFlavor = {
+  name: 'The Ember Vaults',
+  theme: 'Old furnaces still breathe beneath the frozen stair.',
+};
+
 function mockSeed(date: string): string {
   let a = 0x811c9dc5;
   let b = 0x2545f491;
@@ -399,6 +406,8 @@ export const handlers = [
       date,
       seed: mockSeed(date),
       engineVersion: ENGINE_VERSION,
+      modifiers: [],
+      flavor: MOCK_FLAVOR,
       officialRun: official ? runSummary(official) : null,
     });
   }),
@@ -504,6 +513,8 @@ export const handlers = [
     const mine = ranked.find(({ run }) => run.userId === me?.id);
     return HttpResponse.json<LeaderboardResponse>({
       date,
+      // As on the server: a day that was never opened or played has the fallback.
+      flavor: ranked.length > 0 || date === utcDay(new Date()) ? MOCK_FLAVOR : FALLBACK_FLAVOR,
       total: ranked.length,
       entries: ranked.slice(offset, offset + limit).map((row) => row.entry),
       me: mine ? mine.entry : null,

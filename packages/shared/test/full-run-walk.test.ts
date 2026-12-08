@@ -45,15 +45,31 @@ describe('random walks through complete runs', () => {
     }
   });
 
-  it('visit the map, combat, and the reward and shrine screens across the seeds', () => {
+  it('visit the map, combat, and the reward, shrine, and shop screens across the seeds', () => {
     const phases = new Set(
       walks.flatMap(({ walk }) =>
         walk.actions.map((a) =>
-          a.type === 'move' ? 'map' : a.type === 'pickReward' ? 'reward' : a.type,
+          a.type === 'move'
+            ? 'map'
+            : a.type === 'pickReward'
+              ? 'reward'
+              : ['buyCard', 'buyCharm', 'rerollShop', 'leaveShop'].includes(a.type)
+                ? 'shop'
+                : ['fuse', 'leaveForge'].includes(a.type)
+                  ? 'forge'
+                  : a.type,
         ),
       ),
     );
-    expect([...phases].sort()).toEqual(['endTurn', 'map', 'playCard', 'reward', 'shrine']);
+    expect([...phases].sort()).toEqual([
+      'endTurn',
+      'forge',
+      'map',
+      'playCard',
+      'reward',
+      'shop',
+      'shrine',
+    ]);
   });
 
   it('replay through simulate to the same final hash and result', () => {

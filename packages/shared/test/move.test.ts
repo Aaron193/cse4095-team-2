@@ -30,6 +30,8 @@ function walkDungeon(): Dungeon {
     ],
     encounters: { n1: ['dummy'], n2: ['brute'], n3: ['pacifist'] },
     rewards: { n1: ['strike', 'guard', 'insight'], n2: ['heavy', 'guard', 'insight'] },
+    crates: [],
+    roamers: [],
   };
 }
 
