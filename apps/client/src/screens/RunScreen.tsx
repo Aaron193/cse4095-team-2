@@ -52,6 +52,7 @@ function PhaseScreen({ game, run }: { game: Game; run: RunSubmission | null }) {
           state={state}
           glowing={glowing}
           onMove={(dir) => game.dispatch({ type: 'move', dir })}
+          onUseCard={(deckIndex, dir) => game.dispatch({ type: 'useCard', deckIndex, dir })}
         />
       );
     case 'combat':

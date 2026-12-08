@@ -2,12 +2,14 @@
 // canvas, and lists every site with its type and state as text beside it, so the screen can
 // be read and tested without the canvas. Moving (task P2-C2): the arrow keys, WASD, a click on
 // a tile next to the player, or the direction buttons dispatch `move`, but only for directions
-// `legalActions` allows. Hovering a tile says what it is.
+// `legalActions` allows. Hovering a tile says what it is. Field cards (task O6-C1) are listed
+// with their charges; aiming one outlines the tiles it would work on.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import type { MapNode, RunState } from '@daily-delve/shared';
 import { CharmBar } from '../components/CharmBar.tsx';
 import { DeckButton } from '../components/DeckViewer.tsx';
+import { aimedUses, aimTile, FieldCards } from '../components/FieldCards.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import {
   describeTile,
@@ -100,6 +102,8 @@ export interface MapScreenProps {
   onMove?: (dir: Direction) => void;
   /** Charms that just triggered (task O1-C1). */
   glowing?: readonly string[];
+  /** Uses the field card at `deckIndex` toward `dir` (task O6-C1). */
+  onUseCard?: (deckIndex: number, dir: Direction) => void;
 }
 
 export function MapScreen({
@@ -108,11 +112,20 @@ export function MapScreen({
   tools,
   onMove,
   glowing,
+  onUseCard,
 }: MapScreenProps) {
   const { dungeon } = state;
   const here = dungeon.nodes.find((node) => node.x === state.pos.x && node.y === state.pos.y);
   const moves = useMemo(() => legalMoves(state), [state]);
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
+  const [aiming, setAiming] = useState<string | null>(null);
+  const view = useMemo(
+    () => ({
+      ...state,
+      aim: aiming ? aimedUses(state, aiming).map((use) => aimTile(state, use.dir)) : [],
+    }),
+    [state, aiming],
+  );
 
   const tryMove = (dir: Direction | null) => {
     if (onMove && dir && moves.has(dir)) onMove(dir);
@@ -174,7 +187,7 @@ export function MapScreen({
       <div className="map__body">
         <figure className="map__board">
           <DungeonCanvas
-            state={state}
+            state={view}
             onTileClick={onMove ? (x, y) => tryMove(directionTo(state.pos, x, y)) : undefined}
             onTileHover={setHover}
           />
@@ -190,6 +203,18 @@ export function MapScreen({
             </span>
             <span>
               <i className="map__swatch map__swatch--bars" /> Bars (Poison)
+            </span>
+            <span>
+              <i className="map__swatch map__swatch--spikes" /> Spike trap
+            </span>
+            <span>
+              <i className="map__swatch map__swatch--vent" /> Gas vent
+            </span>
+            <span>
+              <i className="map__swatch map__swatch--pit" /> Pit
+            </span>
+            <span>
+              <i className="map__swatch map__swatch--crate" /> Crate
             </span>
           </figcaption>
         </figure>
@@ -219,6 +244,7 @@ export function MapScreen({
               <p className="map__help">Move with the arrow keys, WASD, or a click on a tile.</p>
             </div>
           ) : null}
+          <FieldCards state={state} aiming={aiming} onAim={setAiming} onUse={onUseCard} />
           <h2 className="map__sites-title" id="map-sites">
             Sites
           </h2>

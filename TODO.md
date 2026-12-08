@@ -796,7 +796,7 @@ Everything else the `antonio-dev` prototype has that the MVP leaves out. Referen
   - Do: Port the prototype's `solver.ts` as a script (not engine code) that proves each day's dungeon is winnable by at least two different routes, and run it over 200 seeds in CI.
   - Done when: The script reports every seed winnable, and a deliberately sealed dungeon fixture makes it fail.
 
-- [ ] **O6-C1 · Field card and hazard display** — Owner: ____ — Needs: O6-A2
+- [x] **O6-C1 · Field card and hazard display** — Owner: Tyler Kazlauskas — Needs: O6-A2
   - Do: Show field cards with their charges on the dungeon screen, an aim preview, and the hazard sprites and hover text from the prototype.
   - Done when: Component tests cover using a field card and the hover text of each hazard.
 
@@ -969,6 +969,8 @@ export function dailyModifiers(seed: string): string[];            // O3-B1: the
 export function nextRerollCost(state: RunState): number | null;     // O1-C1: null = none left
 export function cardCost(state: RunState, card: CardDef): number;   // O1-A3: cost after hooks
 export function fieldCharges(state: RunState, card: CardDef): number; // O6-A1: uses left
+export function spikesUp(clock: number): boolean;   // O6-A2: spike traps up at this map clock
+export function ventsOn(clock: number): boolean;    // O6-A2: gas vents puffing at this map clock
 
 type Tag = 'Fire' | 'Frost' | 'Poison';
 type StatusId = 'Burn' | 'Chill' | 'Poison';

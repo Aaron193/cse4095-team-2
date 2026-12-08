@@ -115,10 +115,27 @@
   background: repeating-linear-gradient(90deg, #b08a5a 0 2px, #2b2536 2px 4px);
 }
 
+.map__swatch--spikes {
+  background: repeating-linear-gradient(90deg, #d0d4e0 0 2px, #2b2536 2px 4px);
+}
+
+.map__swatch--vent {
+  background: #8ad43a;
+}
+
+.map__swatch--pit {
+  background: #08060c;
+  border: 1px solid #3d3650;
+}
+
+.map__swatch--crate {
+  background: #8a6a3a;
+}
+
 .map__side {
   display: grid;
   /* The site list takes the room left and scrolls inside the panel, never the page. */
-  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto minmax(0, 1fr);
   max-height: calc(100dvh - var(--header-height, 4rem) - 9rem);
   gap: var(--space-3);
   padding: var(--space-4);
