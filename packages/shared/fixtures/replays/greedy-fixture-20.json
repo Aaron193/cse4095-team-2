@@ -1,5 +1,5 @@
 {
-  "engineVersion": "1.7.0",
+  "engineVersion": "1.8.0",
   "seed": "fixture-20",
   "actions": [
     {"type":"move","dir":"E"},
@@ -32,6 +32,17 @@
     {"type":"shrine","choice":"heal"},
     {"type":"move","dir":"E"},
     {"type":"move","dir":"E"},
+    {"type":"playCard","handIndex":0},
+    {"type":"playCard","handIndex":2},
+    {"type":"playCard","handIndex":0,"target":0},
+    {"type":"endTurn"},
+    {"type":"playCard","handIndex":1},
+    {"type":"playCard","handIndex":3},
+    {"type":"playCard","handIndex":2},
+    {"type":"playCard","handIndex":0,"target":0},
+    {"type":"playCard","handIndex":1,"target":0},
+    {"type":"playCard","handIndex":0,"target":0},
+    {"type":"endTurn"},
     {"type":"move","dir":"E"},
     {"type":"move","dir":"S"},
     {"type":"move","dir":"S"},
@@ -214,12 +225,12 @@
     {"type":"playCard","handIndex":1,"target":0}
   ],
   "expected": {
-    "hash": "ca5102eed190890f",
+    "hash": "639c5f92da2532b6",
     "result": {
       "outcome": "won",
       "nodesCleared": 15,
-      "score": 2129,
-      "turns": 27
+      "score": 2128,
+      "turns": 29
     }
   }
 }

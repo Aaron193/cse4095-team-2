@@ -52,10 +52,30 @@ export interface CardDef {
  */
 export type FieldEffect = 'burn' | 'freeze' | 'acid';
 
+/** Task O6-A2: a roaming enemy on the map. Its fight is `Dungeon.encounters[id]`. */
+export interface Roamer {
+  /** 'r0', 'r1', ... */
+  id: string;
+  /** A slime chases the player when near; a bat patrols back and forth. */
+  kind: 'slime' | 'bat';
+  x: number;
+  y: number;
+  /** The way a bat is flying. A slime keeps the direction it was placed with. */
+  dir: 'N' | 'E' | 'S' | 'W';
+}
+
 /** Task O6-A1: the map-phase state of a run. */
 export interface FieldState {
   /** Field-card uses so far, by card id. Each card id has its own `charges` for the run. */
   uses: Record<string, number>;
+  /** Task O6-A2: map ticks so far. Spikes and vents cycle with it. */
+  clock: number;
+  /** Task O6-A2: tile indexes (y * width + x) of the crates where they stand now. */
+  crates: number[];
+  /** Task O6-A2: tile indexes of pits a crate has filled; a filled pit is floor. */
+  filled: number[];
+  /** Task O6-A2: the roaming enemies still on the map, where they stand now. */
+  roamers: Roamer[];
 }
 
 export type Intent =
@@ -174,7 +194,8 @@ export interface Dungeon {
   height: number;
   /**
    * One string per row: '#' wall, '.' floor, 'B' brambles (Fire), '~' water (Frost),
-   * 'R' bars (Poison). Sites and the start are floor tiles.
+   * 'R' bars (Poison), and the hazards of task O6-A2: '^' spike trap, 'V' gas vent, 'P' pit.
+   * Sites and the start are floor tiles.
    */
   tiles: string[];
   start: { x: number; y: number };
@@ -183,6 +204,10 @@ export interface Dungeon {
   encounters: Record<string, string[]>;
   /** nodeId -> three card ids */
   rewards: Record<string, string[]>;
+  /** Task O6-A2: tile indexes of the crates at the start of the run. */
+  crates: number[];
+  /** Task O6-A2: the roaming enemies at the start of the run. */
+  roamers: Roamer[];
 }
 
 export interface EnemyState {

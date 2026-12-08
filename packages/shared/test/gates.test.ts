@@ -16,6 +16,8 @@ function gateDungeon(gate: string): Dungeon {
     nodes: [{ id: 'n0', x: 4, y: 1, type: 'shrine' }],
     encounters: {},
     rewards: {},
+    crates: [],
+    roamers: [],
   };
 }
 

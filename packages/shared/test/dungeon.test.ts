@@ -18,10 +18,18 @@ describe('generateDungeon', () => {
     expect(generateDungeon('2026-11-20')).not.toEqual(generateDungeon('2026-11-21'));
   });
 
-  it('is the map from generateMap with encounters and rewards added', () => {
+  it('is the map from generateMap with hazards, encounters, and rewards added', () => {
     const dungeon = generateDungeon('2026-11-20');
-    const { encounters, rewards, ...map } = dungeon;
-    expect(map).toEqual(generateMap('2026-11-20'));
+    const { encounters, rewards, tiles, crates, roamers, ...map } = dungeon;
+    const { tiles: plain, ...grid } = generateMap('2026-11-20');
+    expect(map).toEqual(grid);
+    // Task O6-A2: hazards only ever replace floor.
+    tiles.forEach((row, y) =>
+      [...row].forEach((tile, x) => {
+        if (tile !== plain[y]![x]) expect([plain[y]![x], tile]).toEqual(['.', expect.any(String)]);
+      }),
+    );
+    expect(crates.length + roamers.length).toBeGreaterThan(0);
     expect(Object.keys(encounters).length).toBeGreaterThan(0);
     expect(Object.keys(rewards).length).toBeGreaterThan(0);
   });
@@ -29,7 +37,8 @@ describe('generateDungeon', () => {
   it('over 100 seeds, gives every fight, elite, and boss an encounter of the right tier', () => {
     for (const dungeon of DUNGEONS) {
       const fought = dungeon.nodes.filter((n) => !PEACEFUL.includes(n.type)).map((n) => n.id);
-      expect(Object.keys(dungeon.encounters).sort()).toEqual(fought.sort());
+      const roamers = dungeon.roamers.map((r) => r.id);
+      expect(Object.keys(dungeon.encounters).sort()).toEqual([...fought, ...roamers].sort());
       for (const node of dungeon.nodes) {
         if (PEACEFUL.includes(node.type)) continue;
         const ids = dungeon.encounters[node.id]!;

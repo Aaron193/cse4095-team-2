@@ -788,7 +788,7 @@ Everything else the `antonio-dev` prototype has that the MVP leaves out. Referen
   - Do: Let a card be used on the map: add an optional `field` effect to `CardDef` and a `useCard` action with a direction and a per-run charge count. Start with the three effects the prototype's maps use most: Fire burns brambles, Frost freezes water, Poison acid dissolves bars. A gate then opens by either the R3 count rule or a field card.
   - Done when: Tests cover each effect, a card with no charges left, and a use that would do nothing being refused.
 
-- [ ] **O6-A2 · Dungeon hazards and roaming enemies** — Owner: ____ — Needs: O6-A1
+- [x] **O6-A2 · Dungeon hazards and roaming enemies** — Owner: Tyler Kazlauskas — Needs: O6-A1
   - Do: Port tile hazards (spike trap, gas vent, pit, crate) and two roaming enemies (slime, bat) from the prototype's `engine.ts` as map-phase rules written to R2. Touching a roaming enemy starts a fight with it.
   - Done when: Tests cover each hazard and enemy, and the property tests still pass.
 
@@ -846,7 +846,7 @@ requests.
 1. The folder imports nothing from outside itself and has no npm dependencies.
 2. Forbidden: `Date`, `Math.random`, `performance`, timers, `async`, promises, `fetch`, `process`, `window`, `document`, `Intl`, any `toLocale…` or `localeCompare` call, and module-level mutable variables. Allowed `Math` functions: `floor`, `ceil`, `trunc`, `min`, `max`, `abs`, `imul`.
 3. Every game number is an integer. Any division is followed at once by `Math.floor`. Percentages are `Math.floor(value * percent / 100)`.
-4. All randomness comes from `rng.ts`. A stream is `createRng(seed, streamName)`. Stream names: `map` (the grid, its sites, and its gates), `encounters:<nodeId>`, `rewards:<nodeId>`, `shuffle:<nodeId>`, and for optional features `shop:<nodeId>` (O1: a merchant's opening stock, then each reroll in turn), and `modifiers` (O3-B1: the day's modifiers, drawn once when the day is created). A stream is advanced only by its own system, so one choice never shifts another system's outcomes. A stream's state is plain numbers stored inside the game state.
+4. All randomness comes from `rng.ts`. A stream is `createRng(seed, streamName)`. Stream names: `map` (the grid, its sites, and its gates), `encounters:<nodeId>`, `rewards:<nodeId>`, `shuffle:<nodeId>`, and for optional features `shop:<nodeId>` (O1: a merchant's opening stock, then each reroll in turn), `modifiers` (O3-B1: the day's modifiers, drawn once when the day is created), and `hazards` (O6-A2: the dungeon's hazard tiles, crates, and roamers). A stream is advanced only by its own system, so one choice never shifts another system's outcomes. A stream's state is plain numbers stored inside the game state.
 5. Game state is plain JSON data: objects, arrays, strings, integers, booleans, `null`. No `Map`, `Set`, class instances, functions, or `undefined` values.
 6. `applyAction` never changes its input. It copies the state, changes the copy, and returns it. Tests deep-freeze inputs.
 7. Number changes apply in one order, in `calc.ts` only: additive, then multiplicative, then caps and the floor of 0.
@@ -908,6 +908,8 @@ The fight is won the moment every enemy is at 0 HP. If the player reaches 0 HP a
 **Rewards.** After a fight or elite the player picks one of three seeded cards or skips. Elite offers include at least one rare.
 
 **Field cards (O6-A1).** Cinder (Fire), Tam (Frost), and Mire (Poison) can also be used on the map with `useCard`, aimed at the next tile: burn opens brambles, freeze opens water, acid opens bars, for the rest of the run, as the count rule does. Each card id has 2 charges a run, shared by its copies. A use that would change nothing is refused and spends no charge; the player does not move.
+
+**Hazards and roamers (O6-A2).** Generation adds, in room floor only: 1 to 2 gas vents ('V', a wall), 1 to 2 pits ('P', a wall until filled) each with a pushable crate beside it, 2 to 3 spike traps ('^', walkable), 1 to 2 slimes and 1 bat, at least 6 tiles from the start. A vent, pit, or crate is placed only where every site stays reachable with gates open and the boss with gates closed. Walking into a crate pushes it one tile onto floor or into a pit, which fills the pit for good; a push is refused if anything is in the way or if it would cut the player off from a site they can reach now. After every accepted move or field-card use that leaves the player on the map, the map ticks: the clock goes up by 1, the roamers act, then the hazards hurt. A slime acts on every other tick (`(clock + index) % 2 === 0`), one step along a shortest path to a player at most 5 steps away; a bat flies one tile a tick along its row, turning back when blocked, and crosses pits. Roamers never enter a site, gate, vent, crate, or another roamer. Spikes are up when `clock % 4 < 2` (2 damage to a player on them); vents puff when `clock % 6 < 3` (1 damage to the 8 tiles around). Hazards never take the player below 1 HP. A roamer stepping onto the player, or the player stepping onto a roamer, starts a fight with it (slime: Gel Slime, bat: Cave Bat) and the map does not tick; winning removes the roamer with no reward or gold and does not change `nodesCleared`.
 
 **Merchant (O1).** Moving onto an uncleared merchant opens its shop: 3 cards (8 gold, 14 for a rare) and 2 charms (each at its own price), drawn from `shop:<nodeId>`. A reroll replaces the whole stock with the stream's next draw and costs 2, then 3, then 4 gold; there is no fourth. Charms already held still appear but cannot be bought. A run holds at most 3 charms, no duplicates. Leaving clears the site (it counts in `nodesCleared`). Gold: 10 per fight, 25 per elite (`content/economy.ts`).
 
@@ -993,7 +995,13 @@ interface CardDef {
   field?: { effect: FieldEffect; charges: number };   // O6-A1: a use on the map
 }
 type FieldEffect = 'burn' | 'freeze' | 'acid';        // O6-A1: opens brambles, water, bars
-interface FieldState { uses: Record<string, number> } // O6-A1: field-card uses by card id
+interface FieldState {
+  uses: Record<string, number>;   // O6-A1: field-card uses by card id
+  clock: number;                  // O6-A2: map ticks so far
+  crates: number[];               // O6-A2: tile indexes of crates now
+  filled: number[];               // O6-A2: tile indexes of filled pits
+  roamers: Roamer[];              // O6-A2: roamers still on the map, where they are now
+}
 
 type Intent =
   | { kind: 'attack'; damage: number; hits: number }
@@ -1040,11 +1048,21 @@ interface Dungeon {
   seed: string;
   width: number; height: number;
   tiles: string[];                  // one string per row: '#' wall, '.' floor,
-                                    // 'B' brambles (Fire), '~' water (Frost), 'R' bars (Poison)
+                                    // 'B' brambles (Fire), '~' water (Frost), 'R' bars (Poison),
+                                    // O6-A2: '^' spike trap, 'V' gas vent, 'P' pit
   start: { x: number; y: number };
   nodes: MapNode[];
-  encounters: Record<string, string[]>;   // nodeId -> enemy ids
+  encounters: Record<string, string[]>;   // nodeId or roamer id -> enemy ids
   rewards: Record<string, string[]>;      // nodeId -> three card ids
+  crates: number[];                       // O6-A2: tile indexes of crates at the start
+  roamers: Roamer[];                      // O6-A2: roaming enemies at the start
+}
+
+interface Roamer {                        // O6-A2
+  id: string;                             // 'r0', 'r1', ...
+  kind: 'slime' | 'bat';
+  x: number; y: number;
+  dir: 'N' | 'E' | 'S' | 'W';
 }
 
 interface RngState { a: number; b: number; c: number; d: number }

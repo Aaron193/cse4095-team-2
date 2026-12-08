@@ -97,6 +97,8 @@ const dungeon: Dungeon = {
   nodes: [shrine, node],
   encounters: { n1: ['sample'] },
   rewards: { n1: ['sample', 'sample', 'sample'] },
+  crates: [],
+  roamers: [],
 };
 const rng: RngState = { a: 1, b: 2, c: 3, d: 4 };
 const enemy: EnemyState = {
@@ -142,7 +144,7 @@ const state: RunState = {
   combat,
   rewardOffers: null,
   shop: null,
-  field: { uses: {} },
+  field: { uses: {}, clock: 0, crates: [], filled: [], roamers: [] },
   stats: { turns: 0, comboTriggers: 0, steps: 4 },
 };
 const actions: Action[] = [
@@ -168,8 +170,8 @@ const simResults: SimResult[] = [
 ];
 
 describe('engine public API (R4)', () => {
-  it('exports ENGINE_VERSION 1.7.0', () => {
-    expect(ENGINE_VERSION).toBe('1.7.0');
+  it('exports ENGINE_VERSION 1.8.0', () => {
+    expect(ENGINE_VERSION).toBe('1.8.0');
   });
 
   it('exports the content tables', () => {
@@ -222,7 +224,16 @@ describe('engine public API (R4)', () => {
   it('has exactly the R4 grid-dungeon fields and actions (P0-A5)', () => {
     expectTypeOf<keyof MapNode>().toEqualTypeOf<'id' | 'x' | 'y' | 'type'>();
     expectTypeOf<keyof Dungeon>().toEqualTypeOf<
-      'seed' | 'width' | 'height' | 'tiles' | 'start' | 'nodes' | 'encounters' | 'rewards'
+      | 'seed'
+      | 'width'
+      | 'height'
+      | 'tiles'
+      | 'start'
+      | 'nodes'
+      | 'encounters'
+      | 'rewards'
+      | 'crates'
+      | 'roamers'
     >();
     expectTypeOf<keyof RunState>().toEqualTypeOf<
       | 'engineVersion'

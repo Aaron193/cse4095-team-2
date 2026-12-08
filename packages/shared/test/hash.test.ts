@@ -24,6 +24,8 @@ const SAMPLE: RunState = {
     nodes: [{ id: 'n0', x: 1, y: 1, type: 'boss' }],
     encounters: { n0: ['gel-slime'] },
     rewards: {},
+    crates: [],
+    roamers: [],
   },
   pos: { x: 1, y: 1 },
   cleared: [],
@@ -73,10 +75,10 @@ const SAMPLE: RunState = {
   },
   rewardOffers: null,
   shop: null,
-  field: { uses: {} },
+  field: { uses: {}, clock: 0, crates: [], filled: [], roamers: [] },
   stats: { turns: 2, comboTriggers: 1, steps: 0 },
 };
-const SAMPLE_HASH = 'c6aaaa10591654f5';
+const SAMPLE_HASH = '5f30372b9ab6bfea';
 
 /** A copy of `value` with every object's keys inserted in reverse order. */
 function reverseKeys(value: unknown): unknown {

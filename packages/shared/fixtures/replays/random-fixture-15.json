@@ -1,5 +1,5 @@
 {
-  "engineVersion": "1.7.0",
+  "engineVersion": "1.8.0",
   "seed": "fixture-15",
   "actions": [
     {"type":"move","dir":"N"},
@@ -95,31 +95,15 @@
     {"type":"playCard","handIndex":0,"target":0},
     {"type":"playCard","handIndex":0},
     {"type":"playCard","handIndex":2},
-    {"type":"endTurn"},
-    {"type":"playCard","handIndex":1,"target":0},
-    {"type":"playCard","handIndex":3,"target":0},
-    {"type":"endTurn"},
-    {"type":"playCard","handIndex":3,"target":0},
-    {"type":"playCard","handIndex":2,"target":0},
-    {"type":"pickReward","choice":1},
-    {"type":"move","dir":"N"},
-    {"type":"move","dir":"W"},
-    {"type":"move","dir":"W"},
-    {"type":"move","dir":"W"},
-    {"type":"move","dir":"W"},
-    {"type":"move","dir":"W"},
-    {"type":"move","dir":"N"},
-    {"type":"move","dir":"W"},
-    {"type":"playCard","handIndex":1,"target":0},
     {"type":"endTurn"}
   ],
   "expected": {
-    "hash": "15d96c090a2ac5c6",
+    "hash": "3ea54306a20b7074",
     "result": {
       "outcome": "lost",
-      "nodesCleared": 6,
-      "score": 635,
-      "turns": 18
+      "nodesCleared": 5,
+      "score": 525,
+      "turns": 15
     }
   }
 }

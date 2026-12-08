@@ -64,7 +64,7 @@ export function fixtureMapRun(change?: (state: RunState) => void): RunState {
     combat: null,
     rewardOffers: null,
     shop: null,
-    field: { uses: {} },
+    field: { uses: {}, clock: 0, crates: [], filled: [], roamers: [] },
     stats: { turns: 4, comboTriggers: 1, steps: 9 },
   };
   change?.(state);
@@ -90,6 +90,8 @@ export function fixtureRun(change?: (state: RunState) => void): RunState {
       nodes: [{ id: 'n0', x: 1, y: 1, type: 'boss' }],
       encounters: { n0: ['bone-archer', 'gel-slime'] },
       rewards: {},
+      crates: [],
+      roamers: [],
     },
     pos: { x: 1, y: 1 },
     cleared: [],
@@ -104,7 +106,7 @@ export function fixtureRun(change?: (state: RunState) => void): RunState {
     combat: fixtureCombat(),
     rewardOffers: null,
     shop: null,
-    field: { uses: {} },
+    field: { uses: {}, clock: 0, crates: [], filled: [], roamers: [] },
     stats: { turns: 3, comboTriggers: 1, steps: 0 },
   };
   change?.(state);

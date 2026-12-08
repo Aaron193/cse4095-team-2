@@ -29,6 +29,7 @@ export type {
   Effect,
   FieldEffect,
   FieldState,
+  Roamer,
   EnemyDef,
   EnemyState,
   EngineError,

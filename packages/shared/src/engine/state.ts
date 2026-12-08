@@ -31,7 +31,13 @@ export function newRun(seed: string, dungeon: Dungeon, modifiers: string[] = [])
     combat: null,
     rewardOffers: null,
     shop: null,
-    field: { uses: {} },
+    field: {
+      uses: {},
+      clock: 0,
+      crates: dungeon.crates.slice(),
+      filled: [],
+      roamers: dungeon.roamers.map((r) => ({ ...r })),
+    },
     stats: { turns: 0, comboTriggers: 0, steps: 0 },
   };
 }
@@ -109,7 +115,13 @@ export function cloneRun(state: RunState): RunState {
           },
         }
       : null,
-    field: { uses: { ...state.field.uses } },
+    field: {
+      uses: { ...state.field.uses },
+      clock: state.field.clock,
+      crates: state.field.crates.slice(),
+      filled: state.field.filled.slice(),
+      roamers: state.field.roamers.map((r) => ({ ...r })),
+    },
     stats: {
       turns: state.stats.turns,
       comboTriggers: state.stats.comboTriggers,

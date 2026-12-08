@@ -11,6 +11,7 @@ import { pickReward, rewardActions, shrineActions, useShrine } from './sites.ts'
 import type { Defs } from './defs.ts';
 import { createRng, pick } from './rng.ts';
 import { fieldActions, useCard } from './field.ts';
+import { tickMap } from './hazards.ts';
 import { forgeActions, fuse, leaveForge } from './forge.ts';
 import { buyCard, buyCharm, leaveShop, rerollShop, shopActions } from './shop.ts';
 import { checkModifiers } from './hooks.ts';
@@ -46,6 +47,8 @@ export function createTestFight(seed: string): RunState {
     nodes: [{ id: TEST_FIGHT_NODE, x: 1, y: 1, type: 'boss' }],
     encounters: { [TEST_FIGHT_NODE]: [enemyId] },
     rewards: {},
+    crates: [],
+    roamers: [],
   });
   startCombat(state, TEST_FIGHT_NODE, DEFS);
   return state;
@@ -106,10 +109,10 @@ function dispatch(state: RunState, action: Action, defs: Defs): EngineError | nu
       return endTurn(state, defs);
     case 'move':
       if (state.phase !== 'map') return wrongPhase(action.type, state);
-      return move(state, action.dir, defs);
+      return afterMapAction(state, move(state, action.dir, defs), defs);
     case 'useCard':
       if (state.phase !== 'map') return wrongPhase(action.type, state);
-      return useCard(state, action.deckIndex, action.dir, defs);
+      return afterMapAction(state, useCard(state, action.deckIndex, action.dir, defs), defs);
     case 'pickReward':
       if (state.phase !== 'reward') return wrongPhase(action.type, state);
       return pickReward(state, action.choice);
@@ -137,6 +140,12 @@ function dispatch(state: RunState, action: Action, defs: Defs): EngineError | nu
     default:
       return refuse(`Unknown action type "${String((action as { type?: unknown }).type)}"`);
   }
+}
+
+/** Task O6-A2: an accepted map action that leaves the player on the map ticks the map. */
+function afterMapAction(state: RunState, error: EngineError | null, defs: Defs) {
+  if (error === null && state.phase === 'map') tickMap(state, defs);
+  return error;
 }
 
 function refuse(message: string): EngineError {

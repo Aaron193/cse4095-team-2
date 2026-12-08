@@ -86,7 +86,7 @@ describe('each effect opens its gate', () => {
 describe('refusals', () => {
   it('refuses a card with no charges left, shared by its copies', () => {
     const first = besideGate(GATE_TILE.Fire, ['cinder', 'cinder']);
-    let state = { ...first.state, field: { uses: { cinder: 2 } } };
+    let state = { ...first.state, field: { ...first.state.field, uses: { cinder: 2 } } };
     expect(fieldCharges(state, CARDS.cinder!)).toBe(0);
     expect(refusal(state, { type: 'useCard', deckIndex: 0, dir: first.dir })).toMatch(
       /no charges left/,
@@ -94,7 +94,7 @@ describe('refusals', () => {
     expect(refusal(state, { type: 'useCard', deckIndex: 1, dir: first.dir })).toMatch(
       /no charges left/,
     );
-    state = { ...first.state, field: { uses: { cinder: 1 } } };
+    state = { ...first.state, field: { ...first.state.field, uses: { cinder: 1 } } };
     expect(apply(state, { type: 'useCard', deckIndex: 1, dir: first.dir }).field.uses).toEqual({
       cinder: 2,
     });
@@ -140,7 +140,7 @@ describe('legalActions', () => {
       { type: 'useCard', deckIndex: 2, dir },
     ]);
     for (const action of legalActions(state)) expect(applyAction(state, action).ok).toBe(true);
-    const spent = { ...state, field: { uses: { mire: 2 } } };
+    const spent = { ...state, field: { ...state.field, uses: { mire: 2 } } };
     expect(legalActions(spent).some((a) => a.type === 'useCard')).toBe(false);
   });
 });

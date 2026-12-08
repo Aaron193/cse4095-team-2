@@ -4,6 +4,9 @@ import { dailySeed } from '../src/services/dungeons.ts';
 import { testConfig } from './helpers.ts';
 import type { Action, RunState } from '@daily-delve/shared';
 
+/** The engine's action cap (R3), so a walker that goes wrong fails instead of hanging. */
+const MAX_ACTIONS = 2000;
+
 /**
  * Plays a run to its end under the day's `modifiers`: first site-ward move on the map, first
  * playable card in combat.
@@ -15,6 +18,8 @@ export function playRun(
   let state = createRun(seed, modifiers);
   const actions: Action[] = [];
   while (state.phase !== 'ended') {
+    if (actions.length >= MAX_ACTIONS)
+      throw new Error(`${seed}: no end after ${MAX_ACTIONS} actions`);
     const legal = legalActions(state);
     let action: Action;
     if (state.phase === 'combat') {
@@ -54,7 +59,10 @@ function towardSite(state: RunState): Action | null {
       const ny = y + dy;
       const key = ny * width + nx;
       const tile = tiles[ny]?.[nx];
-      const open = tile === '.' || state.openedGates.includes(key);
+      // Spike traps (task O6-A2) are walked over; vents, unfilled pits, and crates are walls.
+      const ground =
+        tile === '.' || tile === '^' || (tile === 'P' && state.field.filled.includes(key));
+      const open = (ground || state.openedGates.includes(key)) && !state.field.crates.includes(key);
       if (!open || seen.has(key)) continue;
       seen.add(key);
       const move: Action = first.get(y * width + x) ?? { type: 'move', dir };

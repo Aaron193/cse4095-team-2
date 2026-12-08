@@ -516,6 +516,14 @@ function shatterTarget(
  */
 export function winFight(state: RunState): void {
   const combat = activeCombat(state);
+  // Task O6-A2: a roamer beaten is gone from the map. It is not a site: no reward, no gold,
+  // and nodesCleared does not change.
+  if (state.field.roamers.some((r) => r.id === combat.nodeId)) {
+    state.field.roamers = state.field.roamers.filter((r) => r.id !== combat.nodeId);
+    state.combat = null;
+    state.phase = 'map';
+    return;
+  }
   const node = state.dungeon.nodes.find((candidate) => candidate.id === combat.nodeId);
   state.cleared.push(combat.nodeId);
   if (node?.type === 'boss') {

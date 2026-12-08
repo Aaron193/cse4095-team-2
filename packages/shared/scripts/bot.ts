@@ -38,7 +38,9 @@ const STEPS = [
 
 /**
  * The first move of a shortest gate-free path to the nearest uncleared site that `wanted`
- * accepts, or null when none can be reached. Closed and opened gates alike count as walls.
+ * accepts, or null when none can be reached. Closed and opened gates alike count as walls, and
+ * so do the hazards of task O6-A2 that block a step: vents, unfilled pits, and crates. Spike
+ * traps are walked over.
  */
 export function pathStep(state: RunState, wanted: (node: MapNode) => boolean): Action | null {
   const { width, height, tiles, nodes } = state.dungeon;
@@ -56,7 +58,10 @@ export function pathStep(state: RunState, wanted: (node: MapNode) => boolean): A
       const ny = y + dy;
       if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
       const key = ny * width + nx;
-      if (seen.has(key) || tiles[ny]![nx] !== '.') continue;
+      const tile = tiles[ny]![nx];
+      const ground =
+        tile === '.' || tile === '^' || (tile === 'P' && state.field.filled.includes(key));
+      if (seen.has(key) || !ground || state.field.crates.includes(key)) continue;
       seen.add(key);
       const move: Action = first.get(y * width + x) ?? { type: 'move', dir };
       first.set(key, move);

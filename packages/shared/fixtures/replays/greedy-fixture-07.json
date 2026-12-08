@@ -1,5 +1,5 @@
 {
-  "engineVersion": "1.7.0",
+  "engineVersion": "1.8.0",
   "seed": "fixture-07",
   "actions": [
     {"type":"move","dir":"N"},
@@ -128,6 +128,29 @@
     {"type":"move","dir":"N"},
     {"type":"move","dir":"N"},
     {"type":"move","dir":"N"},
+    {"type":"playCard","handIndex":3},
+    {"type":"playCard","handIndex":1},
+    {"type":"playCard","handIndex":0,"target":0},
+    {"type":"playCard","handIndex":2},
+    {"type":"playCard","handIndex":1,"target":0},
+    {"type":"playCard","handIndex":0,"target":0},
+    {"type":"endTurn"},
+    {"type":"playCard","handIndex":2},
+    {"type":"playCard","handIndex":1},
+    {"type":"endTurn"},
+    {"type":"playCard","handIndex":4,"target":0},
+    {"type":"playCard","handIndex":1},
+    {"type":"endTurn"},
+    {"type":"playCard","handIndex":2},
+    {"type":"playCard","handIndex":2},
+    {"type":"playCard","handIndex":1,"target":0},
+    {"type":"playCard","handIndex":0,"target":0},
+    {"type":"endTurn"},
+    {"type":"playCard","handIndex":1,"target":0},
+    {"type":"playCard","handIndex":2},
+    {"type":"playCard","handIndex":0,"target":0},
+    {"type":"playCard","handIndex":1,"target":0},
+    {"type":"endTurn"},
     {"type":"move","dir":"N"},
     {"type":"move","dir":"W"},
     {"type":"fuse","first":0,"second":4},
@@ -170,12 +193,12 @@
     {"type":"endTurn"}
   ],
   "expected": {
-    "hash": "b468df3f08a155cd",
+    "hash": "0cbd2f9b82bc9d9b",
     "result": {
       "outcome": "lost",
       "nodesCleared": 8,
       "score": 890,
-      "turns": 22
+      "turns": 27
     }
   }
 }

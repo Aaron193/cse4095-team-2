@@ -15,3 +15,8 @@ export function gateTag(tile: string): Tag | null {
   if (tile === GATE_TILE.Poison) return 'Poison';
   return null;
 }
+
+/** Task O6-A2: hazard tiles. A spike trap can be walked over; a vent and an unfilled pit cannot. */
+export const SPIKE = '^';
+export const VENT = 'V';
+export const PIT = 'P';
