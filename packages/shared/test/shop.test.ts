@@ -6,6 +6,7 @@ import { startCombat } from '../src/engine/combat.ts';
 import { REROLL_COSTS } from '../src/engine/content/economy.ts';
 import { MERCHANTS_MAX, MERCHANTS_MIN } from '../src/engine/content/layout.ts';
 import { DEFS } from '../src/engine/defs.ts';
+import { pathStep, playRun } from '../scripts/bot.ts';
 import { deepFreeze } from './support.ts';
 
 const SEED = 'shop-seed';
@@ -61,6 +62,21 @@ describe('merchant sites (O1-A2)', () => {
         expect(dungeon.rewards[m.id]).toBeUndefined();
       }
     }
+  });
+
+  it('always has a merchant reachable from the start without opening a gate', () => {
+    for (let i = 0; i < 100; i++) {
+      const run = createRun(`reachable-${i}`);
+      expect(
+        pathStep(run, (n) => n.type === 'merchant'),
+        run.seed,
+      ).not.toBeNull();
+    }
+  });
+
+  it('lets the bot visit a merchant first when asked', () => {
+    const run = playRun(SEED, 'greedy', 'bot', { visitFirst: 'merchant' });
+    expect(run.actions).toContainEqual({ type: 'leaveShop' });
   });
 
   it('opens the shop when the player steps onto an uncleared merchant', () => {

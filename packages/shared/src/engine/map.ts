@@ -322,9 +322,12 @@ export function generateMap(seed: string): GridMap {
     else placeInRoom(pick(rng, anyRoom), 'fight');
   }
 
-  // Task O1-A2: one or two merchants, inside rooms other than the boss's.
+  // Task O1-A2: one or two merchants, inside rooms other than the boss's. The first stands in
+  // route A's second room, so every player can reach a merchant without opening a gate after
+  // one fight (task O1-D1).
   const merchants = between(rng, MERCHANTS_MIN, MERCHANTS_MAX);
-  for (let i = 0; i < merchants; i++) placeInRoom(pick(rng, anyRoom), 'merchant');
+  placeInRoom(routeA[1] as number, 'merchant');
+  for (let i = 1; i < merchants; i++) placeInRoom(pick(rng, anyRoom), 'merchant');
 
   // Reading order: top row first, left to right. Tiles are distinct, so no two compare equal.
   sites.sort((p, q) => (p.y !== q.y ? p.y - q.y : p.x - q.x));

@@ -70,3 +70,34 @@ test('a bot run written to the save is submitted from the summary and verified',
   await expect(player.getByRole('cell').nth(3)).toHaveText(String(run.result.score));
   await expect(player.getByRole('cell').nth(4)).toHaveText(String(run.result.turns));
 });
+
+// Task O1-D1: the same, for a bot run that goes to a merchant first. Every map has one that
+// can be reached without a gate, so the run always passes through the shop.
+test('a bot run that visits a merchant is submitted and verified', async ({
+  page,
+  browserName,
+}) => {
+  await page.goto('/register');
+  await page.getByLabel('Username').fill(freshUsername(`m${browserName}`));
+  await page.getByLabel('Password', { exact: true }).fill('correct horse battery');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('heading', { name: "Today's Dungeon" })).toBeVisible();
+
+  const response = await page.request.get('/api/dungeons/today');
+  const today = (await response.json()) as TodayResponse;
+  const run = playRun(today.seed, 'greedy', 'bot', { visitFirst: 'merchant' });
+  expect(run.actions).toContainEqual({ type: 'leaveShop' });
+
+  const save = {
+    date: today.date,
+    mode: 'practice',
+    engineVersion: ENGINE_VERSION,
+    seed: today.seed,
+    actions: run.actions,
+  };
+  await page.evaluate((value) => localStorage.setItem('dd.run.v1', JSON.stringify(value)), save);
+  await page.goto('/play');
+  await expect(page.getByText('Verified.')).toBeVisible({ timeout: 15_000 });
+  const value = (label: string) => page.locator('dt', { hasText: label }).locator('+ dd');
+  await expect(value('Score')).toHaveText(String(run.result.score));
+});

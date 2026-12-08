@@ -66,7 +66,11 @@ export function pathStep(state: RunState, wanted: (node: MapNode) => boolean): A
   return null;
 }
 
-function mapMove(state: RunState, policy: Policy): Action {
+function mapMove(state: RunState, policy: Policy, options: PlayOptions): Action {
+  if (options.visitFirst) {
+    const first = pathStep(state, (n) => n.type === options.visitFirst);
+    if (first) return first;
+  }
   if (policy === 'greedy' && state.hp * 2 < state.maxHp) {
     const toShrine = pathStep(state, (n) => n.type === 'shrine');
     if (toShrine) return toShrine;
@@ -127,11 +131,24 @@ function greedyShop(state: RunState, legal: Action[]): Action {
   return rare ?? { type: 'leaveShop' };
 }
 
+export interface PlayOptions {
+  /**
+   * On the map, head for the nearest uncleared site of this type first whenever one can be
+   * reached without a gate (task O1-D1: an end-to-end run that visits a merchant).
+   */
+  visitFirst?: MapNode['type'];
+}
+
 /** The bot's next action in `state`. */
-export function chooseAction(state: RunState, policy: Policy, rng: RngState): Action {
+export function chooseAction(
+  state: RunState,
+  policy: Policy,
+  rng: RngState,
+  options: PlayOptions = {},
+): Action {
   const legal = legalActions(state);
   if (legal.length === 0) throw new Error('The run has ended');
-  if (state.phase === 'map') return mapMove(state, policy);
+  if (state.phase === 'map') return mapMove(state, policy, options);
   if (policy === 'random') return legal[nextInt(rng, legal.length)]!;
   if (state.phase === 'combat') return greedyCombat(state, legal);
   if (state.phase === 'reward') return greedyReward(state);
@@ -144,12 +161,17 @@ export function chooseAction(state: RunState, policy: Policy, rng: RngState): Ac
  * stream: the default `bot` for fixtures and stats; the demo-data script (task P3-B7) gives
  * each demo player its own, so random players do not all play the same run.
  */
-export function playRun(seed: string, policy: Policy, stream = 'bot'): BotRun {
+export function playRun(
+  seed: string,
+  policy: Policy,
+  stream = 'bot',
+  options: PlayOptions = {},
+): BotRun {
   const rng = createRng(seed, stream);
   let state = createRun(seed);
   const actions: Action[] = [];
   while (state.phase !== 'ended') {
-    const action = chooseAction(state, policy, rng);
+    const action = chooseAction(state, policy, rng, options);
     const result = applyAction(state, action);
     if (!result.ok) throw new Error(`${seed} (${policy}): bot chose an illegal action`);
     actions.push(action);

@@ -1,5 +1,5 @@
 {
-  "engineVersion": "1.3.0",
+  "engineVersion": "1.4.0",
   "seed": "fixture-14",
   "actions": [
     {"type":"move","dir":"N"},
@@ -23,10 +23,10 @@
     {"type":"pickReward","choice":0},
     {"type":"move","dir":"W"},
     {"type":"move","dir":"S"},
-    {"type":"leaveShop"},
-    {"type":"move","dir":"S"},
     {"type":"move","dir":"S"},
     {"type":"move","dir":"W"},
+    {"type":"leaveShop"},
+    {"type":"move","dir":"S"},
     {"type":"move","dir":"W"},
     {"type":"move","dir":"W"},
     {"type":"move","dir":"W"},
@@ -169,7 +169,7 @@
     {"type":"playCard","handIndex":4,"target":0}
   ],
   "expected": {
-    "hash": "01f6e8ef236a98b0",
+    "hash": "604fa67025f5948e",
     "result": {
       "outcome": "won",
       "nodesCleared": 14,

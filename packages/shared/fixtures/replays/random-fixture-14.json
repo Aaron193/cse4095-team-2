@@ -1,5 +1,5 @@
 {
-  "engineVersion": "1.3.0",
+  "engineVersion": "1.4.0",
   "seed": "fixture-14",
   "actions": [
     {"type":"move","dir":"N"},
@@ -24,12 +24,12 @@
     {"type":"pickReward","choice":0},
     {"type":"move","dir":"W"},
     {"type":"move","dir":"S"},
+    {"type":"move","dir":"S"},
+    {"type":"move","dir":"W"},
     {"type":"rerollShop"},
     {"type":"rerollShop"},
     {"type":"leaveShop"},
     {"type":"move","dir":"S"},
-    {"type":"move","dir":"S"},
-    {"type":"move","dir":"W"},
     {"type":"move","dir":"W"},
     {"type":"move","dir":"W"},
     {"type":"move","dir":"W"},
@@ -112,7 +112,7 @@
     {"type":"endTurn"}
   ],
   "expected": {
-    "hash": "0b1d7d581b0fd7ae",
+    "hash": "634a109dea0fe925",
     "result": {
       "outcome": "lost",
       "nodesCleared": 5,

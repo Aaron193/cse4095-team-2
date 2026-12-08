@@ -719,7 +719,7 @@ starting it if it will not fit one small pull request.
   - Do: Add the merchant screen (stock, prices, reroll with its cost, leave) and a charm bar under the HP display that glows when a charm triggers.
   - Done when: Component tests cover a purchase, a reroll, and a disabled purchase.
 
-- [ ] **O1-D1 · End-to-end shop test** — Owner: ____ — Needs: O1-B1, O1-C1
+- [x] **O1-D1 · End-to-end shop test** — Owner: Tyler Kazlauskas — Needs: O1-B1, O1-C1
   - Do: Extend the end-to-end submit test with a bot run that visits a merchant.
   - Done when: The run shows Verified in all three browsers.
 
@@ -879,7 +879,7 @@ Design detail comes from the game design document only where the proposal includ
 - Sites: moving onto an uncleared fight, elite, or boss site starts that fight; onto an uncleared shrine opens the shrine. A cleared site is plain floor. A lost fight ends the run, so a site is never left half done.
 - Gates: brambles open for Fire, water for Frost, bars for Poison, by the rule in decision 9. An opened gate is floor for the rest of the run.
 - Guarantees, checked by the generator's tests: with every gate closed the boss can be reached from the start; on every such route the player crosses at least `MIN_ROUTE_FIGHTS` fight sites, which stand in doorways; the boss stands in the only doorway of its room.
-- Counts: 1 boss, 6 to 9 fights, 1 or 2 elites, 2 or 3 shrines, and (O1) 1 or 2 merchants inside rooms. Every elite and at least one shrine is in a side room or behind a gate.
+- Counts: 1 boss, 6 to 9 fights, 1 or 2 elites, 2 or 3 shrines, and (O1) 1 or 2 merchants inside rooms, the first always in route A's second room so a merchant can be reached without a gate. Every elite and at least one shrine is in a side room or behind a gate.
 
 `nodesCleared` counts sites cleared, from 0 to the number of nodes. On a win it is set to the number of nodes, so every cleared run ranks above every lost one.
 
