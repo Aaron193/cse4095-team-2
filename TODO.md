@@ -747,7 +747,7 @@ starting it if it will not fit one small pull request.
   - Do: Add a `modifiers` column to `daily_dungeons` (migration), choose at most two per day from the seed, return them from `GET /api/dungeons/today`, and pass them to verification.
   - Done when: Tests show a run played with the day's modifiers verifies and one played without them is rejected.
 
-- [ ] **O3-C1 · Show modifiers** — Owner: ____ — Needs: O3-B1
+- [x] **O3-C1 · Show modifiers** — Owner: Tyler Kazlauskas — Needs: O3-B1
   - Do: Show today's modifiers on the Today screen and in combat.
   - Done when: A component test finds each modifier's name and effect text.
 

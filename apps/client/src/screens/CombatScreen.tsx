@@ -8,6 +8,7 @@ import { splitName } from '../components/Card.tsx';
 import { DeckButton } from '../components/DeckViewer.tsx';
 import { Enemy } from '../components/Enemy.tsx';
 import { Hand } from '../components/Hand.tsx';
+import { ModifierList } from '../components/ModifierList.tsx';
 import { PlayerPanel } from '../components/PlayerPanel.tsx';
 import type { Game } from '../game/useGame.ts';
 import { useCardPlay } from '../game/useCardPlay.ts';
@@ -107,6 +108,7 @@ export function CombatScreen({
             <span className="combat__turn-number">{combat.turn}</span>
           </p>
           <DeckButton deck={state.deck} />
+          <ModifierList modifiers={state.modifiers} variant="compact" />
         </div>
         <div className="combat__place">
           <h1 className="combat__place-name">{place}</h1>
@@ -165,6 +167,7 @@ export function CombatScreen({
           selected={selected}
           onCardClick={play.clickCard}
           combat={combat}
+          run={state}
         />
       </div>
     </div>

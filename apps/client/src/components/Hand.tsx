@@ -4,9 +4,10 @@
 //
 // Task P3-C2: a card whose `perTagPlayed` tag has been played this turn glows, and every
 // damage card whose damage differs from its printed number shows what it would deal now.
+// Task O3-C1: the cost gem shows the cost after charms and the day's modifiers.
 import type { CSSProperties } from 'react';
-import { CARDS } from '@daily-delve/shared';
-import type { CombatState } from '@daily-delve/shared';
+import { CARDS, cardCost } from '@daily-delve/shared';
+import type { CombatState, RunState } from '@daily-delve/shared';
 import { cardDamageNow, comboBonus } from '../game/combat-numbers.ts';
 import type { CardPlay } from '../game/useCardPlay.ts';
 import { Card } from './Card.tsx';
@@ -21,6 +22,8 @@ export interface HandProps {
   onCardClick: (handIndex: number) => void;
   /** The fight, for combo glows and current damage. Without it the cards are drawn as printed. */
   combat?: CombatState;
+  /** The run, for each card's cost after charms and modifiers. Without it, printed costs. */
+  run?: RunState;
 }
 
 /**
@@ -36,7 +39,7 @@ function handKeys(hand: readonly string[]): string[] {
   });
 }
 
-export function Hand({ hand, plays, selected, onCardClick, combat }: HandProps) {
+export function Hand({ hand, plays, selected, onCardClick, combat, run }: HandProps) {
   const keys = handKeys(hand);
   const middle = (hand.length - 1) / 2;
   return (
@@ -61,10 +64,11 @@ export function Hand({ hand, plays, selected, onCardClick, combat }: HandProps) 
         const now = combat ? cardDamageNow(card, combat) : null;
         const changed = printed?.kind === 'damage' && now !== null && now !== printed.amount;
         const damageNote = changed ? ` Deals ${now} damage now.` : '';
+        const cost = run ? cardCost(run, card) : card.cost;
         return (
           <li key={keys[handIndex]} className={classes.join(' ')} style={style}>
             <div className="hand__card">
-              <Card card={card} />
+              <Card card={card} cost={cost} />
             </div>
             {changed ? (
               <span
@@ -78,7 +82,7 @@ export function Hand({ hand, plays, selected, onCardClick, combat }: HandProps) 
             <button
               type="button"
               className="hand__hit"
-              aria-label={`${card.name}: ${card.text} Cost ${card.cost}.${damageNote}${combo ? ' Combo!' : ''}`}
+              aria-label={`${card.name}: ${card.text} Cost ${cost}.${damageNote}${combo ? ' Combo!' : ''}`}
               aria-pressed={needsTarget ? selected === handIndex : undefined}
               disabled={!play}
               onClick={() => onCardClick(handIndex)}

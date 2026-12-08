@@ -1,5 +1,6 @@
 // Today's dungeon (task P2-C8), against the mock API (src/mocks).
-import { ENGINE_VERSION } from '@daily-delve/shared';
+import { ENGINE_VERSION, MODIFIERS } from '@daily-delve/shared';
+import type { TodayResponse } from '@daily-delve/shared';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -42,6 +43,41 @@ describe("Today's dungeon", () => {
     renderToday();
     expect(await screen.findByText(utcDay(new Date()))).toBeInTheDocument();
     expect(screen.getByRole('figure', { name: 'Map preview' })).toHaveTextContent('10 sites');
+  });
+
+  it("shows each of today's modifiers by name and effect, and starts the run with them", async () => {
+    const user = userEvent.setup();
+    logInAs(DEMO_USERNAME);
+    const modifiers = ['hot-and-cold', 'iron-hides'];
+    server.use(
+      http.get(
+        '/api/dungeons/today',
+        () =>
+          HttpResponse.json<TodayResponse>({
+            date: utcDay(new Date()),
+            seed: 'modifier-day',
+            engineVersion: ENGINE_VERSION,
+            modifiers,
+            officialRun: null,
+          }),
+        { once: true },
+      ),
+    );
+    renderToday();
+    const list = await screen.findByRole('list', { name: "Today's modifiers" });
+    for (const id of modifiers) {
+      expect(list).toHaveTextContent(MODIFIERS[id]!.name);
+      expect(list).toHaveTextContent(MODIFIERS[id]!.text);
+    }
+    await user.click(screen.getByRole('button', { name: 'Practice run' }));
+    expect(JSON.parse(screen.getByTestId('play-state').textContent!)).toMatchObject({ modifiers });
+  });
+
+  it('shows no modifier list on a day without modifiers', async () => {
+    logInAs(DEMO_USERNAME);
+    renderToday();
+    await screen.findByRole('button', { name: 'Official run' });
+    expect(screen.queryByRole('list', { name: "Today's modifiers" })).not.toBeInTheDocument();
   });
 
   it('before the official run: offers Official run and Practice run', async () => {

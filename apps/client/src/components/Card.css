@@ -205,6 +205,15 @@
   paint-order: stroke;
 }
 
+/* A cost changed by a charm or the day's modifiers (task O3-C1). */
+.card__cost--down {
+  fill: var(--color-success, #7fdc7f);
+}
+
+.card__cost--up {
+  fill: var(--color-danger, #ff7a6a);
+}
+
 /* Type ribbon. */
 .card__ribbon-tail {
   fill: var(--card-accent-deep);

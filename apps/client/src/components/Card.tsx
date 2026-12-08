@@ -165,9 +165,11 @@ export interface CardProps {
   flavor?: string;
   /** Draws the HP heart in the bottom-right corner. `CardDef` has no HP, so it is passed in. */
   hp?: number;
+  /** The cost after charms and modifiers (tasks O1-A3, O3-C1), when it differs from the card's. */
+  cost?: number;
 }
 
-export function Card({ card, flavor, hp }: CardProps) {
+export function Card({ card, flavor, hp, cost = card.cost }: CardProps) {
   // Gradients are referenced by id, and ids must be unique on a page that shows many cards.
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const id = (name: string) => `card-${uid}-${name}`;
@@ -317,8 +319,17 @@ export function Card({ card, flavor, hp }: CardProps) {
         <circle cx="102" cy="102" r="62" className="card__body" />
         <polygon points={GEM_OUTER} fill={url('gem')} />
         <polygon className="card__gem-facet" points={GEM_INNER} />
-        <text className="card__cost" x="102" y="131" aria-label={`Cost ${card.cost}`}>
-          {card.cost}
+        <text
+          className={
+            cost === card.cost
+              ? 'card__cost'
+              : `card__cost ${cost < card.cost ? 'card__cost--down' : 'card__cost--up'}`
+          }
+          x="102"
+          y="131"
+          aria-label={`Cost ${cost}`}
+        >
+          {cost}
         </text>
 
         {/* Rules panel. */}
