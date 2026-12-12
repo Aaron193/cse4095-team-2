@@ -19,7 +19,7 @@ const clientDir = findClientBuild();
 // Task O4-B1: each new day's flavor comes from Claude when an API key is set; otherwise every
 // day gets the fixed fallback name.
 const flavor = process.env.ANTHROPIC_API_KEY ? claudeFlavorSource() : null;
-const app = createApp({ db, now: () => new Date(), config, clientDir, flavor });
+const app = createApp({ db, now: () => new Date(), config, clientDir, flavor, logRequests: true });
 app.listen(port, () => {
   const serving = clientDir ? 'the app and the API' : 'the API (no client build)';
   console.log(`Daily Delve is serving ${serving} on http://localhost:${port}`);
