@@ -48,3 +48,13 @@
     margin: var(--space-2) auto 0;
   }
 }
+
+/* Between those widths the badge sits under the header at the right, over the map's status bar,
+   where the Deck button and, when the bar wraps, the stats are (task P4-C1, found while taking
+   the report's screenshots). The bar keeps its contents clear of the badge; the other run
+   screens have nothing in that corner. */
+@media (48rem <= width < 100rem) {
+  .run-mode + .map .map__bar {
+    padding-right: 10rem;
+  }
+}

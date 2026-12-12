@@ -56,6 +56,26 @@ for (const size of SIZES) {
         }
       }
 
+      // The Official or Practice badge is fixed over the screen; it covers no button and no
+      // status figure (task P4-C1: below 100rem it covered the map's Deck button).
+      const covered = await page.evaluate(() => {
+        const badge = document.querySelector('[data-testid="run-mode"]')!.getBoundingClientRect();
+        const targets = document.querySelectorAll('main button, main a, .map__stat, .map__place');
+        return Array.from(targets)
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return (
+              r.width > 0 &&
+              r.left < badge.right &&
+              r.right > badge.left &&
+              r.top < badge.bottom &&
+              r.bottom > badge.top
+            );
+          })
+          .map((el) => el.textContent?.trim() ?? el.tagName);
+      });
+      expect(covered, 'nothing under the run badge').toEqual([]);
+
       await page.screenshot({
         path: `test-results/layout/${screen}-${size.width}x${size.height}-${browserName}.png`,
       });
