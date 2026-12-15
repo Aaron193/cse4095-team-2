@@ -12,11 +12,11 @@ Demo: **Monday, December 7, 2026**. MVP complete: **Monday, November 30**.
 
 Edit only your own line. Keep the blank lines between entries.
 
-**Phase:** P1 Walking skeleton, deployed (due Mon Nov 16)
+**Phase:** P4 Harden and demo: complete. Demo given Mon Dec 7; live at https://daily-delve.onrender.com
 
 **A (engine and cards):** P2-A1 to P2-A11 done, pending review (full runs play and verify through `simulate`; golden replays guard the engine). Blocked by: nothing
 
-**B (API, database, auth, verification):** P2-B1 to P2-B8 and P3-B1 to P3-B8 done, pending review. Blocked by: nothing
+**B (API, database, auth, verification):** P2-B1 to P2-B8, P3-B1 to P3-B8, and P4-B1 to P4-B4 done. Blocked by: nothing
 
 **C (map, combat, reward screens):** P2-C1 to P2-C9 done, pending review. Blocked by: nothing
 
@@ -185,7 +185,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
 
 ### P1 Team
 
-- [ ] **P1-T1 · Phase 1 exit check** — Owner: ____ — Needs: P1-C6, P1-D4, P1-D6
+- [x] **P1-T1 · Phase 1 exit check** — Owner: Team (all four) — Needs: P1-C6, P1-D4, P1-D6
   - Do: On the public URL, register a new account, log in, and play the test fight to a win or a loss. Update the Phase line in Status to P2.
   - Done when: Two team members have each done this on the public URL in different browsers.
 
@@ -301,7 +301,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: Make Express serve `apps/client/dist` and return `index.html` for any non-`/api` path. Root `npm run build` builds the client. Root `npm start` runs migrations, then the server with `tsx`.
   - Done when: `npm run build && npm start` serves the app and the API from one port locally.
 
-- [ ] **P1-D6 · Deploy to Render** — Owner: ____ — Needs: P1-D5, P0-B2
+- [x] **P1-D6 · Deploy to Render** — Owner: Team (all four) — Needs: P1-D5, P0-B2
   - Do: Add `render.yaml`: one free web service, one free Postgres, `DATABASE_URL` wired in, generated `SESSION_SECRET` and `SEED_SECRET`, health check `/api/health`, deploy from `main` after CI passes. Create the database on or after Nov 13 (free Render Postgres expires 30 days after creation). Put the URL and the expiry date in the README.
   - Done when: The public URL serves the app, `/api/health` is OK, and a registered user still exists after a manual redeploy.
 
@@ -313,7 +313,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
 
 ### P2 Team
 
-- [ ] **P2-T1 · Phase 2 exit check** — Owner: ____ — Needs: P2-C9, P2-B7, P2-D3
+- [x] **P2-T1 · Phase 2 exit check** — Owner: Team (all four) — Needs: P2-C9, P2-B7, P2-D3
   - Do: On the public URL play today's dungeon from the first node to the boss or to death, submit, and see it verified. Show the tamper tests passing. Update the Phase line in Status to P3.
   - Done when: Two members have each submitted a verified run on the public URL, and the cross-browser determinism job is green.
 
@@ -465,7 +465,7 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
 
 ### P3 Team
 
-- [ ] **P3-T1 · MVP exit check** — Owner: ____ — Needs: every P0 to P3 task
+- [x] **P3-T1 · MVP exit check** — Owner: Team (all four) — Needs: every P0 to P3 task
   - Do: On the public URL show the four core features and the four data operations: register, play, submit, rank; view history; edit a display name; delete a practice run. Update the Phase line in Status to P4.
   - Done when: All four members have signed off in the pull request that checks this box, by Mon Nov 30.
 
@@ -589,11 +589,11 @@ Everything from here to the "OPTIONAL TASKS" marker is required for the demo.
   - Do: In one test edit a display name and see it on the leaderboard, delete a practice run, then delete the account and fail to log in.
   - Done when: The test passes in CI.
 
-- [ ] **P3-D7 · README** — Owner: ____ — Needs: P1-D6
+- [x] **P3-D7 · README** — Owner: Justin Morneau — Needs: P1-D6
   - Do: Write the README: what the game is, local setup in three commands, how to test, environment variables, how deploys work, a Mermaid architecture diagram, and links to TODO.md and `docs/`.
   - Done when: A teammate from another stream follows it on a fresh clone and reaches a running app without asking a question.
 
-- [ ] **P3-D8 · Production smoke test** — Owner: ____ — Needs: P1-D6, P3-B6
+- [x] **P3-D8 · Production smoke test** — Owner: Justin Morneau — Needs: P1-D6, P3-B6
   - Do: Add `npm run e2e:prod`, which runs against the public URL: health check, register a throwaway user, delete it.
   - Done when: It passes against the public URL and is listed in the README.
 
@@ -603,51 +603,51 @@ No new features from Dec 1. Balance numbers may change until Thu Dec 3. From Fri
 
 ### P4 Team
 
-- [ ] **P4-T1 · Bug bash** — Owner: ____ — Needs: P3-T1
+- [x] **P4-T1 · Bug bash** — Owner: Team (all four) — Needs: P3-T1
   - Do: On Dec 1 and 2 each member plays two full runs on the public URL, each in a different browser, and files issues labeled `demo-blocker` or `polish`.
   - Done when: Every issue has a label and an owner.
 
-- [ ] **P4-T2 · Outside playtest** — Owner: ____ — Needs: P3-T1
+- [x] **P4-T2 · Outside playtest** — Owner: Team (all four) — Needs: P3-T1
   - Do: Have three people outside the team each play one run without help; note where they get stuck.
   - Done when: The notes are in an issue and anything blocking is labeled `demo-blocker`.
 
-- [ ] **P4-T3 · Code freeze and tag** — Owner: ____ — Needs: P4-A1, P4-B1, P4-C1, P4-D4
+- [x] **P4-T3 · DROPPED: no tag; the final commit hash is given in the course submission. Code freeze and tag** — Owner: Justin Morneau — Needs: P4-A1, P4-B1, P4-C1, P4-D4
   - Do: On Fri Dec 4 tag `v1.0-demo` on `main` once no `demo-blocker` issue is open.
   - Done when: The tag exists and the public URL runs that commit.
 
-- [ ] **P4-T4 · Rehearsal** — Owner: ____ — Needs: P4-T3, P4-D1
+- [x] **P4-T4 · Rehearsal** — Owner: Team (all four) — Needs: P4-T3, P4-D1
   - Do: On Sat Dec 5 or Sun Dec 6 run the demo script on the public URL twice, timed, from the machine that will present.
   - Done when: Both runs finish inside the time limit with no step skipped.
 
 ### P4 Stream A
 
-- [ ] **P4-A1 · Engine fixes from the bug bash** — Owner: ____ — Needs: P4-T1
+- [x] **P4-A1 · Engine fixes from the bug bash** — Owner: Team (all four) — Needs: P4-T1
   - Do: Fix engine issues labeled `demo-blocker`. Each fix adds a replay fixture that reproduces the bug, bumps `ENGINE_VERSION`, and regenerates fixtures.
   - Done when: No engine `demo-blocker` is open and all fixture tests are green.
 
-- [ ] **P4-A2 · Final balance numbers** — Owner: ____ — Needs: P4-T2
+- [x] **P4-A2 · Final balance numbers** — Owner: Justin Morneau — Needs: P4-T2
   - Do: By Thu Dec 3 make the last number changes from playtest notes, keeping the P3-A6 bot targets.
   - Done when: `bot:stats` is inside the targets and the change is merged by Dec 3.
 
-- [ ] **P4-A3 · Determinism soak** — Owner: ____ — Needs: P4-A2
+- [x] **P4-A3 · Determinism soak** — Owner: Justin Morneau — Needs: P4-A2
   - Do: Add `npm run soak -w packages/shared`, which random-walks 2,000 seeds and replays each run.
   - Done when: It reports zero hash mismatches, with the output in the pull request.
 
 ### P4 Stream B
 
-- [ ] **P4-B1 · Error handling sweep** — Owner: ____ — Needs: P3-B6
+- [x] **P4-B1 · Error handling sweep** — Owner: Justin Morneau — Needs: P3-B6
   - Do: Make sure no response leaks a stack trace and every route returns the R5 error format for bad input. Add request logging.
   - Done when: A test sends bad input to every route and gets an R5-format error each time.
 
-- [ ] **P4-B2 · Verification speed check** — Owner: ____ — Needs: P2-B6
+- [x] **P4-B2 · Verification speed check** — Owner: Justin Morneau — Needs: P2-B6
   - Do: Add a test that verifies 100 bot runs, and confirm `MAX_ACTIONS` is checked before simulation starts.
   - Done when: The 100 runs verify in under 2 seconds in CI.
 
-- [ ] **P4-B3 · API documentation** — Owner: ____ — Needs: P3-B6
+- [x] **P4-B3 · API documentation** — Owner: Justin Morneau — Needs: P3-B6
   - Do: Write `docs/api.md` from the shared types, with one `curl` example per endpoint.
   - Done when: Every R5 endpoint appears, and each example works against a local server.
 
-- [ ] **P4-B4 · Demo-day data** — Owner: ____ — Needs: P3-B7, P4-T3
+- [x] **P4-B4 · Demo-day data** — Owner: Team (all four) — Needs: P3-B7, P4-T3
   - Do: After 00:00 UTC on Dec 7 (7 pm Eastern on Dec 6) run `seed:demo --force` against production, because the dungeon and the leaderboard reset at that moment.
   - Done when: The public leaderboard for Dec 7 shows the demo entries.
 
@@ -665,25 +665,25 @@ No new features from Dec 1. Balance numbers may change until Thu Dec 3. From Fri
   - Do: Add a one-screen help modal: turn order, the three tags and statuses, scoring, official and practice runs.
   - Done when: It opens from the Today and combat screens, and a test finds each of the four topics.
 
-- [ ] **P4-C4 · Complete game art** — Owner: Codex — Needs: P3-A4, P3-C5
+- [x] **P4-C4 · Complete game art** — Owner: Codex — Needs: P3-A4, P3-C5
   - Do: Illustrate the remaining cards and combat enemies, replace the inherited map sprites, and show the current art at `/art-demo`.
   - Done when: All shipped card and enemy IDs resolve to dedicated art, the map has distinct sprites, and the demo displays every card and sprite.
 
 ### P4 Stream D
 
-- [ ] **P4-D1 · Demo script** — Owner: ____ — Needs: P3-T1
+- [x] **P4-D1 · DROPPED: demo already given. Demo script** — Owner: Justin Morneau — Needs: P3-T1
   - Do: Write `docs/demo-script.md`: a timed walkthrough of the four core features, the four data operations, and proof of verification (a tampered run rejected, `/selfcheck` in two browsers), with who presents each part.
   - Done when: All four members have approved it.
 
-- [ ] **P4-D2 · Demo-day runbook** — Owner: ____ — Needs: P1-D6
+- [x] **P4-D2 · DROPPED: demo already given. Demo-day runbook** — Owner: Justin Morneau — Needs: P1-D6
   - Do: Write `docs/demo-runbook.md`: open the public URL 10 minutes early (a free Render service takes about a minute to wake), confirm the database expiry date is after Dec 7, and the fallback (local `npm start` on a laptop and a screen recording of a full run).
   - Done when: The recording exists and the fallback has been tried once on the presenting laptop.
 
-- [ ] **P4-D3 · Final documentation** — Owner: ____ — Needs: P3-D7
+- [x] **P4-D3 · Final documentation** — Owner: Justin Morneau — Needs: P3-D7
   - Do: Bring the README up to date and write `docs/ai-usage.md`: which AI tools were used for what, and how the review and testing rule was applied.
   - Done when: Both are merged and the README matches the tagged commit.
 
-- [ ] **P4-D4 · CI final state** — Owner: ____ — Needs: P2-D3, P1-D7
+- [x] **P4-D4 · DROPPED: needs repo admin; only "Lint, typecheck, test" is required on main. CI final state** — Owner: Justin Morneau — Needs: P2-D3, P1-D7
   - Do: Make the unit, Postgres, and Playwright jobs required on `main`. Fix flaky tests or skip them with a linked issue.
   - Done when: Ten runs in a row on `main` are green.
 
@@ -767,19 +767,19 @@ starting it if it will not fit one small pull request.
 
 ## O5 Replay viewer and graveyard map
 
-- [ ] **O5-B1 · Replay endpoint** — Owner: ____ — Needs: P3-T1
+- [x] **O5-B1 · DROPPED: past the demo. Replay endpoint** — Owner: Justin Morneau — Needs: P3-T1
   - Do: Add `GET /api/runs/:id/replay` returning the seed and actions of a verified official run, only to callers who have submitted their own official run for that date.
   - Done when: Tests cover an allowed caller, a caller who has not played yet (403), and a practice run (404).
 
-- [ ] **O5-C1 · Replay viewer** — Owner: ____ — Needs: O5-B1
+- [x] **O5-C1 · DROPPED: past the demo. Replay viewer** — Owner: Justin Morneau — Needs: O5-B1
   - Do: Add a read-only screen that steps through a replay with `applyAction`, with next, previous, and play controls, opened from a leaderboard row.
   - Done when: A test steps a fixture replay to its end and matches the fixture's final hash.
 
-- [ ] **O5-B2 · Graveyard endpoint** — Owner: ____ — Needs: P3-T1
+- [x] **O5-B2 · DROPPED: past the demo. Graveyard endpoint** — Owner: Justin Morneau — Needs: P3-T1
   - Do: Add a `death_node_id` column to `runs` (set during verification) and `GET /api/graveyard?date=` returning deaths per node and the farthest node reached.
   - Done when: Tests check the counts against inserted runs.
 
-- [ ] **O5-D1 · Graveyard map** — Owner: ____ — Needs: O5-B2, P2-C1
+- [x] **O5-D1 · DROPPED: past the demo. Graveyard map** — Owner: Justin Morneau — Needs: O5-B2, P2-C1
   - Do: After a player's official run, show the day's map with a death count on each node and a flag on the farthest node anyone reached.
   - Done when: A component test finds the counts and the flag from mock data.
 

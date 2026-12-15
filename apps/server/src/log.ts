@@ -21,9 +21,21 @@ export interface FlavorFallbackLog {
   reason: string;
 }
 
-export type LogEntry = RunRejectedLog | FlavorFallbackLog;
+/** One /api request, written once its response is sent (task P4-B1). */
+export interface RequestLog {
+  event: 'request';
+  method: string;
+  /** The path without its query string. */
+  path: string;
+  status: number;
+  ms: number;
+}
 
-/** Writes one entry as a JSON line to standard error. */
+export type LogEntry = RunRejectedLog | FlavorFallbackLog | RequestLog;
+
+/** Writes one entry as a JSON line: request lines to standard output, the rest to standard error. */
 export function logEvent(entry: LogEntry, time: Date): void {
-  console.warn(JSON.stringify({ time: time.toISOString(), ...entry }));
+  const line = JSON.stringify({ time: time.toISOString(), ...entry });
+  if (entry.event === 'request') console.log(line);
+  else console.warn(line);
 }

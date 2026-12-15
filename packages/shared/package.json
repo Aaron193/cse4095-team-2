@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "fixtures:generate": "tsx scripts/generate-fixtures.ts",
     "bot:stats": "tsx scripts/bot-stats.ts",
-    "solve": "tsx scripts/solver.ts"
+    "solve": "tsx scripts/solver.ts",
+    "soak": "tsx scripts/soak.ts",
+    "bot:run": "tsx scripts/bot-run.ts"
   }
 }
